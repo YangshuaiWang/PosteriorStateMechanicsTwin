@@ -1,0 +1,58 @@
+# Experiment E2 — 2D chip thermal twin (HANDOFF Phase 4, FLAGSHIP).
+name: e2_chip2d
+seed: 20260616
+
+problem:
+  kappa_true: 0.05
+  T: 0.5
+  K_truth: 16
+  ic_coeffs: {"1,1": 0.6, "2,1": 0.2, "1,2": 0.2}
+  sources:                       # true heat sources (location + intensity)
+    - {x: 0.30, y: 0.30, width: 0.08, intensity: 4.0}
+    - {x: 0.70, y: 0.60, width: 0.08, intensity: 3.0}
+
+engine:
+  K: 8                           # modes per dim (homogeneous part = K*K)
+  lam: 1.0e-7
+  sigma_Q: 5.0e-3
+  gate: 3.0
+  iface_side: 17                 # interface grid points per dim (resolves K modes)
+
+blocks:
+  edges: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
+
+sensors:                         # sparse: 12 point sensors
+  positions: [[0.2,0.2],[0.5,0.2],[0.8,0.2],[0.2,0.5],[0.5,0.5],[0.8,0.5],
+              [0.2,0.8],[0.5,0.8],[0.8,0.8],[0.35,0.65],[0.65,0.35],[0.5,0.9]]
+  times: [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]
+  noise: 0.01
+
+fault:                           # drifting sensor (task 3)
+  index: 4                       # sensor at [0.5,0.5]
+  t_start: 0.30
+  bias: 0.25
+
+hotspot:                         # unmodeled extra source (task 4)
+  x: 0.55
+  y: 0.25
+  width: 0.06
+  intensity: 5.0
+  t_onset: 0.0
+
+calibration:
+  bounds: [0.01, 0.15]
+  n_grid: 31
+
+risk:                            # task 5
+  t_pred: 0.6                    # forecast horizon (beyond T)
+  u_crit_frac: 0.9               # u_crit = frac * max truth at t_pred
+
+longhorizon:                     # H3 stress test
+  n_blocks: 40
+  T: 4.0
+
+uq:
+  coverage_nominal: 0.95
+  query_times: [0.15, 0.3, 0.5]
+
+output_dir: results/e2_chip2d

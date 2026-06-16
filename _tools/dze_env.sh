@@ -40,5 +40,8 @@ dze_down() {
   echo "[dze_down] downloaded: $*"
 }
 
+# Run python in the remote project dir inside the base conda env (numpy/scipy/mpl/torch/jax).
+dze_py() { dze_run "source ~/miniconda3/etc/profile.d/conda.sh && conda activate base && $*"; }
+
 # Submit a SLURM job script that already lives on the server.
 dze_sbatch() { dze_run "sbatch $*"; }

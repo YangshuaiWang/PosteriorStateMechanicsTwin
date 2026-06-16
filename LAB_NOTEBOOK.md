@@ -31,3 +31,12 @@ Append-only decision & failure log (HANDOFF Section 7). Newest entries at the bo
   - H4: fault max|z|=29.4; detection 1.0 / false-alarm 0.0; gated-vs-ungated max field error @T=0.5 = 0.0046 vs 0.0394 (8.6x protection). SUPPORTED.
   - vs prototype reference (kappa_hat~0.044, z~9, 0.021 vs 0.128): our kappa is closer to truth, our gate ratio (8.6x) matches the spirit (~6x); absolute errors smaller (M=12, different IC). Reported honestly.
 - **Status:** resolved. No hard trigger fired; H1,H2,H4,H5 supported. (H3 long-horizon stability to be stress-tested at scale in E2.)
+
+---
+
+### [2026-06-16 08:55] Phase1.* — Literature consolidation + differentiation audit (parallel workflow)
+- **Context / goal:** Confirm novelty (HANDOFF 1.2) stands; populate DIFFERENTIATION.md. Ran a 7-agent parallel literature workflow (6 topic clusters + synthesis).
+- **Result:** 33–42 deduplicated references; DIFFERENTIATION.md (N1–N6 ledger), paper/sections/positioning.md, related_work.md, paper/refs.bib written.
+- **Integrity-Stop verdict: NOT TRIGGERED.** No single audited paper unifies all four pillars (closed-form PDE-consistent RFM posterior via QR + block covariance propagation + prequential calibration + single reused innovation for a twin). Closest neighbor: liu2023bpielm (Bayesian PI-ELM, closed-form posterior but offline/single-batch, no recursion). Sharpest caveats to carry into the paper: (1) koselm2015/liu2023bpielm => do NOT claim "first Bayesian RFM"; (2) vanbeek2025localfilter => QR already in RFM (for conditioning, not as info filter).
+- **OPEN RISK (must resolve before submission):** the workflow agents may have hallucinated some 2025–2026 arXiv ids/keys (e.g. berman2026filteredng, varetti2025adaptivedt, henneking2025tsunamitwin). Every refs.bib entry MUST be verified against a real source in Phase 8/9 before any claim depends on it.
+- **Status:** resolved (Phase 1 DoD met); citation-verification flagged open for Phase 8/9.

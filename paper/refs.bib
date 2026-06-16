@@ -1,0 +1,431 @@
+% refs.bib — RFM digital-twin paper. Deduplicated across 6 topic clusters.
+
+% ---------------------------------------------------------------------------
+% Cluster 1 & 2: RFM / ELM for PDEs; time-dependent / block time-marching
+% ---------------------------------------------------------------------------
+
+@article{chen2022rfm,
+  author  = {Chen, Jingrun and Chi, Xurong and E, Weinan and Yang, Zhouwang},
+  title   = {Bridging Traditional and Machine Learning-Based Algorithms for Solving {PDEs}: The Random Feature Method},
+  journal = {Journal of Machine Learning},
+  volume  = {1},
+  number  = {3},
+  pages   = {268--298},
+  year    = {2022},
+  note    = {arXiv:2207.13380},
+  url     = {https://arxiv.org/abs/2207.13380}
+}
+
+@article{chen2023rfmtime,
+  author  = {Chen, Jingrun and E, Weinan and Luo, Yixin},
+  title   = {The Random Feature Method for Time-dependent Problems},
+  journal = {East Asian Journal on Applied Mathematics},
+  year    = {2023},
+  note    = {arXiv:2304.06913 [math.NA]},
+  url     = {https://arxiv.org/abs/2304.06913}
+}
+
+@article{dong2021locelm,
+  author  = {Dong, Suchuan and Li, Zongwei},
+  title   = {Local Extreme Learning Machines and Domain Decomposition for Solving Linear and Nonlinear Partial Differential Equations},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {387},
+  pages   = {114129},
+  year    = {2021},
+  note    = {arXiv:2012.02895},
+  url     = {https://arxiv.org/abs/2012.02895}
+}
+
+@article{liao2025rfmpde,
+  author  = {Liao, Chunyang},
+  title   = {Solving Partial Differential Equations with Random Feature Models},
+  journal = {Communications in Nonlinear Science and Numerical Simulation},
+  year    = {2025},
+  note    = {arXiv:2501.00288},
+  url     = {https://arxiv.org/abs/2501.00288}
+}
+
+@article{vanbeek2025localfilter,
+  author  = {van Beek, Jan Willem and Dolean, Victorita and Moseley, Ben},
+  title   = {Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random Feature Methods},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  year    = {2025},
+  note    = {arXiv:2506.17626},
+  url     = {https://arxiv.org/abs/2506.17626}
+}
+
+@article{nelsen2024operatorrf,
+  author  = {Nelsen, Nicholas H. and Stuart, Andrew M.},
+  title   = {Operator Learning Using Random Features: A Tool for Scientific Computing},
+  journal = {SIAM Review},
+  volume  = {66},
+  number  = {3},
+  pages   = {535--571},
+  year    = {2024},
+  note    = {SIGEST; orig.\ SIAM J. Sci. Comput. 43(5):A3212--A3243 (2021); arXiv:2408.06526},
+  url     = {https://arxiv.org/abs/2408.06526}
+}
+
+@article{koselm2015,
+  author  = {Hossain, Sarmin and others},
+  title   = {Kalman Filter-Based Method for Online Sequential Extreme Learning Machine for Regression Problems ({KOSELM})},
+  journal = {Engineering Applications of Artificial Intelligence},
+  volume  = {44},
+  pages   = {101--108},
+  year    = {2015},
+  url     = {https://www.sciencedirect.com/science/article/abs/pii/S0952197615001219}
+}
+
+% ---------------------------------------------------------------------------
+% Random features / reservoirs + data assimilation
+% ---------------------------------------------------------------------------
+
+@article{gottwald2021rafda,
+  author  = {Gottwald, Georg A. and Reich, Sebastian},
+  title   = {Combining Machine Learning and Data Assimilation to Forecast Dynamical Systems from Noisy Partial Observations ({RAFDA})},
+  journal = {Chaos: An Interdisciplinary Journal of Nonlinear Science},
+  volume  = {31},
+  pages   = {101103},
+  year    = {2021},
+  note    = {arXiv:2108.03561},
+  url     = {https://arxiv.org/abs/2108.03561}
+}
+
+@article{gottwald2020elmda,
+  author  = {Gottwald, Georg A. and Reich, Sebastian},
+  title   = {Supervised Learning from Noisy Observations: Combining Machine-Learning Techniques with Data Assimilation},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {423},
+  pages   = {132911},
+  year    = {2020},
+  note    = {arXiv:2007.07383},
+  url     = {https://arxiv.org/abs/2007.07383}
+}
+
+@inproceedings{goswami2023kaltesn,
+  author    = {Goswami, Debdipta},
+  title     = {Sequential Learning from Noisy Data: Data-Assimilation Meets Echo-State Network ({KalT-ESN})},
+  booktitle = {IEEE Conference on Decision and Control (CDC)},
+  year      = {2023},
+  note      = {arXiv:2304.00198},
+  url       = {https://arxiv.org/abs/2304.00198}
+}
+
+@inproceedings{novoa2025daresvoir,
+  author    = {N\'ovoa, Andrea and Magri, Luca},
+  title     = {Online Model Learning with Data-Assimilated Reservoir Computers},
+  booktitle = {International Conference on Computational Science (ICCS), Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  note      = {arXiv:2504.16767},
+  url       = {https://arxiv.org/abs/2504.16767}
+}
+
+@article{novoa2024thermoacoustictwin,
+  author  = {N\'ovoa, Andrea and Noiray, Nicolas and Dawson, James R. and Magri, Luca},
+  title   = {A Real-Time Digital Twin of Azimuthal Thermoacoustic Instabilities},
+  journal = {Journal of Fluid Mechanics},
+  volume  = {992},
+  pages   = {A10},
+  year    = {2024},
+  note    = {arXiv:2404.18793},
+  url     = {https://arxiv.org/abs/2404.18793}
+}
+
+% ---------------------------------------------------------------------------
+% Bayesian / randomized PINNs; Bayesian last layers
+% ---------------------------------------------------------------------------
+
+@article{liu2023bpielm,
+  author  = {Liu, Xu and Yao, Wen and Peng, Wei and Zhou, Weien},
+  title   = {Bayesian Physics-Informed Extreme Learning Machine for Forward and Inverse {PDE} Problems with Noisy Data},
+  journal = {Neurocomputing},
+  year    = {2023},
+  note    = {arXiv:2205.06948},
+  url     = {https://arxiv.org/abs/2205.06948}
+}
+
+@article{zong2024rpinn,
+  author  = {Zong, Yifei and Barajas-Solano, David and Tartakovsky, Alexandre M.},
+  title   = {Randomized Physics-Informed Neural Networks for Bayesian Data Assimilation},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  year    = {2024},
+  note    = {arXiv:2407.04617},
+  url     = {https://arxiv.org/abs/2407.04617}
+}
+
+@article{yang2021bpinn,
+  author  = {Yang, Liu and Meng, Xuhui and Karniadakis, George Em},
+  title   = {{B-PINNs}: Bayesian Physics-Informed Neural Networks for Forward and Inverse {PDE} Problems with Noisy Data},
+  journal = {Journal of Computational Physics},
+  year    = {2021},
+  note    = {arXiv:2003.06097},
+  url     = {https://arxiv.org/abs/2003.06097}
+}
+
+@article{pensoneault2024ekibpinn,
+  author  = {Pensoneault, Andrew and Zhu, Xueyu},
+  title   = {Efficient Bayesian Physics Informed Neural Networks for Inverse Problems via Ensemble Kalman Inversion},
+  journal = {Journal of Computational Physics},
+  year    = {2024},
+  note    = {arXiv:2303.07392},
+  url     = {https://arxiv.org/abs/2303.07392}
+}
+
+@article{fiedler2023bll,
+  author  = {Fiedler, Felix and Lucia, Sergio},
+  title   = {Improved Uncertainty Quantification for Neural Networks with Bayesian Last Layer},
+  journal = {IEEE Access},
+  year    = {2023},
+  note    = {arXiv:2302.10975},
+  url     = {https://arxiv.org/abs/2302.10975}
+}
+
+@inproceedings{harrison2024vbll,
+  author    = {Harrison, James and Willes, John and Snoek, Jasper},
+  title     = {Variational Bayesian Last Layers ({VBLL})},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  note      = {arXiv:2404.11599},
+  url       = {https://arxiv.org/abs/2404.11599}
+}
+
+@article{pilar2025repinn,
+  author  = {Pilar, Philipp and Heinonen, Markus and Wahlstr\"om, Niklas},
+  title   = {Repulsive Ensembles for Bayesian Inference in Physics-Informed Neural Networks},
+  journal = {arXiv preprint},
+  year    = {2025},
+  note    = {arXiv:2505.17308},
+  url     = {https://arxiv.org/abs/2505.17308}
+}
+
+@article{chen2025dtinvmap,
+  author  = {Chen, Wei and Lin, Yifan and Lai, Zhilu},
+  title   = {Uncertainty Quantification in Real-Time Parameter Updating for Digital Twins using Bayesian Inverse Mapping Models},
+  journal = {Nonlinear Dynamics},
+  year    = {2025},
+  url     = {https://link.springer.com/article/10.1007/s11071-024-10608-9}
+}
+
+% ---------------------------------------------------------------------------
+% Physics-based digital twins via Bayesian updating / state estimation
+% ---------------------------------------------------------------------------
+
+@article{kapteyn2021pgm,
+  author  = {Kapteyn, Michael G. and Pretorius, Jacob V. R. and Willcox, Karen E.},
+  title   = {A Probabilistic Graphical Model Foundation for Enabling Predictive Digital Twins at Scale},
+  journal = {Nature Computational Science},
+  volume  = {1},
+  number  = {5},
+  pages   = {337--347},
+  year    = {2021},
+  note    = {arXiv:2012.05841},
+  url     = {https://www.nature.com/articles/s43588-021-00069-0}
+}
+
+@article{kapteyn2022library,
+  author  = {Kapteyn, Michael G. and Knezevic, David J. and Huynh, D. B. P. and Tran, Minh and Willcox, Karen E.},
+  title   = {Data-Driven Physics-Based Digital Twins via a Library of Component-Based Reduced-Order Models},
+  journal = {International Journal for Numerical Methods in Engineering},
+  year    = {2022},
+  url     = {https://onlinelibrary.wiley.com/doi/abs/10.1002/nme.6423}
+}
+
+@article{henneking2025tsunamitwin,
+  author  = {Henneking, Stefan and Venkat, Sreeram and Ghattas, Omar and others},
+  title   = {Goal-Oriented Real-Time Bayesian Inference for Linear Autonomous Dynamical Systems with Application to Digital Twins for Tsunami Early Warning},
+  journal = {Journal of Computational Physics},
+  year    = {2025},
+  note    = {in press; arXiv:2501.14911},
+  url     = {https://arxiv.org/abs/2501.14911}
+}
+
+@article{berman2026filteredng,
+  author  = {Berman, Jules and Blickhan, Tobias and Peherstorfer, Benjamin},
+  title   = {Filtered Neural Galerkin Model Reduction Schemes for Efficient Propagation of Initial-Condition Uncertainties in Digital Twins},
+  journal = {Journal of Computational Physics},
+  year    = {2026},
+  note    = {arXiv:2511.00670},
+  url     = {https://arxiv.org/abs/2511.00670}
+}
+
+@article{ruah2023bayesiandt,
+  author  = {Ruah, Clement and Simeone, Osvaldo and Al-Hashimi, Bashir},
+  title   = {A Bayesian Framework for Digital Twin-Based Control, Monitoring, and Data Collection in Wireless Systems},
+  journal = {IEEE Journal on Selected Areas in Communications},
+  year    = {2023},
+  note    = {arXiv:2212.01351},
+  url     = {https://arxiv.org/abs/2212.01351}
+}
+
+@article{torzoni2024shmtwin,
+  author  = {Torzoni, Matteo and Rosafalco, Luca and Manzoni, Andrea and Corigliano, Alberto and Mariani, Stefano},
+  title   = {Digital Twins for Structural Health Monitoring via Reduced-Order Models, Kalman Filtering, and Bayesian Model Updating},
+  journal = {Computer Methods in Applied Mechanics and Engineering (representative SHM-twin line)},
+  year    = {2024},
+  note    = {arXiv:2308.01445},
+  url     = {https://arxiv.org/pdf/2308.01445}
+}
+
+% ---------------------------------------------------------------------------
+% Square-root / information filters; function-space recursive estimation
+% ---------------------------------------------------------------------------
+
+@article{kaminski1971discrete,
+  author  = {Kaminski, Paul G. and Bryson, Arthur E. and Schmidt, Stanley F.},
+  title   = {Discrete Square Root Filtering: A Survey of Current Techniques},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {16},
+  number  = {6},
+  pages   = {727--736},
+  year    = {1971},
+  url     = {https://doi.org/10.1109/TAC.1971.1099816}
+}
+
+@book{bierman1977factorization,
+  author    = {Bierman, Gerald J.},
+  title     = {Factorization Methods for Discrete Sequential Estimation},
+  publisher = {Academic Press (reprinted Dover, 2006)},
+  year      = {1977},
+  url       = {https://ui.adsabs.harvard.edu/abs/1977fmds.book.....B/abstract}
+}
+
+@article{tracy2022qrsqkf,
+  author  = {Tracy, Kevin},
+  title   = {A Square-Root Kalman Filter Using Only {QR} Decompositions},
+  journal = {arXiv preprint},
+  year    = {2022},
+  note    = {arXiv:2208.06452 [eess.SY]},
+  url     = {https://arxiv.org/abs/2208.06452}
+}
+
+@article{viset2022localbasis,
+  author  = {Viset, Frida M. and Helmons, Rudy and Kok, Manon},
+  title   = {Spatially Scalable Recursive Estimation of Gaussian Process Terrain Maps Using Local Basis Functions},
+  journal = {arXiv preprint},
+  year    = {2022},
+  note    = {arXiv:2210.09168 [cs.LG], rev. 2025},
+  url     = {https://arxiv.org/abs/2210.09168}
+}
+
+@article{solin2020hilbertgp,
+  author  = {Solin, Arno and S\"arkk\"a, Simo},
+  title   = {Hilbert Space Methods for Reduced-Rank Gaussian Process Regression},
+  journal = {Statistics and Computing},
+  volume  = {30},
+  pages   = {419--446},
+  year    = {2020},
+  note    = {arXiv:1401.5508},
+  url     = {https://arxiv.org/abs/1401.5508}
+}
+
+@article{sarkka2013infinitedim,
+  author  = {S\"arkk\"a, Simo and Solin, Arno and Hartikainen, Jouni},
+  title   = {Spatiotemporal Learning via Infinite-Dimensional Bayesian Filtering and Smoothing: A Look at Gaussian Process Regression Through Kalman Filtering},
+  journal = {IEEE Signal Processing Magazine},
+  volume  = {30},
+  number  = {4},
+  pages   = {51--61},
+  year    = {2013},
+  url     = {https://ui.adsabs.harvard.edu/abs/2013ISPM...30d..51S/abstract}
+}
+
+@article{menzen2025tnsqkf,
+  author  = {Menzen, Clara and Kok, Manon and Batselier, Kim},
+  title   = {Tensor Network Square Root Kalman Filter for Online Gaussian Process Regression},
+  journal = {Automatica},
+  year    = {2025},
+  note    = {arXiv:2409.03276},
+  url     = {https://arxiv.org/abs/2409.03276}
+}
+
+% ---------------------------------------------------------------------------
+% Innovation-based calibration / monitoring; prequential / CUSUM
+% ---------------------------------------------------------------------------
+
+@article{dawid1984prequential,
+  author  = {Dawid, A. Philip},
+  title   = {Present Position and Potential Developments: Some Personal Views. Statistical Theory: The Prequential Approach},
+  journal = {Journal of the Royal Statistical Society, Series A},
+  volume  = {147},
+  number  = {2},
+  pages   = {278--292},
+  year    = {1984},
+  url     = {https://rss.onlinelibrary.wiley.com/doi/10.2307/2981683}
+}
+
+@article{page1954cusum,
+  author  = {Page, Ewan S.},
+  title   = {Continuous Inspection Schemes},
+  journal = {Biometrika},
+  volume  = {41},
+  number  = {1/2},
+  pages   = {100--115},
+  year    = {1954},
+  url     = {https://en.wikipedia.org/wiki/CUSUM}
+}
+
+@inproceedings{bernal2007whitenessshm,
+  author    = {Bernal, Dionisio},
+  title     = {A Modified Whiteness Test for Damage Detection Using Kalman Filter Innovations},
+  booktitle = {Proc. International Modal Analysis Conference (IMAC)},
+  year      = {2007},
+  url       = {https://www.researchgate.net/publication/226975932_A_Modified_Whiteness_Test_for_Damage_Detection_Using_Kalman_Filter_Innovations}
+}
+
+@article{chen2023kfautotune,
+  author  = {Chen, Zhaozhong and Biggie, Harel and Ahmed, Nisar and Julier, Simon and Heckman, Christoffer},
+  title   = {Kalman Filter Auto-Tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization},
+  journal = {arXiv preprint (submitted to IEEE Trans. Aerospace and Electronic Systems)},
+  year    = {2023},
+  note    = {arXiv:2306.07225 [eess.SY]},
+  url     = {https://arxiv.org/abs/2306.07225}
+}
+
+@article{or2025gatedinnovationbias,
+  author  = {Or, Barak},
+  title   = {The Illusion of Consistency: Selection-Induced Bias in Gated Kalman Innovation Statistics},
+  journal = {arXiv preprint},
+  year    = {2025},
+  note    = {arXiv:2512.18508},
+  url     = {https://arxiv.org/abs/2512.18508}
+}
+
+@article{tandeo2020innovationcov,
+  author  = {Tandeo, Pierre and Ailliot, Pierre and Bocquet, Marc and Carrassi, Alberto and Miyoshi, Takemasa and Pulido, Manuel and Zhen, Yicun},
+  title   = {A Review of Innovation-Based Methods to Jointly Estimate Model and Observation Error Covariance Matrices in Ensemble Data Assimilation},
+  journal = {Monthly Weather Review},
+  volume  = {148},
+  number  = {10},
+  pages   = {3973--3994},
+  year    = {2020},
+  note    = {arXiv:1807.11221},
+  url     = {https://arxiv.org/pdf/1807.11221}
+}
+
+@article{varetti2025adaptivedt,
+  author  = {Varetti, Eugenio and Torzoni, Matteo and Tezzele, Marco and Manzoni, Andrea},
+  title   = {Adaptive Digital Twins for Predictive Decision-Making: Online Bayesian Learning of Transition Dynamics},
+  journal = {arXiv preprint},
+  year    = {2025},
+  note    = {arXiv:2512.13919 [cs.LG]},
+  url     = {https://arxiv.org/abs/2512.13919}
+}
+
+@article{torzoni2024learnableshm,
+  author  = {Torzoni, Matteo and Manzoni, Andrea and Mariani, Stefano},
+  title   = {Enhancing Bayesian Model Updating in Structural Health Monitoring via Learnable Mappings},
+  journal = {Engineering with Computers},
+  year    = {2024},
+  note    = {DOI 10.1007/s00366-025-02224-x; arXiv:2405.13648},
+  url     = {https://arxiv.org/abs/2405.13648}
+}
+
+@article{grewal2015adaptivekf,
+  author  = {Grewal, Mohinder S. and Andrews, Angus P.},
+  title   = {Adaptive (Maximum-Likelihood / EM) Kalman Filter Noise-Covariance Calibration via Innovations},
+  journal = {Adaptive Kalman filtering / Shumway-Stoffer EM lineage},
+  year    = {2015},
+  note    = {see also arXiv:2103.10475, Maximum-Likelihood Recursive State Estimation using EM},
+  url     = {https://arxiv.org/pdf/2103.10475}
+}
