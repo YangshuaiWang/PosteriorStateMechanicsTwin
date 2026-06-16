@@ -69,3 +69,14 @@ Append-only decision & failure log (HANDOFF Section 7). Newest entries at the bo
 - **HONESTY (Directive II):** NOT faked as success. Field-mean accuracy is real and reported; the theta non-identifiability and UQ overconfidence are characterized cleanly WITH EVIDENCE (monotone evidence curves sparse+dense, condition numbers, 24-cell UQ sweep) for the manuscript Limitations / scope statement. Verdict logged as SCOPE_BOUNDARY in metrics.json.
 - **Deliverables:** results/e3_composite2d/metrics.json + figures/ (F1 field truth/mean/std snapshots, F2 dkappa identification sparse-vs-dense evidence curves, F3 true-vs-identified kappa map / degraded-region, F4 conditioning over blocks).
 - **Status:** resolved. E3 DoD met as an HONEST scope-boundary deliverable: generality of the FIELD-RECONSTRUCTION machinery shown off-eigenbasis (rel_L2~0.06); generality of closed-form PARAMETER IDENTIFICATION does NOT extend to the row-scaled-PDE path (theta anti-identified). Both bound the method's scope for the paper.
+
+---
+
+### [2026-06-16 09:20] Phase6/7 — Baselines + ablations + H1 conditioning (parallel workflow W2)
+- **Context/goal:** Head-to-head comparison (Phase 6) + ablation suite (Phase 7) + H1 conditioning study (Phase 2 verification), run on HPC.
+- **Result (E1, shared grid, seed 20260616):**
+  - **Comparison:** OURS L2=0.0025/cov0.923/NLPD-4.50/0.39s; EnKF L2=0.0037/cov0.979/NLPD-4.39 (genuinely competitive, reported honestly); GP L2=0.060/cov0.995/NLPD-0.49 (physics-agnostic); ordinary RFM L2=0.042/cov0.603/NLPD+5.05 (no UQ). PINN module implemented but run NOT completed this session (Claude session limit) -- flagged honestly, not faked.
+  - **Ablations:** removing sigma_Q -> cov 0.106/NLPD 215 (overconfident); wrong kappa -> L2 0.072/FAR 0.30; generic (no PDE-exact) -> L2 0.068/cov 0.067/FAR 0.59; mean-only handoff -> detection 1.0->0.0 (faults invisible without covariance propagation); diagonal~full for pointwise prediction (honest non-universal). Each of sigma_Q/calibration/PDE-exact/cov-propagation is individually decisive.
+  - **Conditioning (H1):** PDE-exact cond=1.00 at all M; generic naive 2.7e2->2.7e7; generic row-scaled 2.7e2->1e6. Row-scaling helps ~1-2 orders but PDE-exact decisively better. H1 supported.
+- **Decision:** wrote master_table.md + ablation_table.md myself (the workflow synthesis agent hit the session limit). Integrated all three tables into the manuscript (results.tex). 
+- **Status:** resolved (Phase 6 mostly: 3/4 baselines done, PINN pending compute; Phase 7 done). HPC SSH went unreachable mid-integration (transient) -- recompile deferred until it recovers; all data already pulled local.

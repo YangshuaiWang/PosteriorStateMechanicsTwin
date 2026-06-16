@@ -121,14 +121,85 @@ scope boundary (Section~\ref{sec:limitations}).
 \end{figure}
 
 \subsection{Baselines and head-to-head comparison}\label{sec:baselines}
-We compare against an ordinary RFM collocation solver, an inverse PINN (trainable $\kp$, hard BC), an EnKF
-with a finite-difference model, and GP regression, on identical E1 data, measuring $L_2$, $L_\infty$,
-credible-band coverage, NLPD and wall-clock time. \todo{insert master comparison Table from
-results/comparison/master\_table.md; state honestly where any baseline beats ours.}
+We compare against an ordinary RFM collocation solver (deterministic, no Bayesian layer), an EnKF with a
+finite-difference heat model and a $50$--$200$ member ensemble, and GP regression, on identical E1 data and
+the identical query grid, measuring $L_2$, $L_\infty$, $95\%$ credible-band coverage, NLPD and wall-clock
+time (Table~\ref{tab:compare}). We do not sandbag baselines; EnKF in particular is a near-optimal
+competitor on a linear--Gaussian problem and we report it as such.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{l rrrrrr}
+\toprule
+Method & $L_2$ & $L_\infty$ & cov.\ $95\%$ & NLPD & time (s) & $\hat\kp$ \\
+\midrule
+\textbf{Ours} (closed-form RFM) & \textbf{0.0025} & \textbf{0.0053} & 0.923 & \textbf{$-4.50$} & 0.39 & 0.0508 \\
+EnKF (FD + ensemble)           & 0.0037 & 0.0095 & 0.979 & $-4.39$ & 1.7 & 0.0516 \\
+GP regression                  & 0.060  & 0.258  & 0.995 & $-0.49$ & 2.4 & --- \\
+Ordinary RFM (point solver)    & 0.042  & 0.198  & 0.603 & $5.05$  & 0.85 & 0.055 \\
+Inverse PINN (trainable $\kp$) & \multicolumn{6}{l}{\emph{not completed this session (compute-limited); module implemented, run pending}} \\
+\bottomrule
+\end{tabular}
+\caption{E1 head-to-head (seed $20260616$, query grid $x\in$\,linspace$(0.02,0.98,97)$, $t\in\{0.1,0.25,0.4,0.5\}$).
+Lower $L_2/L_\infty/$NLPD and coverage nearest $0.95$ are better.}\label{tab:compare}
+\end{table}
+
+\paragraph{Reading the table honestly.} Our closed-form engine attains the lowest $L_2$ and the best
+(field) NLPD with well-calibrated coverage and sub-second runtime. \emph{EnKF is genuinely competitive}---on
+this linear--Gaussian 1D problem it essentially matches our accuracy and even attains coverage slightly
+closer to nominal ($0.979$ vs $0.923$)---which is expected, since the EnKF is near-optimal there; our
+advantage is the \emph{closed-form} $O(M^2)$ update and exact field posterior without an ensemble, and the
+absence of sampling noise. GP regression reconstructs with good coverage but $\sim 20\times$ larger $L_2$
+because it is physics-agnostic. Ordinary RFM is an accurate point solver but supplies no trustworthy
+UQ (coverage $0.60$, NLPD $+5.0$). The inverse-PINN baseline is implemented but its run did not complete
+this session; we report this gap rather than omit it.
 
 \subsection{UQ validation and ablations}\label{sec:uqabl}
 Beyond coverage and NLPD we report the reliability diagram and the innovation histogram
-(Fig.~\ref{fig:e1rel}). The ablation suite removes one component at a time---no $\sigq$, no calibration,
-no gating, generic instead of PDE-exact features, diagonal instead of full covariance, and mean-only
-handoff---to quantify each component's marginal contribution. \todo{insert ablation Table from
-results/ablations/ablation\_table.md and the conditioning study from results/phase2\_verification.}
+(Fig.~\ref{fig:e1rel}). Table~\ref{tab:ablation} removes one component at a time on E1, quantifying each
+component's marginal contribution.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{l rrr l}
+\toprule
+Variant & cov.\ $95\%$ & NLPD & $L_2$ & verdict \\
+\midrule
+\textbf{Full method} & 0.923 & $-4.50$ & 0.0025 & reference \\
+$-\,\sigq$ (no inflation) & 0.106 & $215$ & 0.0028 & UQ collapses to overconfidence \\
+$-\,$calibration ($\kp{=}0.08$) & 0.064 & $544$ & 0.072 & wrong $\kp$ wrecks accuracy + UQ (FAR $0.30$) \\
+$-\,$PDE-exact (generic feats) & 0.067 & $124$ & 0.068 & PDE-exact basis is the key accuracy lever (FAR $0.59$) \\
+$-\,$cov.\ propagation (mean only) & 0.997 & $7.43$ & 0.072 & faults become \emph{undetectable} (detect $\to 0$) \\
+diagonal cov.\ (vs full) & 0.928 & $-4.50$ & 0.0025 & off-diagonals add little to \emph{pointwise} prediction \\
+$-\,$gating (under fault) & --- & --- & 0.0164$^\dagger$ & fault field error unprotected vs.\ 0.0022 gated \\
+\bottomrule
+\end{tabular}
+\caption{E1 ablations (seed $20260616$). $^\dagger$ gating only acts under faults: the fault-run max field
+error is $0.0164$ ungated vs.\ $0.0022$ gated. Each of $\sigq$, calibration, PDE-exact features, and
+covariance propagation is individually decisive; full vs.\ diagonal covariance is nearly tied for
+pointwise field prediction in this 1D regime---an honest non-universal component.}\label{tab:ablation}
+\end{table}
+
+The most striking entry is the mean-only handoff: discarding the propagated \emph{covariance} not only
+raises $L_2$ to $0.072$ but drives the standardised fault innovation to $|z|\approx 0$, so the drifting
+sensor becomes undetectable (detection rate $0$). Covariance propagation is therefore essential not just
+for UQ but for the monitoring role---the single-innovation reuse (H4) relies on it.
+
+\paragraph{Conditioning study (H1).} Table~\ref{tab:cond} compares the design condition number of the
+PDE-exact eigenbasis against generic features that require PDE-residual rows, with and without
+operator-scale row normalisation. The PDE-exact basis is near-orthonormal at every $M$
+($\mathrm{cond}\approx 1.00$); naive generic PDE rows are catastrophically ill-conditioned and worsen with
+$M$; operator-scale row-scaling helps by one to two orders of magnitude (as hypothesised) but does not
+close the gap. This is the quantitative basis for preferring PDE-exact features (H1 supported), and for
+treating the generic path as a fallback whose limits E3 (Section~\ref{sec:e3}) maps.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{l rrrrrr}
+\toprule
+$M$ & 4 & 8 & 12 & 16 & 24 & 32 \\
+\midrule
+PDE-exact            & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+generic (naive PDE)  & $2.7e2$ & $5.8e4$ & $2.8e5$ & $2.0e6$ & $2.7e7$ & $2.3e7$ \\
+generic (row-scaled) & $2.7e2$ & $3.7e3$ & $3.6e4$ & $1.1e5$ & $3.9e6$ & $1.0e6$ \\
+\bottomrule
+\end{tabular}
+\caption{Design condition number vs.\ number of features $M$ (1D heat, E1 commissioning data).}\label{tab:cond}
+\end{table}
