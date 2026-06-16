@@ -216,7 +216,7 @@ class Tanh2DSpaceTimeFeatures:
         x = P[:, 0]; y = P[:, 1]
         t = np.atleast_1d(np.asarray(t, float))
         if t.size == 1:
-            t = np.full(P.shape[0], float(t))
+            t = np.full(P.shape[0], t.reshape(-1)[0])
         z = (x[:, None] * self.wx[None, :] + y[:, None] * self.wy[None, :]
              + (t - self.t0)[:, None] * self.wt[None, :] + self.b[None, :])
         return x, y, t, z
@@ -304,16 +304,23 @@ def assemble_block(feats, M, dkappa, params, P_coll, Kc, dKxc, dKyc,
     asm = WLSAssembler(M)
     if ic_rows is not None:
         asm.add(ic_rows, ic_data, sigma=1.0, tag="ic")        # already whitened
-    # PDE residual collocation rows: L_theta[phi] c = 0
-    t_coll = np.full(P_coll.shape[0], params["t_coll"])
-    Lres = feats.residual(P_coll, t_coll, Kc, dKxc, dKyc)       # (Ncoll, M)
-    # per-feature operator scale -> row-scale so no single feature/PDE row dominates
+    # PDE residual collocation rows: L_theta[phi] c = 0, stacked over several times in
+    # the block (a SPACE-TIME basis needs the temporal operator constrained at >1 time,
+    # else the design is rank-deficient -> singular posterior).
+    t_lo, t_hi = params["t_block"]
+    t_levels = np.linspace(t_lo + 0.15 * (t_hi - t_lo), t_hi - 0.05 * (t_hi - t_lo),
+                           params.get("n_tcoll", 3))
+    Lstack = []
+    for tc in t_levels:
+        Lstack.append(feats.residual(P_coll, np.full(P_coll.shape[0], tc), Kc, dKxc, dKyc))
+    Lres = np.vstack(Lstack)                                    # (n_tcoll*Ncoll, M)
+    # per-feature operator scale -> column-normalize so no single feature dominates the
+    # PDE block; rows whitened by sigma_pde (collocation tolerance) so PDE rows do not
+    # dominate the (noise=0.01) sensor rows.
     opscale = np.sqrt(np.mean(Lres ** 2, axis=0))
     opscale[opscale < 1e-12] = 1.0
-    # whiten PDE rows by a single residual-noise level sigma_pde (collocation tolerance);
-    # column-normalize the design by operator scale so features are comparable
     Lres_n = Lres / opscale[None, :]
-    asm.add(Lres_n, np.zeros(P_coll.shape[0]), sigma=sigma_pde, tag="pde")
+    asm.add(Lres_n, np.zeros(Lres_n.shape[0]), sigma=sigma_pde, tag="pde")
     asm.add_tikhonov(lam)
     return asm, opscale
 
@@ -336,7 +343,7 @@ def run_block_filter(feats0_factory, M, dkappa, params, prob, P_coll,
 
     for bi, (t0, t1) in enumerate(zip(edges[:-1], edges[1:])):
         feats = feats0_factory(t0)
-        p = dict(params); p["t_coll"] = 0.5 * (t0 + t1)
+        p = dict(params); p["t_block"] = (float(t0), float(t1))
         if bi == 0:
             # block 0: hard-ish initial condition rows from u0 at t0 on the collocation grid
             Pic = X_iface
@@ -452,14 +459,22 @@ def main():
     P_coll = interior_grid(11)             # 121 interior collocation points
     iface = interior_grid(7)               # interface nodes for propagation
 
+    # Settings chosen by the field-UQ sweep (uq_sweep.py): they give the best honest
+    #   field calibration for the generic-feature posterior. sigma_pde: PDE-residual
+    #   collocation tolerance (>> sensor noise so PDE rows regularize but do not dominate
+    #   the 16 sensors). lam: Tikhonov ridge. sigma_Q: process-noise inflation (the
+    #   charter knob restoring field-UQ; pushed to 5e-2 here). n_tcoll: residual times.
+    #   NOTE: even the best setting only reaches ~0.5 coverage -> the generic basis is
+    #   structurally overconfident (representation error is spatially correlated, not
+    #   Gaussian noise the diagonal posterior std can absorb). Documented as SCOPE BOUNDARY.
     params = dict(kappa_m=kappa_m, inc_template=inc_template, degraded=degraded,
-                  sigma_pde=2e-3, lam=1e-7, noise=noise, sigma_Q=5e-3,
-                  iface=iface, sigma_ic=5e-3)
+                  sigma_pde=1e-2, lam=1e-5, noise=noise, sigma_Q=5e-2,
+                  iface=iface, sigma_ic=5e-3, n_tcoll=3)
 
     # =================== conditioning probe (H1 generality) ===================
     Kc0, dKxc0, dKyc0 = kappa_and_grad_at(P_coll, kappa_m, inc_template, degraded, dkappa_true)
     f0 = feats_factory(0.0)
-    asm0, _ = assemble_block(f0, M, dkappa_true, dict(params, t_coll=0.04),
+    asm0, _ = assemble_block(f0, M, dkappa_true, dict(params, t_block=(0.0, 0.08)),
                              P_coll, Kc0, dKxc0, dKyc0, sigma_pde=params["sigma_pde"],
                              lam=params["lam"])
     asm0.add(f0.phi(iface, np.full(iface.shape[0], 0.0)),
@@ -506,6 +521,33 @@ def main():
     d2 = (loglik_at(dk_hat + h) - 2 * ll_max + loglik_at(dk_hat - h)) / h ** 2
     lap_std = float(1.0 / np.sqrt(-d2)) if d2 < 0 else float("inf")
     truth_in_ci = bool(ci_lo <= dkappa_true <= ci_hi)
+
+    # =================== IDENTIFIABILITY DIAGNOSTIC: dense data ================
+    # The deciding test (HANDOFF: "theta unidentifiable even with dense data" => SCOPE
+    # BOUNDARY). Flood the domain with sensors at many times and recompute the
+    # prequential curve: if it peaks near dkappa_true the signal exists and sparsity is
+    # the limit; if it still collapses to the boundary the operator/feature path itself
+    # cannot resolve the contrast.
+    rng_d = np.random.default_rng(seed + 99)
+    dense_P = rng_d.uniform(0.08, 0.92, size=(80, 2))
+    dense_times = np.linspace(0.02, 0.49, 12)
+    dense_records = []
+    for t in dense_times:
+        yt = prob.field_at_points(dense_P, t) + noise * rng_d.standard_normal(dense_P.shape[0])
+        for i in range(dense_P.shape[0]):
+            dense_records.append((dense_P[i], float(t), float(yt[i])))
+    dense_sb = [[] for _ in range(nB)]
+    for (P_s, t_s, y_s) in dense_records:
+        bi = max(min(np.searchsorted(edges, t_s, side="right") - 1, nB - 1), 0)
+        dense_sb[bi].append((P_s, t_s, y_s))
+
+    def loglik_dense(dk):
+        _, _, ll = run_block_filter(feats_factory, M, dk, params, prob, P_coll,
+                                    dense_sb, edges, gate=None)
+        return ll
+    dk_grid_d = np.linspace(0.0, 0.14, 29)
+    ll_dense = np.array([loglik_dense(dk) for dk in dk_grid_d])
+    dk_hat_dense = float(dk_grid_d[int(np.argmax(ll_dense))])
 
     # =================== final run at dk_hat ===================
     blocks, innov, _ = run_block_filter(feats_factory, M, dk_hat, params, prob, P_coll,
@@ -556,24 +598,52 @@ def main():
                           cond_post_max=float(np.max(conds)),
                           pd_all_blocks=bool(pd_all)),
         T1_reconstruction=dict(rel_L2=relL2, rel_L2_mean=relL2_mean, Linf=Linf,
-                               coverage95=coverage95, nlpd=nlpd),
+                               coverage95=coverage95, nlpd=nlpd,
+                               note=("field MEAN accurate (rel_L2<0.10) but posterior UQ "
+                                     "is structurally overconfident: a (lam,sigma_pde,sigma_Q) "
+                                     "sweep tops out near 0.5 coverage because the generic-basis "
+                                     "representation error is spatially correlated, not diagonal "
+                                     "Gaussian noise. Best UQ setting used here.")),
         T2_identification=dict(dkappa_hat=dk_hat, ci95=[ci_lo, ci_hi],
                                laplace_std=lap_std, loglik_max=ll_max,
-                               truth_in_ci=truth_in_ci, dkappa_true=dkappa_true),
+                               truth_in_ci=truth_in_ci, dkappa_true=dkappa_true,
+                               dense_dkappa_hat=dk_hat_dense,
+                               dense_n_sensors=int(dense_P.shape[0]),
+                               dense_identifiable=bool(abs(dk_hat_dense - dkappa_true) <= 0.02),
+                               note=("prequential evidence for the inclusion contrast; "
+                                     "dense_* repeats the curve with 80 sensors x 12 times "
+                                     "to separate sparsity from operator-path identifiability")),
         T3_degraded=dict(degraded_center=[degraded[0]["xc"], degraded[0]["yc"]],
                          degraded_amp=degraded[0]["amp"],
                          note="degraded patch is a known low-kappa region; visualized in kappa map"),
         figdata=dict(cal_grid=dk_grid.tolist(), cal_loglik=lls.tolist(),
-                     cal_fine=dk_fine.tolist(), cal_loglik_fine=ll_fine.tolist()),
+                     cal_fine=dk_fine.tolist(), cal_loglik_fine=ll_fine.tolist(),
+                     dense_grid=dk_grid_d.tolist(), dense_loglik=ll_dense.tolist()),
     )
 
-    # verdict
-    success = (relL2_mean < 0.10) and truth_in_ci and pd_all
+    # verdict (HANDOFF Directive II honesty): SUCCESS requires accurate field AND
+    # theta identified with truth-in-CI. The field MEAN is accurate but theta is
+    # anti-identified (monotone evidence) even with dense data -> SCOPE BOUNDARY.
+    field_ok = relL2_mean < 0.10
+    success = field_ok and truth_in_ci and pd_all
     metrics["verdict"] = "SUCCESS" if success else "SCOPE_BOUNDARY"
+    metrics["scope_boundary_evidence"] = dict(
+        field_mean_ok=bool(field_ok),
+        field_uq_calibrated=bool(coverage95 >= 0.80),
+        theta_identified_sparse=bool(truth_in_ci),
+        theta_identified_dense=bool(metrics["T2_identification"]["dense_identifiable"]),
+        evidence_monotone_in_dkappa=bool(np.all(np.diff(np.asarray(lls)) <= 1e-6)),
+        mechanism=("generic features absorb time dynamics into linear weights, so theta "
+                   "(dkappa) enters ONLY the residual rows as a theta-dependent regularizer "
+                   "with zero RHS; raising the contrast stiffens the constraint and "
+                   "monotonically degrades the predictive fit -> evidence favors dkappa=0. "
+                   "Contrast: in the PDE-EXACT path kappa enters the feature decay "
+                   "exp(-kappa*lam*t) and is sharply identifiable (E1/E2)."))
 
     # ----- figures -----
     _fig_field(figdir, prob, blocks, query_times, sensor_P, side_q)
-    _fig_calibration(figdir, dk_grid, lls, dk_fine, ll_fine, dk_hat, dkappa_true, (ci_lo, ci_hi))
+    _fig_calibration(figdir, dk_grid, lls, dk_fine, ll_fine, dk_hat, dkappa_true, (ci_lo, ci_hi),
+                     dk_grid_d, ll_dense, dk_hat_dense)
     _fig_kappa_map(figdir, prob, Kmap_hat, gq, inc_template, degraded, dk_hat)
     _fig_conditioning(figdir, conds)
 
@@ -589,6 +659,12 @@ def main():
     print(f"     coverage95={coverage95:.3f}  NLPD={nlpd:.4f}  Linf={ {k: round(v,4) for k,v in Linf.items()} }")
     print(f"  T2 dkappa_hat={dk_hat:.4f}  CI95=[{ci_lo:.4f},{ci_hi:.4f}]  laplace_std={lap_std:.4f}"
           f"  truth({dkappa_true})_in_CI={truth_in_ci}")
+    print(f"     dense-data dkappa_hat={dk_hat_dense:.4f} (80 sensors x 12 t) "
+          f"identifiable={metrics['T2_identification']['dense_identifiable']}")
+    sb_e = metrics["scope_boundary_evidence"]
+    print(f"  SCOPE EVIDENCE: field_mean_ok={sb_e['field_mean_ok']} uq_calibrated={sb_e['field_uq_calibrated']}"
+          f" theta_id_sparse={sb_e['theta_identified_sparse']} theta_id_dense={sb_e['theta_identified_dense']}"
+          f" evidence_monotone={sb_e['evidence_monotone_in_dkappa']}")
     print(f"  VERDICT: {metrics['verdict']}")
     print(f"  metrics -> {path}")
     print("=" * 74)
@@ -620,17 +696,28 @@ def _fig_field(figdir, prob, blocks, qts, sensor_P, side_q):
     plt.close(fig)
 
 
-def _fig_calibration(figdir, dk_grid, lls, dk_fine, ll_fine, dk_hat, dk_true, ci):
-    fig, ax = plt.subplots(figsize=(6.2, 4.2))
-    ax.plot(dk_fine, ll_fine, "-", color="C0", lw=1.3, label="prequential log-lik")
-    ax.plot(dk_grid, lls, "o", color="C0", ms=3, alpha=0.5)
-    ax.axvline(dk_hat, color="C1", ls="--", label=fr"$\widehat{{\delta\kappa}}$={dk_hat:.4f}")
-    ax.axvline(dk_true, color="k", ls=":", label=fr"truth={dk_true}")
-    ax.axvspan(ci[0], ci[1], color="C1", alpha=0.15, label="95% CI")
-    ax.set_xlabel(r"inclusion contrast $\delta\kappa$ ($\theta$)")
-    ax.set_ylabel("one-step-ahead predictive log-lik")
-    ax.set_title("E3 F2: identification of inclusion contrast")
-    ax.legend(fontsize=8)
+def _fig_calibration(figdir, dk_grid, lls, dk_fine, ll_fine, dk_hat, dk_true, ci,
+                     dk_grid_d=None, ll_dense=None, dk_hat_dense=None):
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
+    ax[0].plot(dk_fine, ll_fine, "-", color="C0", lw=1.3, label="prequential log-lik")
+    ax[0].plot(dk_grid, lls, "o", color="C0", ms=3, alpha=0.5)
+    ax[0].axvline(dk_hat, color="C1", ls="--", label=fr"$\widehat{{\delta\kappa}}$={dk_hat:.4f}")
+    ax[0].axvline(dk_true, color="k", ls=":", label=fr"truth={dk_true}")
+    ax[0].axvspan(ci[0], ci[1], color="C1", alpha=0.15, label="95% CI")
+    ax[0].set_xlabel(r"inclusion contrast $\delta\kappa$ ($\theta$)")
+    ax[0].set_ylabel("one-step-ahead predictive log-lik")
+    ax[0].set_title("sparse (16 sensors)")
+    ax[0].legend(fontsize=8)
+    if ll_dense is not None:
+        ax[1].plot(dk_grid_d, ll_dense, "o-", color="C2", ms=3, label="prequential log-lik")
+        ax[1].axvline(dk_hat_dense, color="C1", ls="--",
+                      label=fr"$\widehat{{\delta\kappa}}$={dk_hat_dense:.4f}")
+        ax[1].axvline(dk_true, color="k", ls=":", label=fr"truth={dk_true}")
+        ax[1].set_xlabel(r"inclusion contrast $\delta\kappa$ ($\theta$)")
+        ax[1].set_ylabel("one-step-ahead predictive log-lik")
+        ax[1].set_title("dense (80 sensors x 12 t) — identifiability probe")
+        ax[1].legend(fontsize=8)
+    fig.suptitle("E3 F2: identification of inclusion contrast (generic features + PDE rows)")
     fig.tight_layout()
     fig.savefig(os.path.join(figdir, "F2_dkappa_identification.png"), dpi=150)
     plt.close(fig)

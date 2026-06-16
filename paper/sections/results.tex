@@ -82,11 +82,43 @@ H3 is supported.
   the forecast horizon.}\label{fig:e2risk}
 \end{figure}
 
-\subsection{E3: generality on a 2D composite material}\label{sec:e3}
-To test generality beyond the PDE-exact case we treat a 2D composite with spatially variable diffusivity
-$\kp(x,y;\theta)$ (matrix plus a smooth inclusion), using generic random features with operator-scale-normalised
-PDE-residual rows, and identify the inclusion contrast. \todo{populate E3 numbers and figure from
-results/e3\_composite2d/metrics.json on completion; report SUCCESS or characterise the scope boundary honestly.}
+\subsection{E3: generality on a 2D composite material---a scope boundary}\label{sec:e3}
+To probe generality beyond the PDE-exact case we treat a 2D composite with spatially variable diffusivity
+$\kp(x,y;\theta)=\kp_m+\delta\kp\,g_{\mathrm{inc}}(x,y)$ (a matrix plus a smooth inclusion), whose
+variable-coefficient operator admits no closed-form eigenbasis. We use generic space--time random features
+with a boundary envelope (so $u=0$ holds exactly) and operator-scale-normalised PDE-residual collocation
+rows; the reference field is a Crank--Nicolson finite-difference solve. This study deliberately reports an
+\emph{honest mixed outcome}.
+
+\paragraph{Field reconstruction generalises.} The posterior \emph{mean} reconstructs the composite field
+off the eigenbasis to $6.0\%$ relative $L_2$ (per-time $5.4$--$6.3\%$), confirming the assimilation
+machinery is not specific to PDE-exact features.
+
+\paragraph{Field-UQ and parameter identification do not.} Two limitations appear and we report them
+plainly. (i) The best-calibrated $95\%$ coverage tops out at $0.51$: the generic-basis representation
+error is spatially \emph{correlated}, not diagonal Gaussian noise, so $\sigq$ inflation---which calibrated
+E1/E2---cannot restore field-UQ here. (ii) The inclusion contrast is \emph{anti-identified}: the
+prequential evidence is strictly monotone decreasing in $\delta\kp$ for both sparse ($16$) and dense
+($80\times12$) data (Fig.~\ref{fig:e3dk}), so $\widehat{\delta\kp}=0$ with the truth $0.06$ outside the
+interval. The mechanism is structural and worth stating: with generic features the time dynamics are
+absorbed into the linear weights, so $\theta$ enters \emph{only} the residual rows as a $\theta$-dependent
+regulariser with zero right-hand side; raising the contrast merely stiffens that constraint and
+monotonically degrades the fit, so the evidence favours $\delta\kp=0$. In the PDE-exact path, by contrast,
+$\kp$ enters the feature decay $e^{-\kp\lambda t}$ and is sharply identifiable (Sections~\ref{sec:e1},
+\ref{sec:e2}). The block-0 design condition number is $5.4\times10^6$ here versus $\approx 1$ for the sine
+eigenbasis (Fig.~\ref{fig:e3cond}), quantifying the price of the generic fallback.
+
+\paragraph{Verdict.} The closed-form \emph{reconstruction} engine generalises; closed-form
+\emph{parameter identification} via the row-scaled generic-PDE path does not. We carry this as an explicit
+scope boundary (Section~\ref{sec:limitations}).
+
+\begin{figure}[t]\centering
+  \begin{minipage}{0.62\textwidth}\centering\includegraphics[width=\linewidth]{F2_dkappa_identification.png}
+    \caption{E3 inclusion-contrast evidence is monotone decreasing for both sparse and dense data:
+    $\delta\kp$ is anti-identified through the generic-PDE path.}\label{fig:e3dk}\end{minipage}\hfill
+  \begin{minipage}{0.35\textwidth}\centering\includegraphics[width=\linewidth]{F4_conditioning.png}
+    \caption{E3 conditioning of the generic-feature design vs.\ the PDE-exact eigenbasis.}\label{fig:e3cond}\end{minipage}
+\end{figure}
 
 \subsection{Baselines and head-to-head comparison}\label{sec:baselines}
 We compare against an ordinary RFM collocation solver, an inverse PINN (trainable $\kp$, hard BC), an EnKF

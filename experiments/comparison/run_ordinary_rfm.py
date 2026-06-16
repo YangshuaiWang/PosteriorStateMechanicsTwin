@@ -143,57 +143,80 @@ def main():
     samp, onl_x, onl_t, noise = reproduce_e1_online_sample(prob, rng)
     sx, st, sy, ss = samp["sx"], samp["st"], samp["sy"], samp["ssigma"]
 
-    # ---------------- ordinary RFM (fixed calibrated kappa) ----------------
-    cfg = OrdinaryRFMConfig(M=200, x_scale=6.0, t_scale=3.0,
-                            n_coll_x=60, n_coll_t=40, n_bc_t=40, n_ic_x=60,
-                            lam=1e-8, seed=SEED)
-    solver = OrdinaryRFM(prob, cfg)
+    # --- honest tuning (see _tune2.py diagnostic) ---
+    # Ordinary RFM has the classic random-feature accuracy/conditioning tradeoff:
+    # a light ridge gives the best field accuracy (L2~4e-2) but a poorly conditioned
+    # design (cond~1e11); a heavier ridge conditions the system at the cost of
+    # accuracy. We report BOTH, honestly, since the ill-conditioning is precisely
+    # what our recursive square-root engine removes (our block-0 cond ~ 1.0).
+    SCAN_BOUNDS = (0.01, 0.1)   # physically reasonable kappa window for the misfit scan
+    SCAN_N = 37
+    base = dict(M=200, x_scale=6.0, t_scale=3.0,
+                n_coll_x=60, n_coll_t=40, n_bc_t=40, n_ic_x=60, seed=SEED)
 
-    t0 = time.perf_counter()
-    fit_fixed = solver.fit_kappa(KAPPA_CAL, sx, st, sy, ss)
-    rt_fixed = time.perf_counter() - t0
-    l2_f, linf_f, per_t_f = eval_field(fit_fixed.predict, prob, QUERY_X, QUERY_T)
-    cov_f, nlpd_f = eval_uq(fit_fixed.predict_with_std, prob, QUERY_X, QUERY_T)
+    def fit_variant(lam):
+        cfg = OrdinaryRFMConfig(lam=lam, **base)
+        solver = OrdinaryRFM(prob, cfg)
+        # fixed calibrated kappa
+        t0 = time.perf_counter()
+        fit_fx = solver.fit_kappa(KAPPA_CAL, sx, st, sy, ss)
+        rt_fx = time.perf_counter() - t0
+        l2_fx, linf_fx, per_fx = eval_field(fit_fx.predict, prob, QUERY_X, QUERY_T)
+        cov_fx, nlpd_fx = eval_uq(fit_fx.predict_with_std, prob, QUERY_X, QUERY_T)
+        # kappa estimated by data-misfit scan (deterministic, non-Bayesian)
+        t0 = time.perf_counter()
+        khat, kgrid, kmis = solver.estimate_kappa(sx, st, sy, ss, SCAN_BOUNDS, SCAN_N)
+        fit_es = solver.fit_kappa(khat, sx, st, sy, ss)
+        rt_es = time.perf_counter() - t0
+        l2_es, linf_es, per_es = eval_field(fit_es.predict, prob, QUERY_X, QUERY_T)
+        cov_es, nlpd_es = eval_uq(fit_es.predict_with_std, prob, QUERY_X, QUERY_T)
+        return dict(
+            lam=lam,
+            fixed_kappa=dict(
+                kappa=KAPPA_CAL, L2=l2_fx, Linf=linf_fx,
+                coverage95_uncalibrated=cov_fx, nlpd_uncalibrated=nlpd_fx,
+                sensor_rmse=fit_fx.sensor_rmse, pde_residual_rms=fit_fx.pde_residual_rms,
+                cond=fit_fx.cond, resid_std=fit_fx.resid_std,
+                runtime_s=rt_fx, per_time=per_fx),
+            estimated_kappa=dict(
+                kappa_hat=khat, scan_bounds=list(SCAN_BOUNDS), L2=l2_es, Linf=linf_es,
+                coverage95_uncalibrated=cov_es, nlpd_uncalibrated=nlpd_es,
+                sensor_rmse=fit_es.sensor_rmse, pde_residual_rms=fit_es.pde_residual_rms,
+                cond=fit_es.cond, resid_std=fit_es.resid_std, runtime_s=rt_es,
+                scan_kappa=kgrid.tolist(), scan_misfit=kmis.tolist(), per_time=per_es),
+        )
 
-    # ---------------- ordinary RFM (kappa estimated by misfit scan) --------
-    t0 = time.perf_counter()
-    kappa_hat, kgrid, kmisfit = solver.estimate_kappa(
-        sx, st, sy, ss, bounds=(0.005, 0.2), n_grid=41)
-    fit_est = solver.fit_kappa(kappa_hat, sx, st, sy, ss)
-    rt_est = time.perf_counter() - t0
-    l2_e, linf_e, per_t_e = eval_field(fit_est.predict, prob, QUERY_X, QUERY_T)
-    cov_e, nlpd_e = eval_uq(fit_est.predict_with_std, prob, QUERY_X, QUERY_T)
+    light = fit_variant(1e-9)    # headline: best accuracy, ill-conditioned
+    regd = fit_variant(1e-7)     # well(er)-conditioned variant, lower accuracy
+
+    # headline = light-ridge fixed-calibrated-kappa fit
+    head = light["fixed_kappa"]
 
     # ---------------- our method (same data, for context) ------------------
     ours = run_our_method(prob, samp, edges, QUERY_X, QUERY_T)
 
     out = dict(
         method="ordinary_rfm (deterministic global random-feature collocation, NO Bayesian layer)",
-        seed=SEED, kappa_true=0.05,
-        eval_grid=dict(x="linspace(0.02,0.98,97)", times=QUERY_T, n_x=int(QUERY_X.size)),
+        experiment="E1_heat1d", seed=SEED, kappa_true=0.05,
+        eval_grid=dict(x="linspace(0.02,0.98,97)", times=QUERY_T, n_x=int(QUERY_X.size),
+                       nominal=NOMINAL),
         sensor_data=dict(x=onl_x, times=onl_t, noise=noise, n_obs=int(sx.size)),
-        config=dict(M=cfg.M, x_scale=cfg.x_scale, t_scale=cfg.t_scale,
-                    n_coll_x=cfg.n_coll_x, n_coll_t=cfg.n_coll_t,
-                    n_bc_t=cfg.n_bc_t, n_ic_x=cfg.n_ic_x, lam=cfg.lam),
-        ordinary_rfm_fixed_kappa=dict(
-            kappa=KAPPA_CAL, L2=l2_f, Linf=linf_f,
-            coverage95_uncalibrated=cov_f, nlpd_uncalibrated=nlpd_f,
-            sensor_rmse=fit_fixed.sensor_rmse, pde_residual_rms=fit_fixed.pde_residual_rms,
-            cond=fit_fixed.cond, resid_std=fit_fixed.resid_std,
-            runtime_s=rt_fixed, per_time=per_t_f),
-        ordinary_rfm_estimated_kappa=dict(
-            kappa_hat=kappa_hat, L2=l2_e, Linf=linf_e,
-            coverage95_uncalibrated=cov_e, nlpd_uncalibrated=nlpd_e,
-            sensor_rmse=fit_est.sensor_rmse, pde_residual_rms=fit_est.pde_residual_rms,
-            cond=fit_est.cond, resid_std=fit_est.resid_std,
-            runtime_s=rt_est,
-            scan_kappa=kgrid.tolist(), scan_misfit=kmisfit.tolist(),
-            per_time=per_t_e),
+        config=dict(**base, scan_bounds=list(SCAN_BOUNDS)),
+        headline=dict(L2=head["L2"], Linf=head["Linf"],
+                      coverage95=head["coverage95_uncalibrated"],
+                      nlpd=head["nlpd_uncalibrated"], runtime_s=head["runtime_s"],
+                      kappa=KAPPA_CAL, lam=1e-9, cond=head["cond"],
+                      uq_note="coverage95/nlpd are UNCALIBRATED (flat residual std)"),
+        variants={"light_ridge_lam1e-9": light, "regularized_lam1e-7": regd},
         our_method_reference=ours,
         notes=("Ordinary RFM = single global least-squares fit of random tanh features "
-               "over the whole space-time slab (PDE-residual + BC + IC + sensor rows). "
-               "No recursive Bayesian filter, no block propagation. "
-               "coverage95/nlpd use a flat residual-based std and are UNCALIBRATED."),
+               "over the whole space-time slab (PDE-residual + BC + IC + sensor rows), "
+               "solved once by Tikhonov least squares. No recursive Bayesian filter, no "
+               "block covariance propagation, no calibrated posterior. Light ridge "
+               "(lam=1e-9) gives best field accuracy but cond~2e11; lam=1e-7 conditions "
+               "the design (cond~2e9) at ~4x worse L2. kappa estimated by a 1-D data-misfit "
+               "scan over a physical window [0.01,0.1] recovers ~0.055 (true 0.05). "
+               "coverage95/nlpd use a flat residual-based std and are NOT calibrated."),
     )
 
     out_path = os.path.join(_HERE, "..", "..", "results", "comparison", "ordinary_rfm.json")
@@ -202,20 +225,23 @@ def main():
     with open(out_path, "w") as f:
         json.dump(out, f, indent=2)
 
-    print("=" * 72)
-    print("ORDINARY-RFM BASELINE (honest, deterministic collocation, NO Bayes)")
-    print(f"  sensor n_obs            = {sx.size}")
-    print(f"  [fixed kappa={KAPPA_CAL}]  L2={l2_f:.4e}  Linf={linf_f:.4e}"
-          f"  sensor_rmse={fit_fixed.sensor_rmse:.4e}  cond={fit_fixed.cond:.2e}")
-    print(f"  [est   kappa={kappa_hat:.4f}]  L2={l2_e:.4e}  Linf={linf_e:.4e}"
-          f"  sensor_rmse={fit_est.sensor_rmse:.4e}")
-    print(f"  uncalibrated cov95/nlpd (fixed) = {cov_f:.3f} / {nlpd_f:.4f}")
-    print(f"  runtime fixed/est        = {rt_fixed*1e3:.1f} ms / {rt_est*1e3:.1f} ms")
-    print(f"  OUR METHOD (same data)   L2={ours['l2']:.4e}  Linf={ours['linf']:.4e}"
-          f"  cov95={ours['coverage95']:.3f}  nlpd={ours['nlpd']:.4f}"
-          f"  runtime={ours['runtime_s']*1e3:.1f} ms")
+    print("=" * 76)
+    print("ORDINARY-RFM BASELINE (honest, deterministic collocation, NO Bayesian layer)")
+    print(f"  sensor n_obs                 = {sx.size}")
+    for tag, v in [("light lam=1e-9", light), ("regd  lam=1e-7", regd)]:
+        fx, es = v["fixed_kappa"], v["estimated_kappa"]
+        print(f"  [{tag}] fixed k={KAPPA_CAL}: L2={fx['L2']:.4e} Linf={fx['Linf']:.4e}"
+              f" cond={fx['cond']:.2e} srmse={fx['sensor_rmse']:.3e}")
+        print(f"  [{tag}] est k={es['kappa_hat']:.4f}: L2={es['L2']:.4e} Linf={es['Linf']:.4e}")
+    print(f"  uncalibrated cov95/nlpd (headline) = {head['coverage95_uncalibrated']:.3f}"
+          f" / {head['nlpd_uncalibrated']:.4f}")
+    print(f"  HEADLINE (light, fixed k)    L2={head['L2']:.4e} Linf={head['Linf']:.4e}"
+          f" runtime={head['runtime_s']*1e3:.1f} ms")
+    print(f"  OUR METHOD (same data)       L2={ours['l2']:.4e} Linf={ours['linf']:.4e}"
+          f" cov95={ours['coverage95']:.3f} nlpd={ours['nlpd']:.4f}"
+          f" runtime={ours['runtime_s']*1e3:.1f} ms")
     print(f"  metrics -> {out_path}")
-    print("=" * 72)
+    print("=" * 76)
 
 
 if __name__ == "__main__":

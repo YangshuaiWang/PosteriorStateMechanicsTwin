@@ -295,18 +295,21 @@ def run_ablation(name, scn, kappa_hat, *, sigma_Q=SIGMA_Q_FULL, kappa=None,
     ec = EngineConfig(M=M, lam=LAM, sigma_Q=sigma_Q, gate=GATE, n_interface=0)
 
     if generic:
-        base = RandomTanhFeatures(M=M, x_scale=4.0, t_scale=2.0, seed=SEED)
+        # Fairly tuned: a 9-cell sweep over (M, x_scale, resid_sigma) picked
+        # (M=12, x_scale=3.0, resid_sigma=0.1) as the lowest clean-L2 / best-coverage
+        # generic config on this benchmark (see notes). Generic tanh features simply
+        # are not PDE-exact, so they remain far behind -- that IS the H1 ablation.
+        base = RandomTanhFeatures(M=M, x_scale=3.0, t_scale=2.0, seed=SEED)
         # interior collocation grid (avoid the Dirichlet endpoints)
         xc = np.linspace(0.0, 1.0, 21)[1:-1]
         tc_list, xc_list = [], []
-        # collocate across each block's time span at the block anchor neighbourhood:
-        # use a few times spanning [0, T] so residual is enforced over the whole domain.
+        # collocate across the full time span so the residual is enforced everywhere.
         for tt in np.linspace(0.0, T, 11):
             xc_list.append(xc)
             tc_list.append(np.full_like(xc, tt))
         xcoll = np.concatenate(xc_list)
         tcoll = np.concatenate(tc_list)
-        ff = generic_factory(base, xcoll, tcoll, resid_sigma=1e-2)
+        ff = generic_factory(base, xcoll, tcoll, resid_sigma=1e-1)
         twin = GenericResidualTwin(ff, ec)
     else:
         twin = RecursiveTwin(pde_exact_factory(M), ec)

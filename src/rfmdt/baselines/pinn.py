@@ -61,7 +61,7 @@ class _MLP(nn.Module):
 class PINNConfig:
     width: int = 64
     depth: int = 3                 # hidden layers (=> ~3x64)
-    n_collocation: int = 4000      # interior PDE residual points
+    n_collocation: int = 2500      # interior PDE residual points
     n_ic: int = 256                # IC sampling points (x at t=0)
     adam_iters: int = 15000
     adam_lr: float = 3e-3
@@ -170,26 +170,58 @@ class InversePINN:
                       f"data={loss_data.item():.3e} kappa={self.kappa_value():.5f}",
                       flush=True)
 
-        # ---- LBFGS polish ----
+        # ---- LBFGS polish (with safety snapshot/revert) ----
         if cfg.lbfgs_iters > 0:
-            opt2 = torch.optim.LBFGS(params, max_iter=cfg.lbfgs_iters,
-                                     history_size=50, line_search_fn="strong_wolfe",
-                                     tolerance_grad=1e-9, tolerance_change=1e-12)
-            xc2, tc2 = sample_colloc(cfg.n_collocation)
+            # large fixed collocation set so the quasi-Newton step sees a stable loss
+            xc2, tc2 = sample_colloc(max(cfg.n_collocation, 4000))
 
-            def closure():
-                opt2.zero_grad()
+            def total_loss():
+                # NB: residual needs autograd graph (u_t, u_xx), so this must run
+                # with grad ENABLED even when we only want the scalar value.
                 r = self._residual(xc2, tc2)
                 loss_pde = mse(r, torch.zeros_like(r))
                 loss_ic = mse(self.net(x_ic, t_ic), u_ic_true)
                 loss_data = mse(self.net(x_d, t_d), y_d)
-                loss = cfg.w_pde * loss_pde + cfg.w_ic * loss_ic + cfg.w_data * loss_data
+                return cfg.w_pde * loss_pde + cfg.w_ic * loss_ic + cfg.w_data * loss_data
+
+            def loss_value() -> float:
+                with torch.enable_grad():
+                    return float(total_loss().detach())
+
+            # snapshot in case LBFGS destabilises (it can collapse kappa on flat regions)
+            snap = {k: v.detach().clone() for k, v in
+                    {**dict(self.net.named_parameters()),
+                     "raw_kappa": self.raw_kappa}.items()}
+            loss_before = loss_value()
+
+            opt2 = torch.optim.LBFGS(params, max_iter=cfg.lbfgs_iters,
+                                     history_size=50, line_search_fn="strong_wolfe",
+                                     tolerance_grad=1e-9, tolerance_change=1e-12)
+
+            def closure():
+                opt2.zero_grad()
+                loss = total_loss()
                 loss.backward()
                 return loss
 
             opt2.step(closure)
-            if verbose:
-                print(f"  [lbfgs done] kappa={self.kappa_value():.5f}", flush=True)
+            loss_after = loss_value()
+            # revert if LBFGS made it worse or pushed kappa to a degenerate value
+            k_after = self.kappa_value()
+            if (not np.isfinite(loss_after) or loss_after > loss_before * 1.001
+                    or k_after < 1e-3):
+                with torch.no_grad():
+                    for name, p in self.net.named_parameters():
+                        p.copy_(snap[name])
+                    self.raw_kappa.copy_(snap["raw_kappa"])
+                if verbose:
+                    print(f"  [lbfgs reverted] before={loss_before:.3e} "
+                          f"after={loss_after:.3e} k_after={k_after:.5f} "
+                          f"-> kept Adam result kappa={self.kappa_value():.5f}",
+                          flush=True)
+            elif verbose:
+                print(f"  [lbfgs done] loss {loss_before:.3e}->{loss_after:.3e} "
+                      f"kappa={self.kappa_value():.5f}", flush=True)
 
         return dict(kappa_hat=self.kappa_value())
 

@@ -16,9 +16,17 @@ intensities are recovered with the truth inside the $95\%$ posterior but with wi
 ($\pm0.5$ on values of $3$--$4$) and a biased point estimate. The UQ honestly reflects this; denser sensing
 near the sources would tighten it.
 
-When PDE-exact features are unavailable we fall back to generic features with PDE-residual rows, which is
-worse conditioned than the eigenbasis path; the composite study (Section~\ref{sec:e3}) bounds where this
-remains accurate. \todo{fold the E3 outcome into this paragraph: success, or the precise scope boundary.}
+When PDE-exact features are unavailable we fall back to generic features with PDE-residual rows, and the
+composite study (Section~\ref{sec:e3}) bounds exactly where this holds. There, field \emph{reconstruction}
+still generalises ($6\%$ relative $L_2$ off the eigenbasis), but two things break: field-UQ calibration
+(the generic-basis representation error is spatially correlated rather than diagonal Gaussian, so the
+$\sigq$ knob cannot restore coverage), and closed-form \emph{parameter identification} (the contrast
+$\delta\kp$ is anti-identified because, with generic features, $\theta$ enters only the residual rows as a
+zero-RHS regulariser, so the prequential evidence is monotone in $\theta$). The clean lesson---a positive
+contribution of the negative result---is that \emph{sharp closed-form parameter identification requires the
+parameter to enter the features themselves} (as $\kp$ does through $e^{-\kp\lambda t}$ in the PDE-exact
+path), not merely the residual rows. Variable-coefficient identification therefore lies outside the
+closed-form scope and would need either operator-adapted features or an outer nonlinear loop.
 
 Finally, our evidence is computational, not a convergence theorem: this is a methods-and-evidence paper, and
 identifiability/stability are argued and demonstrated empirically rather than proven as rate theorems.

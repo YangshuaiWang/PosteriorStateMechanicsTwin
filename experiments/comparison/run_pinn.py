@@ -124,7 +124,12 @@ def main():
     torch_threads = None
     try:
         import torch
-        torch.set_num_threads(max(1, os.cpu_count() or 1))
+        # Respect SLURM allocation / explicit cap; the login node reports 64 CPUs but
+        # is cgroup-limited to 2, so blindly using os.cpu_count() thrashes. Prefer
+        # $SLURM_CPUS_ON_NODE, then $PINN_THREADS, else a safe small default.
+        n_thr = os.environ.get("SLURM_CPUS_ON_NODE") or os.environ.get("PINN_THREADS")
+        n_thr = int(n_thr) if n_thr else 2
+        torch.set_num_threads(max(1, n_thr))
         torch_threads = torch.get_num_threads()
     except Exception:
         pass
