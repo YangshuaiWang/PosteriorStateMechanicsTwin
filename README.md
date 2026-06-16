@@ -27,11 +27,19 @@ _tools/           dze_env.sh  (HPC sync/run helpers)
 ## Reproduce (local authoring, HPC execution)
 ```bash
 source _tools/dze_env.sh
-dze_up src tests configs experiments _tools requirements.txt   # push code
-dze_run 'python -m pytest -q tests'                            # verify engine on server
-dze_run 'python experiments/e1_heat1d/run_e1.py --config configs/e1_heat1d.yaml'
-dze_down results experiments                                   # pull figures + metrics back
+dze_up src tests configs experiments _tools requirements.txt Makefile   # push code
+dze_py 'make test'                                  # 12 engine unit/regression tests
+dze_py 'make e1'                                    # E1 1D heat (calibrate/assimilate/monitor)
+dze_py 'make e1_sweep e1_multiseed'                 # sigma_Q sweep + multi-seed robustness
+dze_py 'make e2'                                    # E2 2D chip thermal twin (flagship)
+dze_py 'make e3'                                    # E3 composite generality (scope boundary)
+dze_py 'make baselines ablations conditioning'      # Phase 6 + Phase 7
+dze_py 'make paper'                                 # compile paper/main.pdf
+dze_down results paper                              # pull figures + metrics + PDF back
 ```
+Each experiment is driven by a versioned config + explicit seed and writes a timestamped JSON record.
+Headline results live in `results/<exp>/metrics.json`; the manuscript is `paper/main.pdf`; the running
+decision/failure log is `LAB_NOTEBOOK.md`; the prior-art ledger is `DIFFERENTIATION.md`.
 
 Every experiment is driven by a versioned config + explicit seed and writes a JSON record stamping
 config, seed, timestamp (and git commit when available). Figures are regenerated from saved metrics.
