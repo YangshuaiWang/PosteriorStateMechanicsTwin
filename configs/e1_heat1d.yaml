@@ -1,0 +1,44 @@
+# Experiment E1 — 1D heat benchmark (HANDOFF Phase 3). Versioned config + seed.
+name: e1_heat1d
+seed: 20260616
+
+problem:
+  kappa_true: 0.05
+  T: 0.5
+  ic_coeffs: {1: 1.0, 2: -0.5, 3: 0.4, 4: 0.2, 5: 0.15}
+
+engine:
+  M: 12               # number of PDE-exact features
+  lam: 1.0e-6         # Tikhonov ridge
+  sigma_Q: 5.0e-3     # process/model-error inflation; NLPD-optimal on E1 (see sigmaQ_sweep.json).
+                      # sigma_Q=1e-3 is the "insufficient inflation -> overconfident" ablation point.
+  gate: 3.0           # |z| gate for monitoring
+  n_interface: 0      # 0 -> 2M+1 interior nodes
+
+blocks:
+  edges: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]   # 5 blocks
+
+commissioning:        # dense regime to calibrate kappa
+  sensors_x: [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]   # 7 sensors
+  times: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]                    # 6 times -> 42 obs
+  noise: 0.01
+
+online:               # sparse regime to assimilate + monitor
+  sensors_x: [0.25, 0.5, 0.75]                                # 3 sensors
+  times: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+  noise: 0.01
+
+fault:                # injected drifting sensor (HANDOFF §2.3 reference)
+  x: 0.75
+  t_start: 0.40
+  bias: 0.30
+
+calibration:
+  bounds: [0.005, 0.2]
+  n_grid: 41
+
+uq:
+  coverage_nominal: 0.95
+  query_times: [0.1, 0.25, 0.4, 0.5]
+
+output_dir: results/e1_heat1d

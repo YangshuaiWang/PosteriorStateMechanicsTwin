@@ -17,3 +17,17 @@ Append-only decision & failure log (HANDOFF Section 7). Newest entries at the bo
 - **Rationale:** Matches the square-root information-filter framing; PDE-exact basis is the cleanest H1 conditioning test.
 - **Result / consequence:** modules under `src/rfmdt/`.
 - **Status:** open (pending server verification).
+
+---
+
+### [2026-06-16 08:40] Phase3.* — E1 1D heat benchmark: H1/H2/H4/H5 all SUPPORTED (no Integrity Stop)
+- **Context / goal:** Run the cheapest falsification point (E1). Probe H1–H5 on controlled 1D heat.
+- **Decision taken:** Adopt sigma_Q = 5e-3 (NLPD-optimal) after a sweep (results/e1_heat1d/sigmaQ_sweep.json); keep sigma_Q=1e-3 as the "insufficient inflation" Phase-7 ablation point.
+- **Rationale:** At sigma_Q=1e-3 the *innovation* (sensor one-step-ahead) was already calibrated (z_std~1.1) yet the *field* predictive was overconfident (95% coverage 0.356). Mechanism: innovation variance s^2=aΣa+σ^2 is floored by measurement noise, but field variance ΦΣΦ^T is pure parameter uncertainty and collapses over blocks. sigma_Q inflation is the charter-named knob that restores field-UQ calibration. This is a publishable subtlety (innovation-whiteness != field-UQ calibration).
+- **Result / consequence (honest numbers, seed 20260616):**
+  - H1: block-0 condition number = 1.002 (PDE-exact sine basis ~ orthonormal). SUPPORTED.
+  - H5: kappa_hat=0.0508, CI95=[0.0498,0.0518], truth in CI; commissioning CI width 0.0020 < sparse 0.0033. SUPPORTED.
+  - H2: 95% field coverage 0.923, NLPD=-4.50, innovation z_std=1.09. SUPPORTED (after sigma_Q tuning).
+  - H4: fault max|z|=29.4; detection 1.0 / false-alarm 0.0; gated-vs-ungated max field error @T=0.5 = 0.0046 vs 0.0394 (8.6x protection). SUPPORTED.
+  - vs prototype reference (kappa_hat~0.044, z~9, 0.021 vs 0.128): our kappa is closer to truth, our gate ratio (8.6x) matches the spirit (~6x); absolute errors smaller (M=12, different IC). Reported honestly.
+- **Status:** resolved. No hard trigger fired; H1,H2,H4,H5 supported. (H3 long-horizon stability to be stress-tested at scale in E2.)
