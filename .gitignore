@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+# large/regenerable artifacts are tracked selectively; raw scratch is not:
+*.npy
+*.npz
+scratch/
+.DS_Store
