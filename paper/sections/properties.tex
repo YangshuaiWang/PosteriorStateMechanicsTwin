@@ -1,0 +1,33 @@
+\paragraph{Conditioning.} PDE-exact features built from the operator's eigenfunctions
+(Eq.~\ref{eq:exact1d}) are mutually near-orthogonal under the sensor/initial-condition inner product, so
+the whitened design $A_n$ is well-conditioned: empirically the block-0 condition number is $\approx 1.00$
+on the 1D benchmark. This removes PDE-collocation and BC rows entirely and is the cleanest realisation of
+the random-feature idea. When the operator admits no closed-form eigenbasis we fall back to generic
+features with operator-scale-normalised PDE-residual rows; the conditioning study quantifies the price of
+this fallback.
+
+\paragraph{Square-root information-filter interpretation.} The factor $R_n$ in \eqref{eq:qrpost} is a
+square root of the posterior information matrix $\Sigma_n^{-1}=R_n^\top R_n$. Updating $R_n$ by QR rather
+than forming $A_n^\top A_n$ halves the effective condition number and guarantees a positive-definite
+$\Sigma_n$ by construction. Block propagation transports this information square root across the
+space--time partition of unity, giving a function-space analogue of the classical square-root information
+filter. The rank-one update \eqref{eq:innov} is the recursive-least-squares form of the same posterior,
+which is why it agrees with the batch QR solve.
+
+\paragraph{Innovation consistency does not imply field-UQ calibration.} A subtle and practically important
+point: the standardised innovation $z_i$ in \eqref{eq:innov} includes the measurement noise through
+$s_i^2=a_i^\top\Sigma a_i+\sigma_i^2$, so innovation \emph{whiteness} ($\mathrm{std}(z)\approx 1$) can hold
+even while the \emph{field} predictive variance $\Phimat\Sigma\Phimat^\top$---which contains no
+measurement-noise floor---collapses and becomes overconfident. On the 1D benchmark with an
+under-inflated $\sigq=10^{-3}$ the innovations are already calibrated ($\mathrm{std}(z)\approx 1.1$) yet
+the $95\%$ field credible bands cover only $36\%$ of the truth. Inflating $\sigq$ to the value that
+minimises the field negative log predictive density (NLPD), here $\sigq=5\times10^{-3}$, restores
+$92.3\%$ coverage while keeping the innovations white. Field-UQ calibration must therefore be tuned on a
+proper scoring rule (NLPD / coverage), not on innovation whiteness alone; this is exactly what $\sigq$
+controls.
+
+\paragraph{Identifiability.} Recovering $u$ alone is state estimation; recovering $\theta$ (e.g.\ $\kp$)
+is a parameter-identification inverse problem; recovering $u,\theta$ jointly under sparse noisy sensing is
+ill-posed, with a known initial-condition-spectrum-versus-$\kp$-decay confounding. Empirically $\theta$ is
+identifiable in the commissioning regime---the profile-likelihood interval narrows with sensor
+density---which is why we calibrate in commissioning and assimilate online.

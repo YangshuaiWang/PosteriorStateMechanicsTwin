@@ -1,0 +1,75 @@
+\subsection{Time partition and field representation}
+Partition $[0,T]$ into blocks $I_n=[t_{n-1},t_n]$. On block $n$ the field is a random-feature expansion
+\begin{equation}
+  u_n(x,t)=\Phimat_n(x,t;\theta)\,c_n=\sum_{j=1}^{M}c_{n,j}\,\phi_{n,j}(x,t;\theta),
+\end{equation}
+with weights $c_n\in\R^M$ and features $\phi_{n,j}$ parameterised by the PDE parameter $\theta$.
+
+\paragraph{PDE-exact features.} When constructible, we use features that satisfy the PDE and boundary
+conditions \emph{exactly}, removing PDE-collocation and BC rows from the assembly and dramatically
+improving conditioning. For the 1D heat equation $\partial_t u=\kp\,\partial_{xx}u$ with $u(0,t)=u(1,t)=0$,
+\begin{equation}
+  \phi_j(x,t;\kp)=\sin(k_j\pi x)\,\exp\!\big\{-\kp(k_j\pi)^2(t-t_{n-1})\big\},
+  \label{eq:exact1d}
+\end{equation}
+satisfies both exactly. For the 2D heat equation with localized Gaussian sources
+$\partial_t u=\kp\nabla^2 u+\sum_m q_m g_m(x,y)$ we combine homogeneous eigenmodes
+$\sin(k\pi x)\sin(l\pi y)\,e^{-\kp\lambda_{kl}(t-t_{n-1})}$, $\lambda_{kl}=(k\pi)^2+(l\pi)^2$, with one
+closed-form Duhamel particular-solution column per source,
+$\psi_m(x,y,t)=\sum_{kl}G^m_{kl}\,(1-e^{-\kp\lambda_{kl}(t-t_{n-1})})/(\kp\lambda_{kl})\,\sin(k\pi x)\sin(l\pi y)$,
+where $G^m_{kl}$ is the spatial projection of $g_m$. The source intensities $q_m$ thus enter as
+\emph{linear} weights and the posterior stays closed-form linear--Gaussian. When PDE-exact features are
+unavailable (e.g.\ variable-coefficient composites), we retain generic features with PDE-residual
+collocation rows, row-normalised by the per-feature operator scale $\lVert L_\theta\phi_j\rVert$ so PDE
+rows do not dominate sensor rows.
+
+\subsection{Closed-form posterior via QR (square-root information filter)}
+On each block we assemble a weighted least-squares system from whitened rows---initial condition,
+sensor observations, a Tikhonov/Gaussian prior $c_n\sim\N(0,\lambda^{-1}I)$, and PDE-residual rows only
+for non-exact features. Stacking the whitened rows into $A_n$ and right-hand side $b_n$ and taking the
+reduced QR factorisation $A_n=Q_nR_n$,
+\begin{equation}
+  \mu_n=R_n^{-1}Q_n^\top b_n,\qquad \Sigma_n=(R_n^\top R_n)^{-1},
+  \label{eq:qrpost}
+\end{equation}
+so that $u(x,t)\mid D_n\sim\N\big(\Phimat\mu_n,\ \Phimat\Sigma_n\Phimat^\top\big)$. Here $R_n$ is the
+upper-triangular square root of the information matrix $A_n^\top A_n$; carrying $R_n$ rather than forming
+the normal equations is what makes \eqref{eq:qrpost} a \emph{square-root information filter}, and is
+numerically far better conditioned.
+
+\subsection{Block-to-block covariance propagation}
+At interface nodes $X_m$ and interface time $t_n$ we evaluate the carried field
+$\bar u_m=\Phimat_m\mu_n$ and its predictive covariance
+$K_m=\Phimat_m\Sigma_n\Phimat_m^\top+\sigq^2 I$, take the Cholesky factor $K_m=L_mL_m^\top$, and feed the
+whitened initial-condition rows $L_m^{-1}\Phimat_{n+1}(X_m,t_n)\,c_{n+1}=L_m^{-1}\bar u_m$ into block
+$n+1$. The process-noise inflation $\sigq$ is \emph{mandatory}: it absorbs random-feature truncation,
+model error, unmodelled disturbance and numerical propagation error, and prevents covariance collapse /
+overconfidence. Section~\ref{sec:properties} shows it is the single knob that calibrates field-level UQ.
+
+\subsection{Online rank-one update}
+For a sensor datum $y_i$ with feature row $a_i$ and current posterior $\N(\mu,\Sigma)$,
+\begin{equation}
+  \nu_i=y_i-a_i^\top\mu,\qquad s_i^2=a_i^\top\Sigma a_i+\sigma_i^2,\qquad z_i=\nu_i/s_i,
+  \label{eq:innov}
+\end{equation}
+and, if accepted, $\mu\leftarrow\mu+(\Sigma a_i/s_i^2)\nu_i$,
+$\Sigma\leftarrow\Sigma-(\Sigma a_i)(\Sigma a_i)^\top/s_i^2$, at $O(M^2)$ cost and no re-factorisation.
+Applying these updates sequentially from a prior posterior reproduces the batch QR solve including the
+same rows; we verify this by a regression test against a full re-solve.
+
+\subsection{Calibration, monitoring, decision}
+\paragraph{Calibrate.} For a candidate $\theta$ we rebuild the features, replay the recursion, and
+accumulate the one-step-ahead \emph{prequential} log-likelihood
+\begin{equation}
+  \log p(y_{1:N}\mid\theta)=\sum_i\log\N\big(\nu_i(\theta);0,s_i^2(\theta)\big)
+  =-\tfrac12\sum_i\Big[\log s_i^2(\theta)+\nu_i^2(\theta)/s_i^2(\theta)\Big]+\text{const},
+\end{equation}
+setting $\hat\theta=\arg\max_\theta\log p(y_{1:N}\mid\theta)$ (a 1D scan with parabolic refinement; a
+profile-likelihood drop of $1.92$ gives a $95\%$ interval). A dense \emph{commissioning} regime
+calibrates $\theta$; a sparse \emph{online} regime then assimilates.
+\paragraph{Monitor.} We gate on the same $z_i$: $|z_i|\le 3\Rightarrow$ assimilate;
+$|z_i|>3\Rightarrow$ alarm and reject/down-weight. A tabular CUSUM on the standardised innovations and
+per-sensor / spatial innovation statistics provide drift detection and fault isolation.
+\paragraph{Decide.} Decisions act at the data level (reject/down-weight/flag a sensor), the model level
+(recalibrate $\theta$, inflate $\sigq$), and the asset level via the closed-form exceedance probability
+$\mathbb P(u(x,t+\Delta t)>u_{\mathrm{crit}}\mid D_t)$ from the Gaussian predictive.

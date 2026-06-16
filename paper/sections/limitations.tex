@@ -1,0 +1,24 @@
+The engine is deliberately \emph{linear--Gaussian}: the closed-form QR posterior, the rank-one update and
+the block covariance propagation all rely on the field being linear in the random-feature weights with
+Gaussian noise. Nonlinear PDEs, non-Gaussian likelihoods and state-dependent noise fall outside the
+closed-form core and would require linearisation or an ensemble/particle extension---a different paper. We
+treat the PDE parameter $\theta$ (e.g.\ $\kp$) in an \emph{outer} evidence loop precisely because it
+enters the features nonlinearly; only quantities linear in the weights enjoy the closed form.
+
+The basis is \emph{fixed} within a run. Over very long horizons the high-frequency modes' information
+decays (their feature columns shrink under the exponential), so the information square root's condition
+number grows; we observed growth to $\sim 10^{7}$ over $40$ blocks. Positive-definiteness and accuracy are
+preserved by the Tikhonov ridge and $\sigq$, but a fixed basis is not asymptotically information-preserving
+in all modes---basis refresh or re-anchoring would be needed for indefinite horizons.
+
+Source-intensity identifiability under \emph{sparse} sensing is limited: in the 2D flagship the two source
+intensities are recovered with the truth inside the $95\%$ posterior but with wide intervals
+($\pm0.5$ on values of $3$--$4$) and a biased point estimate. The UQ honestly reflects this; denser sensing
+near the sources would tighten it.
+
+When PDE-exact features are unavailable we fall back to generic features with PDE-residual rows, which is
+worse conditioned than the eigenbasis path; the composite study (Section~\ref{sec:e3}) bounds where this
+remains accurate. \todo{fold the E3 outcome into this paragraph: success, or the precise scope boundary.}
+
+Finally, our evidence is computational, not a convergence theorem: this is a methods-and-evidence paper, and
+identifiability/stability are argued and demonstrated empirically rather than proven as rate theorems.

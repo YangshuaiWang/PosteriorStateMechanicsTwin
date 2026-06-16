@@ -1,0 +1,102 @@
+All experiments are deterministic given a seed; numbers below are for seed $20260616$.
+
+\subsection{E1: 1D heat benchmark (mechanism validation)}\label{sec:e1}
+We take $\kp_{\mathrm{true}}=0.05$ on $[0,1]$ with a five-mode initial condition. A commissioning regime
+(7 sensors, 42 observations) calibrates $\kp$; a sparse online regime (3 sensors) assimilates and monitors.
+
+\paragraph{Calibration and identifiability.} The prequential likelihood (Fig.~\ref{fig:e1cal}) gives
+$\hat\kp=0.0508$ with $95\%$ interval $[0.0498,0.0518]$ containing the truth; the commissioning interval
+($0.0020$ wide) is tighter than the sparse-online interval ($0.0033$), confirming identifiability is
+strongest under denser sensing.
+
+\paragraph{Closed-form UQ.} With the NLPD-optimal $\sigq=5\times10^{-3}$ the $95\%$ field credible bands
+attain $92.3\%$ empirical coverage (NLPD $-4.50$) and the standardised innovations have mean $+0.10$ and
+standard deviation $1.09$ (Figs.~\ref{fig:e1band},\ref{fig:e1rel}). The block-0 condition number is $1.00$.
+
+\paragraph{Monitoring (single-statistic reuse).} A $+0.30$ bias injected on the $x=0.75$ sensor from
+$t=0.40$ produces innovations up to $|z|=29$, detected with detection rate $1.0$ and zero false alarms.
+Gating on the same $z_i$ reduces the maximum field error at $t=0.5$ from $0.0394$ (ungated) to $0.0046$
+(gated), an $\approx 8.6\times$ protection (Figs.~\ref{fig:e1rel},\ref{fig:e1gate}). Hypotheses H1
+(conditioning), H2 (UQ), H4 (innovation triple-use) and H5 (identifiability) are all supported on E1.
+
+\begin{figure}[t]\centering
+  \begin{minipage}{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{F1_calibration.png}
+    \caption{E1 prequential $\kp$ calibration with $95\%$ interval.}\label{fig:e1cal}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{F4_gated_vs_ungated.png}
+    \caption{E1 gated vs.\ ungated field error: gating absorbs the drifting-sensor bias.}\label{fig:e1gate}
+  \end{minipage}
+\end{figure}
+\begin{figure}[t]\centering
+  \includegraphics[width=0.95\textwidth]{F2_field_bands.png}
+  \caption{E1 field reconstruction with $95\%$ credible bands at several times.}\label{fig:e1band}
+\end{figure}
+\begin{figure}[t]\centering
+  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F3_innovation.png}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F8_reliability.png}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F9_innovation_hist.png}\end{minipage}
+  \caption{E1 innovation series with gates (left), reliability diagram (centre), and innovation
+  histogram versus $\N(0,1)$ (right).}\label{fig:e1rel}
+\end{figure}
+
+\subsection{E2: 2D chip thermal twin (flagship)}\label{sec:e2}
+On $[0,1]^2$ we place two localized Gaussian heat sources and $12$ point sensors, with
+$\kp_{\mathrm{true}}=0.05$. The engine uses $K{=}8$ modes per dimension plus two source-response columns.
+
+\paragraph{Reconstruction and calibration.} From the $12$ sparse sensors the twin reconstructs the field
+to $1.6\%$ relative $L_2$ at $t=0.5$ with $96.3\%$ credible-band coverage (Fig.~\ref{fig:e2field}). It
+calibrates $\hat\kp=0.0502$ (truth in the $95\%$ interval $[0.047,0.053]$) and recovers the two source
+intensities (truth $4.0,3.0$) as $4.56\pm0.52$ and $2.38\pm0.51$, both truths inside the $95\%$ posterior.
+The posterior standard deviation is largest exactly at the source locations, where intensity inference is
+hardest---an interpretable, correctly-shaped UQ map (Fig.~\ref{fig:e2field}, bottom row).
+
+\paragraph{Monitoring and decision.} A drifting sensor is detected (rate $1.0$, false-alarm rate $0.04$,
+$|z|$ up to $24$) and gating cuts its field-error impact from $0.054$ to $0.016$. An \emph{unmodelled}
+hot spot---absent from the engine's basis---raises innovations to $|z|=32$ and is isolated to within
+$0.13$ of its true location from the spatial innovation pattern (Fig.~\ref{fig:e2det}). The closed-form
+predictive yields a max-temperature exceedance-risk forecast (Fig.~\ref{fig:e2risk}).
+
+\paragraph{Long-horizon stability (H3).} Over a $40$-block horizon ($T=4.0$) the posterior covariance
+remains positive-definite throughout with no divergence or collapse; the field error stays at
+$3.2\times10^{-3}$ and the information square root's condition number grows only to $\sim 10^{7}$ as
+high-mode information decays (handled by the Tikhonov/$\sigq$ regularisation). The highest-risk hypothesis
+H3 is supported.
+
+\begin{figure}[t]\centering
+  \includegraphics[width=0.95\textwidth]{F5_field_uncertainty.png}
+  \caption{E2 flagship: truth (top), posterior mean (middle) and posterior standard deviation (bottom)
+  at $t=0.15,0.3,0.5$; cyan dots are the $12$ sensors. Uncertainty peaks at the two source
+  locations.}\label{fig:e2field}
+\end{figure}
+\begin{figure}[t]\centering
+  \begin{minipage}{0.55\textwidth}\centering\includegraphics[width=\linewidth]{F6_detection_isolation.png}\end{minipage}\hfill
+  \begin{minipage}{0.42\textwidth}\centering\includegraphics[width=\linewidth]{F_calibration2d.png}\end{minipage}
+  \caption{E2 monitoring: drift gating and hot-spot isolation (left); $\kp$ calibration and source-intensity
+  recovery (right).}\label{fig:e2det}
+\end{figure}
+\begin{figure}[t]\centering
+  \includegraphics[width=0.95\textwidth]{F7_risk.png}
+  \caption{E2 max-temperature risk forecast: true field, predicted mean, and exceedance probability map at
+  the forecast horizon.}\label{fig:e2risk}
+\end{figure}
+
+\subsection{E3: generality on a 2D composite material}\label{sec:e3}
+To test generality beyond the PDE-exact case we treat a 2D composite with spatially variable diffusivity
+$\kp(x,y;\theta)$ (matrix plus a smooth inclusion), using generic random features with operator-scale-normalised
+PDE-residual rows, and identify the inclusion contrast. \todo{populate E3 numbers and figure from
+results/e3\_composite2d/metrics.json on completion; report SUCCESS or characterise the scope boundary honestly.}
+
+\subsection{Baselines and head-to-head comparison}\label{sec:baselines}
+We compare against an ordinary RFM collocation solver, an inverse PINN (trainable $\kp$, hard BC), an EnKF
+with a finite-difference model, and GP regression, on identical E1 data, measuring $L_2$, $L_\infty$,
+credible-band coverage, NLPD and wall-clock time. \todo{insert master comparison Table from
+results/comparison/master\_table.md; state honestly where any baseline beats ours.}
+
+\subsection{UQ validation and ablations}\label{sec:uqabl}
+Beyond coverage and NLPD we report the reliability diagram and the innovation histogram
+(Fig.~\ref{fig:e1rel}). The ablation suite removes one component at a time---no $\sigq$, no calibration,
+no gating, generic instead of PDE-exact features, diagonal instead of full covariance, and mean-only
+handoff---to quantify each component's marginal contribution. \todo{insert ablation Table from
+results/ablations/ablation\_table.md and the conditioning study from results/phase2\_verification.}

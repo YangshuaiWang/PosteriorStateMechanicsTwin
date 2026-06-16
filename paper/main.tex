@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=1in}
+\graphicspath{{figures/}{../results/e1_heat1d/figures/}{../results/e2_chip2d/figures/}{../results/e3_composite2d/figures/}{../results/ablations/figures/}{../results/phase2_verification/figures/}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\kp}{\kappa}
+\newcommand{\sigq}{\sigma_Q}
+\newcommand{\Phimat}{\Phi}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{A Closed-Form Recursive Bayesian Random-Feature Method\\for Physics-Based Digital Twins}
+\author{(authors withheld for review)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a closed-form, recursive, function-space Bayesian assimilation engine for physics-based
+digital twins, built on a PDE-consistent random-feature representation. Within a space--time block
+partition, the field is represented in a random-feature basis whose linear weights admit a
+\emph{closed-form Gaussian posterior obtained by QR factorisation}---a function-space square-root
+information filter. The posterior \emph{covariance} (not merely the state) is propagated block to
+block with a mandatory process-noise inflation $\sigq$; sensor data are assimilated online by rank-one
+updates at $O(M^2)$ cost without re-factorisation; the PDE parameter is calibrated by a one-step-ahead
+\emph{prequential} predictive likelihood; and a \emph{single} standardised innovation statistic is
+reused for calibration, assimilation and monitoring/gating. The engine therefore delivers online,
+field-level uncertainty quantification and anomaly gating for digital twins without ensembles and
+without non-convex training. On a controlled 1D heat benchmark the closed-form posterior is
+near-orthogonal (condition number $\approx 1.00$), recovers the diffusivity with the truth inside the
+$95\%$ interval, attains $92.3\%$ empirical coverage of its nominal $95\%$ credible bands, and---once
+$\sigq$ is calibrated---uses innovation gating to reduce the field error caused by a drifting sensor by
+roughly $8\times$. On a 2D chip thermal twin with sparse sensors the engine reconstructs the field to
+$1.6\%$ relative $L_2$ with $96.3\%$ coverage, calibrates the diffusivity and source intensities,
+detects and isolates both a drifting sensor and an \emph{unmodelled} hot spot, forecasts a
+max-temperature exceedance risk, and remains numerically stable over a long $40$-block horizon. We
+state scope boundaries explicitly: the engine is linear--Gaussian with a fixed basis, and we do not
+claim to be the first random-feature PDE solver, the first block time-marching scheme, or the first
+Bayesian digital twin---our contribution is the specific synthesis and its computational form.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+\input{sections/introduction}
+
+\section{Method}\label{sec:method}
+\input{sections/method}
+
+\section{Discussion of properties}\label{sec:properties}
+\input{sections/properties}
+
+\section{Numerical results}\label{sec:results}
+\input{sections/results}
+
+\section{Limitations and scope}\label{sec:limitations}
+\input{sections/limitations}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{sections/conclusion}
+
+\section*{Reproducibility and code availability}
+Every experiment is driven by a versioned YAML configuration and an explicit random seed; each run
+writes a JSON record stamping the configuration hash, seed and timestamp, and all figures are
+regenerated from those records. The 1D benchmark (\texttt{e1\_heat1d}), the 2D chip twin
+(\texttt{e2\_chip2d}), the composite generality study (\texttt{e3\_composite2d}), the baseline suite and
+the ablations each run by a single reproducible command. Source, configurations and the claims-to-evidence
+map (Table~\ref{tab:claims}) accompany the manuscript.
+
+\appendix
+\section{Claims-to-evidence map}\label{app:claims}
+\input{sections/claims_map}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

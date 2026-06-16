@@ -1,0 +1,42 @@
+Digital twins increasingly require \emph{online, field-level} uncertainty quantification (UQ): as sensor
+data stream in, the twin must update a continuous estimate of a governing PDE field, calibrate its own
+noise and model hyperparameters, and flag when the physical asset has departed from its modelled
+behaviour, fast enough for real-time decision-making. The necessary ingredients exist today but live in
+different communities. The random-feature method (RFM) and extreme-learning-machine solvers represent
+PDE solutions in a fixed random basis and solve a linear least-squares system
+\citep{chen2022rfm,dong2021locelm,chen2023rfmtime}, but produce point estimates with no posterior.
+Random-feature forecast models have been coupled to data assimilation \citep{gottwald2021rafda}, but
+through \emph{ensembles} (EnKF) on physics-agnostic features, because the combined state--parameter
+problem is nonlinear. Bayesian physics-informed ELMs give a closed-form weight posterior
+\citep{liu2023bpielm}, but offline and in a single batch, with no recursion across time. Digital-twin
+frameworks cast the twin as Bayesian state estimation \citep{kapteyn2021pgm}, but at the level of a
+discrete probabilistic graphical model rather than a continuous field. Square-root information filters
+are classical \citep{bierman1977factorization,kaminski1971discrete}, but are formulated in
+finite-dimensional state space, not in a PDE random-feature function space.
+
+\paragraph{Contribution.} We show that, for a PDE-consistent random-feature representation, these pieces
+combine into a single closed-form engine. Concretely, our contribution is the synthesis and its
+computational form:
+\begin{enumerate}
+  \item a PDE-consistent random-feature representation yielding a \textbf{closed-form Gaussian posterior
+  via QR}---a function-space \emph{square-root information filter}---so mean \emph{and} covariance of the
+  field are available in closed form (Section~\ref{sec:method});
+  \item \textbf{block-to-block covariance propagation} with a mandatory process-noise inflation $\sigq$,
+  carrying the full posterior (not just the state) across a space--time block partition;
+  \item \textbf{prequential-likelihood calibration} of the PDE parameter from the one-step-ahead
+  predictive density of the innovations;
+  \item a \textbf{single innovation statistic} $z_i$ reused for calibration, assimilation (rank-one
+  update, $O(M^2)$) and monitoring (gating), giving online field-level UQ and anomaly detection without
+  ensembles and without non-convex training.
+\end{enumerate}
+
+\paragraph{What we do \emph{not} claim.} To stay honest and survive review, we do not claim to be the
+first RFM for PDEs, the first block/space--time time-marching RFM (that backbone is
+\citealt{chen2023rfmtime}), the first Bayesian-updating digital twin, or a complete industrial platform;
+nor do we prove convergence-rate theorems. Closed-form recursive Bayesian updating of random-feature
+weights is itself prior art \citep{koselm2015,liu2023bpielm}, and QR already appears inside RFM for
+conditioning \citep{vanbeek2025localfilter}. Our novelty is the \emph{combination}: a PDE-consistent
+function-space square-root information filter with block covariance propagation, prequential calibration,
+and one reused innovation statistic, packaged as a digital-twin loop. The differentiation ledger
+accompanying this manuscript records, for each novelty token, its nearest prior work and the precise
+delta.
