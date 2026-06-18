@@ -52,6 +52,20 @@ intensities (truth $4.0,3.0$) as $4.56\pm0.52$ and $2.38\pm0.51$, both truths in
 The posterior standard deviation is largest exactly at the source locations, where intensity inference is
 hardest---an interpretable, correctly-shaped UQ map (Fig.~\ref{fig:e2field}, bottom row).
 
+\paragraph{Inverse-PINN comparison.} As a strong learning baseline we also solve this 2D inverse problem
+with a physics-informed neural network (a $4$-member deep ensemble, width $64$, depth $4$; $15{,}000$ Adam
+$+\,400$ L-BFGS iterations) that jointly infers $\kp$ and the two source intensities from the same $120$
+sensor readings. Given the \emph{full record offline} it is accurate---on this case arguably more so than
+our method: relative $L_2$ at $t=0.5$ of $0.70\%$ (vs.\ our $1.6\%$), $\hat\kp=0.049$, and source
+intensities $3.90,3.00$ (truth $4.0,3.0$; closer than our $4.56,2.38$). We report this honestly: a
+well-trained PINN is a capable batch reconstructor. The difference is \emph{computational form and role}.
+The PINN needs $\sim 3100$\,s of non-convex training (versus our closed-form, ensemble-free, second-scale
+update); its deep-ensemble uncertainty is over-conservative ($95\%$ coverage $1.00$, NLPD $-3.66$ versus
+our calibrated $0.963$ / $-4.74$); and, being a single offline fit, it supplies none of the recursive
+block-to-block covariance propagation, online assimilation, or single-innovation monitoring/gating that
+define the twin. Our claim is therefore not to beat a trained PINN on offline accuracy, but to deliver
+calibrated, recursive, field-level UQ and anomaly gating at a tiny fraction of the cost.
+
 \paragraph{Monitoring and decision.} A drifting sensor is detected (rate $1.0$, false-alarm rate $0.04$,
 $|z|$ up to $24$) and gating cuts its field-error impact from $0.054$ to $0.016$. An \emph{unmodelled}
 hot spot---absent from the engine's basis---raises innovations to $|z|=32$ and is isolated to within

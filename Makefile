@@ -2,7 +2,7 @@
 # Locally: `source _tools/dze_env.sh && dze_up ... && dze_py 'make <target>' && dze_down results paper`.
 PY ?= python
 
-.PHONY: all test e1 e1_sweep e1_multiseed e2 e2_multiseed multiseed e3 baselines ablations conditioning paper clean
+.PHONY: all test e1 e1_sweep e1_multiseed e2 e2_multiseed multiseed e3 baselines pinn_e2 ablations conditioning paper clean
 all: test e1 e2 e3 baselines ablations conditioning paper
 
 test:
@@ -31,6 +31,10 @@ baselines:
 	-$(PY) experiments/comparison/run_enkf.py
 	-$(PY) experiments/comparison/run_pinn.py
 	-$(PY) experiments/comparison/our_e1_row.py
+
+# E2 inverse-PINN baseline (red-team R3 "ideally E2"); heavy -> submit via experiments/comparison/pinn_e2.slurm
+pinn_e2:
+	$(PY) experiments/comparison/run_pinn_e2.py
 
 ablations:
 	$(PY) experiments/ablations/run_ablations.py
