@@ -55,16 +55,36 @@ hardest---an interpretable, correctly-shaped UQ map (Fig.~\ref{fig:e2field}, bot
 \paragraph{Inverse-PINN comparison.} As a strong learning baseline we also solve this 2D inverse problem
 with a physics-informed neural network (a $4$-member deep ensemble, width $64$, depth $4$; $15{,}000$ Adam
 $+\,400$ L-BFGS iterations) that jointly infers $\kp$ and the two source intensities from the same $120$
-sensor readings. Given the \emph{full record offline} it is accurate---on this case arguably more so than
-our method: relative $L_2$ at $t=0.5$ of $0.70\%$ (vs.\ our $1.6\%$), $\hat\kp=0.049$, and source
-intensities $3.90,3.00$ (truth $4.0,3.0$; closer than our $4.56,2.38$). We report this honestly: a
-well-trained PINN is a capable batch reconstructor. The difference is \emph{computational form and role}.
-The PINN needs $\sim 3100$\,s of non-convex training (versus our closed-form, ensemble-free, second-scale
-update); its deep-ensemble uncertainty is over-conservative ($95\%$ coverage $1.00$, NLPD $-3.66$ versus
-our calibrated $0.963$ / $-4.74$); and, being a single offline fit, it supplies none of the recursive
-block-to-block covariance propagation, online assimilation, or single-innovation monitoring/gating that
-define the twin. Our claim is therefore not to beat a trained PINN on offline accuracy, but to deliver
-calibrated, recursive, field-level UQ and anomaly gating at a tiny fraction of the cost.
+sensor readings (Table~\ref{tab:e2pinn}). The result is honestly mixed: given the \emph{full record
+offline}, the PINN reconstructs the field and recovers the sources \emph{more} accurately than our method
+on this case, but our method is better calibrated, requires \emph{no} training, and is the only one of the
+two that runs recursively online with monitoring/gating. The difference is one of \emph{computational form
+and role}: the PINN needs $\sim 3100$\,s of non-convex training and, being a single offline fit, supplies
+none of the recursive block-to-block covariance propagation, online assimilation, or single-innovation
+monitoring/gating that define the twin. Our claim is therefore not to beat a trained PINN on offline
+accuracy, but to deliver calibrated, recursive, field-level UQ and anomaly gating at a tiny fraction of the
+cost.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{l rr}
+\toprule
+E2 inverse problem (seed $20260616$, same $120$ sensors) & Ours (closed-form) & Inverse PINN \\
+\midrule
+relative $L_2$ at $t=0.5$            & $1.6\%$              & $\mathbf{0.70\%}$ \\
+$\hat\kp$ (truth $0.05$)             & $0.0502$             & $0.0490$ \\
+source intensities (truth $4.0,3.0$) & $4.56,\,2.38$        & $\mathbf{3.90,\,3.00}$ \\
+$95\%$ field coverage                & $\mathbf{0.963}$     & $1.00$ \\
+NLPD                                 & $\mathbf{-4.74}$     & $-3.66$ \\
+training cost                        & $\mathbf{\text{none (closed form)}}$ & $\sim 3100$\,s \\
+online recursion + monitoring/gating & $\mathbf{\text{yes}}$ & no \\
+\bottomrule
+\end{tabular}
+\caption{E2 inverse problem: our closed-form twin versus an inverse PINN, both inferring $\kp$ and the two
+source intensities from the same data. Bold marks the better entry per row. The PINN is slightly more
+accurate on the field and sources offline; our method is better calibrated, training-free, and the only one
+that assimilates recursively online with anomaly gating. (Our accuracy/$\kp$/source figures are the
+single-seed E2 values; the PINN is one $4$-member ensemble.)}\label{tab:e2pinn}
+\end{table}
 
 \paragraph{Monitoring and decision.} A drifting sensor is detected (rate $1.0$, false-alarm rate $0.04$,
 $|z|$ up to $24$) and gating cuts its field-error impact from $0.054$ to $0.016$. An \emph{unmodelled}
