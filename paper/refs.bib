@@ -67,12 +67,13 @@
 }
 
 @article{koselm2015,
-  author  = {Hossain, Sarmin and others},
+  author  = {N\'obrega, Jarbas P. and Oliveira, Adriano L. I.},
   title   = {Kalman Filter-Based Method for Online Sequential Extreme Learning Machine for Regression Problems ({KOSELM})},
   journal = {Engineering Applications of Artificial Intelligence},
   volume  = {44},
-  pages   = {101--108},
+  pages   = {101--110},
   year    = {2015},
+  note    = {DOI 10.1016/j.engappai.2015.05.010},
   url     = {https://www.sciencedirect.com/science/article/abs/pii/S0952197615001219}
 }
 
@@ -199,11 +200,15 @@
   url     = {https://arxiv.org/abs/2505.17308}
 }
 
+% NOTE: legacy key 'chen2025dtinvmap'; verified authors are Kessels/Fey/van de Wouw.
 @article{chen2025dtinvmap,
-  author  = {Chen, Wei and Lin, Yifan and Lai, Zhilu},
+  author  = {Kessels, Bas M. and Fey, Rob H. B. and van de Wouw, Nathan},
   title   = {Uncertainty Quantification in Real-Time Parameter Updating for Digital Twins using Bayesian Inverse Mapping Models},
   journal = {Nonlinear Dynamics},
+  volume  = {113},
+  pages   = {7613--7637},
   year    = {2025},
+  note    = {DOI 10.1007/s11071-024-10608-9},
   url     = {https://link.springer.com/article/10.1007/s11071-024-10608-9}
 }
 
@@ -240,8 +245,9 @@
   url     = {https://arxiv.org/abs/2501.14911}
 }
 
+% NOTE: legacy key 'berman2026filteredng'; verified authors are Ning & Peherstorfer (no Berman/Blickhan).
 @article{berman2026filteredng,
-  author  = {Berman, Jules and Blickhan, Tobias and Peherstorfer, Benjamin},
+  author  = {Ning, Zhiyang and Peherstorfer, Benjamin},
   title   = {Filtered Neural Galerkin Model Reduction Schemes for Efficient Propagation of Initial-Condition Uncertainties in Digital Twins},
   journal = {Journal of Computational Physics},
   year    = {2026},
@@ -258,13 +264,17 @@
   url     = {https://arxiv.org/abs/2212.01351}
 }
 
+% NOTE: legacy key 'torzoni2024shmtwin'; the original (title,authors) at arXiv:2308.01445 did not exist.
+% Corrected to the real paper at that ID (Torzoni et al., CMAME 2024), which supports the same SHM-twin point.
 @article{torzoni2024shmtwin,
-  author  = {Torzoni, Matteo and Rosafalco, Luca and Manzoni, Andrea and Corigliano, Alberto and Mariani, Stefano},
-  title   = {Digital Twins for Structural Health Monitoring via Reduced-Order Models, Kalman Filtering, and Bayesian Model Updating},
-  journal = {Computer Methods in Applied Mechanics and Engineering (representative SHM-twin line)},
+  author  = {Torzoni, Matteo and Tezzele, Marco and Mariani, Stefano and Manzoni, Andrea and Willcox, Karen E.},
+  title   = {A Digital Twin Framework for Civil Engineering Structures},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {418},
+  pages   = {116584},
   year    = {2024},
-  note    = {arXiv:2308.01445},
-  url     = {https://arxiv.org/pdf/2308.01445}
+  note    = {arXiv:2308.01445; DOI 10.1016/j.cma.2023.116584},
+  url     = {https://arxiv.org/abs/2308.01445}
 }
 
 % ---------------------------------------------------------------------------
@@ -384,7 +394,7 @@
 
 @article{or2025gatedinnovationbias,
   author  = {Or, Barak},
-  title   = {The Illusion of Consistency: Selection-Induced Bias in Gated Kalman Innovation Statistics},
+  title   = {Selection-Induced Contraction of Innovation Statistics in Gated Kalman Filters},
   journal = {arXiv preprint},
   year    = {2025},
   note    = {arXiv:2512.18508},
@@ -421,11 +431,13 @@
   url     = {https://arxiv.org/abs/2405.13648}
 }
 
-@article{grewal2015adaptivekf,
-  author  = {Grewal, Mohinder S. and Andrews, Angus P.},
-  title   = {Adaptive (Maximum-Likelihood / EM) Kalman Filter Noise-Covariance Calibration via Innovations},
-  journal = {Adaptive Kalman filtering / Shumway-Stoffer EM lineage},
-  year    = {2015},
-  note    = {see also arXiv:2103.10475, Maximum-Likelihood Recursive State Estimation using EM},
-  url     = {https://arxiv.org/pdf/2103.10475}
+% NOTE: legacy key 'grewal2015adaptivekf'; original entry conflated this book with an unrelated
+% arXiv (2103.10475, Ramadan & Bitmead). Corrected to the real Grewal & Andrews textbook.
+@book{grewal2015adaptivekf,
+  author    = {Grewal, Mohinder S. and Andrews, Angus P.},
+  title     = {Kalman Filtering: Theory and Practice with {MATLAB}},
+  edition   = {4th},
+  publisher = {Wiley--IEEE Press},
+  year      = {2015},
+  note      = {adaptive / innovation-based noise-covariance calibration}
 }

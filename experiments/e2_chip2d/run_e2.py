@@ -116,6 +116,15 @@ def main():
         rel_L2_T=float(np.sqrt(np.mean((cov_at(run_clean, 0.5)[0] - prob.field(Pq, 0.5)) ** 2)) /
                        np.sqrt(np.mean(prob.field(Pq, 0.5) ** 2))))
 
+    # reliability-diagram data + clean innovations (R7: E2 reliability + innovation histogram)
+    rel_levels = np.linspace(0.05, 0.99, 20)
+    rel_emp = np.array([float(np.mean(np.abs(zall) <= norm.ppf(0.5 + p / 2.0))) for p in rel_levels])
+    z_innov_clean = np.array([r["z"] for r in run_clean.innov])
+    metrics["T1_reconstruction"]["innovation_clean"] = dict(
+        mean=float(np.mean(z_innov_clean)), std=float(np.std(z_innov_clean)), n=int(z_innov_clean.size))
+    figd["rel_levels"] = rel_levels.tolist(); figd["rel_emp"] = rel_emp.tolist()
+    figd["z_field"] = zall.tolist(); figd["z_innov_clean"] = z_innov_clean.tolist()
+
     # ---------- T3: drifting sensor detection (gated vs ungated) ----------
     fcfg = cfg["fault"]; fidx = int(fcfg["index"]); fxy = sensor_P[fidx]
     fault = [dict(x=float(fxy[0]), y=float(fxy[1]), t_start=float(fcfg["t_start"]), bias=float(fcfg["bias"]))]
@@ -195,6 +204,8 @@ def main():
     _fig_detection(figdir, run_ung.innov, run_h.innov, sensor_P, fxy, hs)
     _fig_risk(figdir, gax, mean_p, std_p, pexceed, truth_p, u_crit)
     _fig_longhorizon(figdir, run_long, conds, blk_err)
+    _fig_reliability(figdir, rel_levels, rel_emp)
+    _fig_innov_hist(figdir, z_innov_clean)
 
     metrics["figdata"] = figd
     path = write_metrics(os.path.join(out, "metrics.json"), metrics, config=cfg, seed=seed, config_hash=chash)
@@ -274,6 +285,26 @@ def _fig_longhorizon(figdir, run, conds, errs):
     ax[0].plot(n, conds, "o-", ms=3); ax[0].set_xlabel("block"); ax[0].set_ylabel("cond(R)"); ax[0].set_title("H3: conditioning over horizon")
     ax[1].plot(n, errs, "o-", ms=3, color="C1"); ax[1].set_xlabel("block"); ax[1].set_ylabel("field L2"); ax[1].set_title("H3: error over horizon")
     fig.tight_layout(); fig.savefig(os.path.join(figdir, "F_longhorizon.png"), dpi=150); plt.close(fig)
+
+
+def _fig_reliability(figdir, levels, emp):
+    levels = np.asarray(levels); emp = np.asarray(emp)
+    fig, ax = plt.subplots(figsize=(4, 4))
+    ax.plot([0, 1], [0, 1], "k:", lw=1)
+    ax.plot(levels, emp, "C0o-", ms=3)
+    ax.set_xlabel("nominal coverage"); ax.set_ylabel("empirical coverage")
+    ax.set_title("F8: E2 reliability diagram"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F8_reliability.png"), dpi=150); plt.close(fig)
+
+
+def _fig_innov_hist(figdir, z):
+    z = np.asarray(z)
+    fig, ax = plt.subplots(figsize=(4.5, 3.4))
+    ax.hist(z, bins=20, density=True, alpha=0.6, color="C0", label="innovations")
+    xx = np.linspace(-4, 4, 200); ax.plot(xx, norm.pdf(xx), "k-", lw=1.2, label=r"$N(0,1)$")
+    ax.set_xlabel("standardized innovation z"); ax.set_ylabel("density")
+    ax.set_title("F9: E2 innovation histogram"); ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F9_innovation_hist.png"), dpi=150); plt.close(fig)
 
 
 if __name__ == "__main__":

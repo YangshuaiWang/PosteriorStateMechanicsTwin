@@ -8,3 +8,9 @@ __pycache__/
 *.npz
 scratch/
 .DS_Store
+# LaTeX build artifacts (paper/main.pdf is tracked; intermediates are regenerable via `make paper`):
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out

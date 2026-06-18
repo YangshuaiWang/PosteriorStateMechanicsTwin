@@ -136,7 +136,7 @@ Method & $L_2$ & $L_\infty$ & cov.\ $95\%$ & NLPD & time (s) & $\hat\kp$ \\
 EnKF (FD + ensemble)           & 0.0037 & 0.0095 & 0.979 & $-4.39$ & 1.7 & 0.0516 \\
 GP regression                  & 0.060  & 0.258  & 0.995 & $-0.49$ & 2.4 & --- \\
 Ordinary RFM (point solver)    & 0.042  & 0.198  & 0.603 & $5.05$  & 0.85 & 0.055 \\
-Inverse PINN (trainable $\kp$) & \multicolumn{6}{l}{\emph{not completed this session (compute-limited); module implemented, run pending}} \\
+Inverse PINN (trainable $\kp$) & 0.0026 & 0.0051 & 1.00 & $-3.65$ & 3155 & 0.0505 \\
 \bottomrule
 \end{tabular}
 \caption{E1 head-to-head (seed $20260616$, query grid $x\in$\,linspace$(0.02,0.98,97)$, $t\in\{0.1,0.25,0.4,0.5\}$).
@@ -150,13 +150,67 @@ closer to nominal ($0.979$ vs $0.923$)---which is expected, since the EnKF is ne
 advantage is the \emph{closed-form} $O(M^2)$ update and exact field posterior without an ensemble, and the
 absence of sampling noise. GP regression reconstructs with good coverage but $\sim 20\times$ larger $L_2$
 because it is physics-agnostic. Ordinary RFM is an accurate point solver but supplies no trustworthy
-UQ (coverage $0.60$, NLPD $+5.0$). The inverse-PINN baseline is implemented but its run did not complete
-this session; we report this gap rather than omit it.
+UQ (coverage $0.60$, NLPD $+5.0$). The inverse PINN---a $4$-member deep ensemble (width $64$, depth $3$;
+$18{,}000$ Adam $+\,500$ L-BFGS iterations)---matches our field accuracy ($L_2 = 0.0026$) and recovers
+$\hat\kp = 0.0505$, but requires $\sim 3155$\,s of training, roughly $8000\times$ our $0.39$\,s closed-form
+update, and its deep-ensemble uncertainty is over-conservative ($95\%$ coverage $1.00$, NLPD $-3.65$ versus
+our $-4.50$). The closed-form posterior thus matches a trained inverse-PINN's accuracy at a tiny fraction of
+the cost and with better-calibrated uncertainty.
 
 \subsection{UQ validation and ablations}\label{sec:uqabl}
-Beyond coverage and NLPD we report the reliability diagram and the innovation histogram
-(Fig.~\ref{fig:e1rel}). Table~\ref{tab:ablation} removes one component at a time on E1, quantifying each
+Beyond coverage and NLPD we report the reliability diagram and the innovation histogram for both the 1D
+benchmark (Fig.~\ref{fig:e1rel}) and the 2D chip twin (Fig.~\ref{fig:e2rel}); both confirm the field UQ is
+well calibrated at scale. Table~\ref{tab:ablation} removes one component at a time on E1, quantifying each
 component's marginal contribution.
+
+\paragraph{Multi-seed robustness.} The headline numbers elsewhere are reported at a single seed
+($20260616$) so that they match the figures exactly; Table~\ref{tab:multiseed} instead re-runs the full
+calibrate/assimilate/monitor pipeline over ten independent seeds (re-drawing the sensor noise and the
+fault realisation) and reports mean\,$\pm$\,std. The diffusivity estimate, coverage, NLPD and detection
+are stable across seeds; the truth lies inside the calibrated $\kp$ interval in $9/10$ (E1) and $10/10$
+(E2) seeds. The gating-protection ratio is the most seed-variable quantity---it is a ratio of two small
+field errors---so we report it with its (large) standard deviation rather than a single favourable value.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{l rr}
+\toprule
+Metric (mean\,$\pm$\,std, 10 seeds) & E1 (1D heat) & E2 (2D chip) \\
+\midrule
+$\hat\kp$ (truth $0.05$)         & $0.0501 \pm 0.0006$ & $0.0493 \pm 0.0010$ \\
+$95\%$ field coverage            & $0.961 \pm 0.068$   & $0.939 \pm 0.024$ \\
+NLPD                             & $-4.68 \pm 0.33$    & $-4.58 \pm 0.09$ \\
+detection rate                   & $1.00 \pm 0.00$     & $1.00 \pm 0.00$ \\
+false-alarm rate                 & $0.00 \pm 0.00$     & $0.054 \pm 0.015$ \\
+gating ratio (ungated/gated)     & $15.1 \pm 8.2$      & $2.1 \pm 1.4$ \\
+truth in $95\%$ $\kp$-CI         & $9/10$              & $10/10$ \\
+\bottomrule
+\end{tabular}
+\caption{Multi-seed robustness (seeds $20260616$--$20260625$): mean\,$\pm$\,std of the headline E1/E2
+metrics. The single-seed values reported elsewhere (and shown in the figures) lie within these
+ranges.}\label{tab:multiseed}
+\end{table}
+
+\paragraph{Selecting $\sigq$ versus evaluating coverage.} The inflation $\sigq$ is a model hyperparameter:
+we select it on the \emph{commissioning} data by maximising the prequential one-step-ahead predictive
+log-likelihood (equivalently minimising NLPD), and report coverage on the disjoint \emph{online} phase.
+Two points keep selection and evaluation separate. First, $\sigq$ cannot be fixed by innovation whiteness
+alone: the standardised sensor innovations stay near-white ($z$-std $\approx 1.1$) across a wide $\sigq$
+range because the innovation variance $s^2=\mathbf{a}^{\!\top}\Sigma\,\mathbf{a}+\sigma^2$ is floored by
+the measurement noise, whereas the \emph{field} coverage is strongly $\sigq$-sensitive---rising from
+$\approx 0.37$ at $\sigq=10^{-3}$ to well calibrated at the NLPD-optimal $\sigq=5\times10^{-3}$. NLPD,
+which scores the field predictive, is therefore the right selection criterion and innovation whiteness is
+a necessary-but-not-sufficient diagnostic. Second, the multi-seed coverage in Table~\ref{tab:multiseed}
+($0.96\pm0.07$ for E1, $0.94\pm0.02$ for E2) holds $\sigq$ fixed at its commissioning-selected value while
+re-drawing the online noise across ten seeds, giving a held-out coverage estimate not tuned on the
+evaluation data.
+
+\begin{figure}[t]\centering
+  \begin{minipage}{0.42\textwidth}\centering\includegraphics[width=\linewidth]{../results/e2_chip2d/figures/F8_reliability.png}\end{minipage}\hfill
+  \begin{minipage}{0.50\textwidth}\centering\includegraphics[width=\linewidth]{../results/e2_chip2d/figures/F9_innovation_hist.png}\end{minipage}
+  \caption{E2 (2D chip twin) UQ diagnostics: reliability diagram---empirical versus nominal
+  central-interval coverage (left)---and the standardised-innovation histogram against $\N(0,1)$ (right),
+  the 2D counterparts of the E1 diagnostics (Fig.~\ref{fig:e1rel}).}\label{fig:e2rel}
+\end{figure}
 
 \begin{table}[h]\centering\small
 \begin{tabular}{l rrr l}

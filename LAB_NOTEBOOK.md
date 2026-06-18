@@ -80,3 +80,30 @@ Append-only decision & failure log (HANDOFF Section 7). Newest entries at the bo
   - **Conditioning (H1):** PDE-exact cond=1.00 at all M; generic naive 2.7e2->2.7e7; generic row-scaled 2.7e2->1e6. Row-scaling helps ~1-2 orders but PDE-exact decisively better. H1 supported.
 - **Decision:** wrote master_table.md + ablation_table.md myself (the workflow synthesis agent hit the session limit). Integrated all three tables into the manuscript (results.tex). 
 - **Status:** resolved (Phase 6 mostly: 3/4 baselines done, PINN pending compute; Phase 7 done). HPC SSH went unreachable mid-integration (transient) -- recompile deferred until it recovers; all data already pulled local.
+
+---
+
+### [2026-06-18] Phase6 (cont.) — Inverse-PINN baseline COMPLETED + integrated; paper recompiled locally
+- **Context/goal:** Phase 6 left the inverse-PINN run incomplete (Claude session limit); the manuscript honestly flagged it "pending". The HPC run had actually finished (`results/comparison/pinn.json`, 2026-06-16 10:18) but was never pulled back or integrated.
+- **Action:** New authoring machine (`F:\zoom\vsProject\Digital Twin`, key `~/.ssh/hpccube_key`); fixed `_tools/dze_env.sh` `DZE_KEY`/`DZE_LOCAL` (now `${VAR:-default}` overridable) + hardened SSH opts (IdentitiesOnly/publickey/BatchMode to avoid IP rate-limiting). Single SSH to pull `pinn.json`; filled the real PINN row into Table `tab:compare` (results.tex) and `master_table.md`, rewrote the honest paragraph, recompiled `main.pdf` LOCALLY (TeXLive 2020).
+- **PINN result (E1, seed 20260616, honest):** kappa_hat=0.0505 (truth 0.05); L2=0.0026, Linf=0.0051 (matches OURS 0.0025/0.0053); coverage95=1.00, NLPD=-3.65; runtime=3154.6 s (4-member deep ensemble, width 64/depth 3, 18000 Adam + 500 L-BFGS, 16 threads).
+- **Reading (no spin):** PINN matches our field accuracy and recovers kappa, but at ~8000x our 0.39 s closed-form update and with over-conservative ensemble UQ (cov 1.00, NLPD -3.65 worse than our -4.50). Strengthens the cost/UQ argument.
+- **Result/consequence:** `paper/main.pdf` recompiled clean (13 pp, no undefined refs/citations). Phase 6 now 4/4 baselines done.
+- **Status:** resolved. **OPEN before submission:** refs.bib citation verification (the 2025-2026 arXiv ids flagged in Phase 1) still pending.
+
+---
+
+### [2026-06-18] Phase 9 (cont.) — Red-team checklist closed: multi-seed (R6), sigma_Q selection/eval (R5), E2 UQ figures (R7), citation audit (R10)
+- **Context/goal:** Close the remaining submission blockers from `paper/review/redteam.md`.
+- **R6 multi-seed (NSEED=10, seeds 20260616--25, HPC, 4-thread):** wrote `experiments/e2_chip2d/multiseed_e2.py` (mirrors `multiseed_e1.py`; reuses `run_e2` helpers; skips the expensive H3/T5). A matplotlib-stubbed local N=1 smoke reproduced the known E2 single-seed numbers, then N=10 ran on the HPC.
+  - E1: kappa_hat 0.0501+/-0.0006; coverage 0.961+/-0.068; NLPD -4.68+/-0.33; detect 1.0; FAR 0.0; gate ratio 15.1+/-8.2; truth-in-CI 9/10.
+  - E2: kappa_hat 0.0493+/-0.0010; coverage 0.939+/-0.024; NLPD -4.58+/-0.09; detect 1.0; FAR 0.054+/-0.015; gate ratio 2.1+/-1.4; truth-in-CI 10/10.
+  - Honest: one E1 seed's kappa CI missed truth (9/10); the gate ratio is the most seed-variable metric (reported with its large std, not a cherry-picked value). Table `tab:multiseed` added to results.tex.
+- **R5 sigma_Q selection vs evaluation:** paragraph added stating sigma_Q is selected by prequential/NLPD on commissioning data and coverage reported on the disjoint online phase. Mechanism (from `sigmaQ_sweep.json`): sensor innovations stay near-white (z-std ~1.1) across a wide sigma_Q range because s^2 is floored by measurement noise, while FIELD coverage is sigma_Q-sensitive (0.37 at 1e-3 -> calibrated at 5e-3); so NLPD (not innovation whiteness) is the right selector. The multi-seed coverage doubles as a held-out estimate (sigma_Q fixed, noise re-drawn). No new experiment needed.
+- **R7 E2 UQ figures:** added reliability-diagram + innovation-histogram capture to `run_e2.py` (`F8_reliability.png`, `F9_innovation_hist.png` in the e2 figdir) and figure `fig:e2rel` to results.tex. NB filenames collide with E1's F8/F9 under `\graphicspath`, so the manuscript references them by EXPLICIT relative path.
+- **R10 citation audit:** verified all 42 `refs.bib` entries against real sources (subagent web check + my own arXiv WebFetch spot-checks). No fully fabricated arXiv IDs, but 6 entries had wrong author/title metadata grafted onto real IDs and 1 was non-existent:
+  - REPLACED `torzoni2024shmtwin` -> the real paper at arXiv:2308.01445 (Torzoni, Tezzele, Mariani, Manzoni, Willcox, "A Digital Twin Framework for Civil Engineering Structures", CMAME 2024).
+  - FIXED authors: `koselm2015` (Nobrega & Oliveira, not Hossain; pp 101--110), `chen2025dtinvmap` (Kessels/Fey/van de Wouw), `berman2026filteredng` (Ning & Peherstorfer, not Berman/Blickhan); FIXED title `or2025gatedinnovationbias` ("Selection-Induced Contraction of Innovation Statistics in Gated Kalman Filters"); FIXED `grewal2015adaptivekf` (clean Grewal & Andrews textbook; dropped misattributed arXiv 2103.10475). Keys kept to avoid breaking references; legacy-key notes added in refs.bib.
+  - Of these, only `koselm2015` is cited in the COMPILED paper (introduction.tex); the rest live in the `.md` ledgers.
+- **Result:** `paper/main.pdf` recompiled LOCALLY (TeXLive 2020), **14 pp, clean** (no undefined refs/citations, no missing figures, no bibtex errors). Red-team items R3, R5, R6, R7, R10 all addressed.
+- **Status:** resolved. Remaining red-team items are R4/R8/R9 framing (already in text, keep as-is) and minor R11 (reproducibility-statement detail). Paper is submission-ready pending a co-author read.
