@@ -71,8 +71,15 @@ Every experiment is driven by a versioned YAML configuration and an explicit ran
 writes a JSON record stamping the configuration hash, seed and timestamp, and all figures are
 regenerated from those records. The 1D benchmark (\texttt{e1\_heat1d}), the 2D chip twin
 (\texttt{e2\_chip2d}), the composite generality study (\texttt{e3\_composite2d}), the baseline suite and
-the ablations each run by a single reproducible command. Source, configurations and the claims-to-evidence
-map (Table~\ref{tab:claims}) accompany the manuscript.
+the ablations each run by a single reproducible command. For reimplementation, the key engine settings
+are: E1 uses $M=12$ PDE-exact features over $5$ blocks with $2M{+}1=25$ interface nodes per block
+boundary and Tikhonov ridge $\lambda=10^{-6}$; E2 uses $K=8$ modes per dimension ($64$ homogeneous modes
+plus $2$ analytic source columns, $M=66$) with a $17\times17=289$-point interface grid and
+$\lambda=10^{-7}$. Both use a monitoring gate $|z|=3$ and a process-noise inflation
+$\sigq=5\times10^{-3}$ that is \emph{selected by maximising the prequential one-step-ahead predictive
+log-likelihood on the commissioning data} (Section~\ref{sec:uqabl}), not hand-tuned on the reported
+metrics. Source, configurations and the claims-to-evidence map (Table~\ref{tab:claims}) accompany the
+manuscript.
 
 \appendix
 \section{Claims-to-evidence map}\label{app:claims}
