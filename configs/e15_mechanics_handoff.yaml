@@ -1,0 +1,85 @@
+name: e15_mechanics_representation_handoff
+seed: 20260720
+output_dir: results/e15_mechanics_handoff
+
+# 3D tetrahedral cantilever (same mesh family as E8) used as the mechanics
+# counterpart of the E14 heat stress test: the retained modal subspace and the
+# coefficient coordinates change in every block, and the reference interface
+# discrepancy is drawn from a dense, nonstationary, component-dependent
+# covariance that is NOT in the stationary component-blind candidate family.
+mesh:
+  nx: 10
+  ny: 4
+  nz: 4
+  length: 4.0
+  height: 1.2
+  width: 0.8
+
+material:
+  young_true: 1.0
+  nu: 0.30
+  density: 1.0
+
+problem:
+  block_edges: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]
+  truth_modes: 40
+  # initial modal amplitudes of the reference free-vibration response
+  modal_coeffs: [0.030, -0.022, 0.018, 0.014, -0.011, 0.009, 0.007, -0.006,
+                 0.005, -0.004, 0.0035, -0.0030, 0.0025, -0.0020]
+  # Reference interface discrepancy: nonstationary Matern-3/2 in 3D node
+  # distance, amplitude ramped along the beam axis, plus a localised rank-one
+  # mode and a component-dependent scaling. Outside the candidate family.
+  true_covariance:
+    diag_sigma: 1.5e-4
+    corr_sigma: 9.0e-4
+    length_scale: 1.60
+    nonstationary_strength: 0.80
+    local_sigma: 6.0e-4
+    local_centre: [3.10, 0.90, 0.55]
+    local_width: 0.60
+    component_scales: [0.55, 1.00, 0.80]   # ux, uy, uz
+
+engine:
+  M: 30
+  low_modes: 24
+  mode_pool_max: 40
+  mode_stride: 3
+  rotation_seed: 9137
+  lam: 1.0e-8
+  ic_sigma: 3.0e-4
+  interface_stride: 3          # subsample of free nodes carrying the handoff
+  interface_components: [ux, uy, uz]
+
+data:
+  noise: 1.2e-4
+  commissioning_realisations: 4
+  test_realisations: 30
+  commissioning_sensor_count: 14
+  commissioning_sensor_seed: 771
+  commissioning_components: [uy, uz]
+  commissioning_offsets: [0.05, 0.10, 0.15]
+  online_sensor_count: 8
+  online_sensor_seed: 4402
+  online_components: [uy, uz]
+  online_offsets: [0.07, 0.16]
+  query_offsets: [0.03, 0.10, 0.18]
+  query_stride: 5              # held-out free dofs used for field metrics
+
+calibration:
+  scalar_sigmas: [2.0e-4, 5.0e-4, 1.0e-3, 2.0e-3, 4.0e-3]
+  diag_sigmas: [1.0e-4, 3.0e-4, 8.0e-4]
+  corr_sigmas: [5.0e-4, 1.2e-3, 2.5e-3]
+  length_scales: [0.25, 0.55, 1.10]
+  ranks: [4, 8, 16]
+  fixed_scalar: 3.0e-4
+  # Per-component amplitude patterns for the component-aware kernel (ux, uy, uz).
+  # Normalised to peak one at selection time; [1,1,1] recovers the component-blind
+  # model, so the grid strictly contains the structured family.
+  component_scale_patterns:
+    - [1.0, 1.0, 1.0]
+    - [0.5, 1.0, 0.75]
+    - [0.75, 1.0, 0.5]
+    - [1.0, 0.6, 0.6]
+    - [0.4, 1.0, 1.0]
+    - [1.0, 0.7, 0.4]
+    - [0.6, 1.0, 0.85]

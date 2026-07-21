@@ -1,0 +1,44 @@
+name: e14_representation_changing_covariance_transport
+seed: 20260718
+output_dir: results/e14_representation_handoff
+
+problem:
+  kappa: 0.05
+  block_edges: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  truth_modes: 20
+  true_covariance:
+    diag_sigma: 0.003
+    corr_sigma: 0.022
+    length_scale: 0.14
+    nonstationary_strength: 0.70
+    local_sigma: 0.012
+    local_centre: 0.72
+    local_width: 0.08
+
+engine:
+  M: 16
+  low_modes: 12
+  mode_pool_max: 20
+  mode_stride: 2
+  rotation_seed: 4817
+  lam: 1.0e-8
+  ic_sigma: 1.0e-4
+  n_interface: 48
+
+data:
+  noise: 0.01
+  commissioning_realisations: 4
+  test_realisations: 30
+  commissioning_sensors: [0.08, 0.18, 0.29, 0.39, 0.50, 0.61, 0.71, 0.82, 0.92]
+  commissioning_offsets: [0.025, 0.050, 0.075]
+  online_sensors: [0.14, 0.37, 0.63, 0.86]
+  online_offsets: [0.035, 0.080]
+  query_offsets: [0.015, 0.050, 0.095]
+  query_nodes: 121
+
+calibration:
+  scalar_sigmas: [0.006, 0.015, 0.030, 0.050, 0.080]
+  diag_sigmas: [0.003, 0.008, 0.015]
+  corr_sigmas: [0.010, 0.020, 0.035]
+  length_scales: [0.08, 0.18, 0.32]
+  ranks: [4, 8, 12]

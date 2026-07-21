@@ -1,0 +1,56 @@
+name: e8_elasticity3d
+seed: 20260628
+output_dir: results/e8_elasticity3d
+
+mesh:
+  nx: 10
+  ny: 4
+  nz: 4
+  length: 4.0
+  height: 1.2
+  width: 0.8
+
+material:
+  young_true: 1.0
+  nu: 0.30
+  density: 1.0
+
+problem:
+  modal_coeffs: [0.030, -0.022, 0.018, 0.014, -0.011, 0.009, 0.007, -0.006, 0.005, -0.004, 0.0035, -0.0030, 0.0025, -0.0020]
+
+engine:
+  M: 28
+  truth_modes: 44
+  lam: 1.0e-8
+  ic_sigma: 5.1e-4   # 3% of the initial-displacement RMS
+
+sensors:
+  n_sensors: 42
+  components: [uy, uz]
+  commissioning_times: [0.16, 0.30, 0.44, 0.58, 0.72, 0.86, 1.00, 1.14, 1.28, 1.42, 1.56, 1.70, 1.84, 1.98]
+  noise: 1.4e-3
+
+calibration:
+  bounds: [0.72, 1.28]
+  n_grid: 31
+  n_fine: 241
+
+uq:
+  query_times: [0.40, 0.80, 1.20, 1.60, 2.00]
+  coverage_nominal: 0.95
+
+damage:
+  time: 2.36
+  center: [2.70, 0.82, 0.52]
+  rx: 0.70
+  ry: 0.36
+  rz: 0.28
+  stiffness_ratio: 0.05
+
+monitoring:
+  times: [2.08, 2.22, 2.36, 2.50, 2.64, 2.78, 2.92, 3.06, 3.20, 3.34, 3.48, 3.62, 3.76, 3.90, 4.04, 4.18, 4.32, 4.46, 4.60]
+  gate: 3.0
+  localization_window: 0.70
+
+figures:
+  surface_tol: 1.0e-12

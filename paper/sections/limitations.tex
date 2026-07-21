@@ -1,32 +1,45 @@
-The engine is deliberately \emph{linear--Gaussian}: the closed-form QR posterior, the rank-one update and
-the block covariance propagation all rely on the field being linear in the random-feature weights with
-Gaussian noise. Nonlinear PDEs, non-Gaussian likelihoods and state-dependent noise fall outside the
-closed-form core and would require linearisation or an ensemble/particle extension---a different paper. We
-treat the PDE parameter $\theta$ (e.g.\ $\kp$) in an \emph{outer} evidence loop precisely because it
-enters the features nonlinearly; only quantities linear in the weights enjoy the closed form.
+This work makes covariance transport the organising mechanism of an online mechanics twin. The state
+$\mathcal S_n=(\Phi_n^{(\theta)},\mu_n,\Sigma_n,\theta,\eta)$ carries a conditioned field distribution across
+blocks, so the same predictive law supports assimilation, parameter evidence, anomaly screening and
+off-sensor field queries. QR initialisation and rank-one updates are established tools; the contribution is
+their interface coupling to a sensor-selected spatial discrepancy and a representation-selection rule.
 
-The basis is \emph{fixed} within a run. Over very long horizons the high-frequency modes' information
-decays (their feature columns shrink under the exponential), so the information square root's condition
-number grows; we observed growth to $\sim 10^{7}$ over $40$ blocks. Positive-definiteness and accuracy are
-preserved by the Tikhonov ridge and $\sigq$, but a fixed basis is not asymptotically information-preserving
-in all modes---basis refresh or re-anchoring would be needed for indefinite horizons.
+The three controlled handoff studies identify where this coupling matters. In one-dimensional heat flow a
+calibrated scalar variance captures most of the available benefit. On the three-dimensional cantilever,
+where discrepancy varies across displacement components, structured and scalar transport have comparable
+coverage, but the structured model produces $48\%$ narrower intervals and $42\%$ lower field error. A
+component-aware kernel selected from sensor innovations recovers the generating component ratios and closes
+$36\%$ of the remaining NLPD gap to the dense covariance. At 8192 interface degrees of freedom, the
+information-equivalent low-rank action reduces one handoff from $2.99$~s and $512$~MiB to $0.011$~s and
+$2$~MiB.
 
-Source-intensity identifiability under \emph{sparse} sensing is limited: in the 2D flagship the two source
-intensities are recovered with the truth inside the $95\%$ posterior but with wide intervals
-($\pm0.5$ on values of $3$--$4$) and a biased point estimate. The UQ honestly reflects this; denser sensing
-near the sources would tighten it.
+The unbanded mechanics study separates interface discrepancy from representation error. Structured transport
+becomes under-dispersed when the reference increment reaches modes absent from the twin, while a scalar model
+maintains coverage only by widening its intervals. The enrichment rule resolves this failure within the
+tested modal ladder. Across 20 complete commissioning repetitions, sensor evidence selects all 40 reference
+modes rather than the 30- or 34-mode alternatives every time. Relative to a fixed-coordinate 30-mode modal
+Kalman filter whose scalar process variance is recalibrated on the same records, the enriched twin preserves
+coverage ($0.960$ versus $0.958$), reduces field error by $54\%$ and narrows intervals by $43\%$. These results
+turn the earlier failure mode into an actionable test: covariance selection treats interface discrepancy,
+whereas enrichment treats missing field directions.
 
-When PDE-exact features are unavailable we fall back to generic features with PDE-residual rows, and the
-composite study (Section~\ref{sec:e3}) bounds exactly where this holds. There, field \emph{reconstruction}
-still generalises ($6\%$ relative $L_2$ off the eigenbasis), but two things break: field-UQ calibration
-(the generic-basis representation error is spatially correlated rather than diagonal Gaussian, so the
-$\sigq$ knob cannot restore coverage), and closed-form \emph{parameter identification} (the contrast
-$\delta\kp$ is anti-identified because, with generic features, $\theta$ enters only the residual rows as a
-zero-RHS regulariser, so the prequential evidence is monotone in $\theta$). The clean lesson---a positive
-contribution of the negative result---is that \emph{sharp closed-form parameter identification requires the
-parameter to enter the features themselves} (as $\kp$ does through $e^{-\kp\lambda t}$ in the PDE-exact
-path), not merely the residual rows. Variable-coefficient identification therefore lies outside the
-closed-form scope and would need either operator-adapted features or an outer nonlinear loop.
+Several limits remain. All discrepancy-selection experiments use simulated sensor streams, and the
+nonstationary Mat\'ern-plus-local generator does not represent the full diversity of modelling errors in
+structures. The finite candidate families make the commissioning problem inspectable but cannot identify an
+arbitrary covariance. The enrichment ladder is prescribed and finite; it does not generate new modes or
+guarantee that sensor placement observes every omitted direction. If all candidate spaces miss the same
+field component, prequential evidence cannot recover it. Experimental structural validation and adaptive
+mode generation therefore remain important tests.
 
-Finally, our evidence is computational, not a convergence theorem: this is a methods-and-evidence paper, and
-identifiability/stability are argued and demonstrated empirically rather than proven as rate theorems.
+The single-block mechanics examples have an additional boundary. Their root-mean-square standardised field
+residuals range from $0.74$ to $1.22$ because their retained modal spaces are fixed, even though sensor
+innovation dispersions remain close to one. Their coverage values must consequently be read with the full
+reliability curves in the Supplementary Material. The nonlinear continuum and modal examples are also kept
+separate: they use local linearisation or likelihood-weighted deterministic solves and do not inherit the
+exact linear--Gaussian recursion.
+
+Within the stated regime, the conclusion is positive and testable. A propagated PDE/FEM field posterior can
+serve as the online state of a sparse-sensor mechanics twin across changing representations. Structured
+interface covariance preserves spatial and component information that scalar inflation discards, low-rank
+whitening makes the transfer practical at large interfaces, and sensor-selected enrichment prevents modal
+truncation from being hidden inside the covariance model.

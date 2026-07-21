@@ -9,11 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
 import numpy as np
-from scipy.linalg import solve_triangular
 
 from .assimilation import WLSAssembler, rank1_update
 from .assimilation.qr_posterior import GaussianPosterior
-from .assimilation.propagation import _safe_chol
+from .assimilation.propagation import whiten_interface_rows
 
 
 @dataclass
@@ -44,6 +43,7 @@ class EngineConfigND:
     lam: float = 1e-6
     sigma_Q: float = 5e-3
     gate: Optional[float] = None
+    interface_covariance: object | None = None
 
 
 @dataclass
@@ -68,13 +68,8 @@ def _propagate_nd(post, feats_curr, feats_next, P_iface, t_iface, sigma_Q):
     t_vec = np.full(P_iface.shape[0], t_iface)
     Phi_curr = feats_curr.phi(P_iface, t_vec)
     u_bar = Phi_curr @ post.mu
-    K = Phi_curr @ post.Sigma @ Phi_curr.T
-    K = 0.5 * (K + K.T) + (sigma_Q ** 2) * np.eye(K.shape[0])
-    L = _safe_chol(K)
     Phi_next = feats_next.phi(P_iface, t_vec)
-    A_ic = solve_triangular(L, Phi_next, lower=True)
-    b_ic = solve_triangular(L, u_bar, lower=True)
-    return A_ic, b_ic
+    return whiten_interface_rows(post, Phi_curr, Phi_next, u_bar, P_iface, sigma_Q)
 
 
 class RecursiveTwinND:
@@ -101,7 +96,10 @@ class RecursiveTwinND:
                 Phi_ic = feats.phi(ic.P, np.full(ic.P.shape[0], blk.t0))
                 asm.add(Phi_ic, ic.u0, ic.sigma, tag="ic")
             else:
-                A_ic, b_ic = _propagate_nd(post, feats_prev, feats, P_iface, blk.t0, cfg.sigma_Q)
+                covariance_spec = cfg.interface_covariance
+                if covariance_spec is None:
+                    covariance_spec = cfg.sigma_Q
+                A_ic, b_ic = _propagate_nd(post, feats_prev, feats, P_iface, blk.t0, covariance_spec)
                 asm.add(A_ic, b_ic, sigma=1.0, tag="propagated_ic")
             asm.add_tikhonov(cfg.lam)
             post = asm.solve()

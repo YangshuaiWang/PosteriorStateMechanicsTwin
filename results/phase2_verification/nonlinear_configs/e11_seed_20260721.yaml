@@ -1,0 +1,53 @@
+name: e11_nonlinear_continuum
+seed: 20260721
+output_dir: results/phase2_verification/nonlinear_runs/e11_seed_20260721
+mesh:
+  nx: 7
+  ny: 3
+  length: 4.0
+  height: 1.0
+material:
+  young_true: 1.0
+  nu: 0.3
+  thickness: 1.0
+truth_model:
+  local_softening_ratio: 0.78
+  softening_center:
+  - 2.75
+  - 0.68
+  softening_radius: 0.62
+loads:
+  base_tip_force: -0.0045
+  commissioning_factors:
+  - 0.45
+  - 0.75
+  - 1.05
+  query_factors:
+  - 0.42
+  - 0.7
+  - 0.98
+  - 1.18
+sensors:
+  n_nodes: 10
+  components:
+  - ux
+  - uy
+  noise: 0.0006
+calibration:
+  bounds:
+  - 0.55
+  - 1.45
+  grid: 15
+uq:
+  coverage_nominal: 0.95
+  support_delta_loglik: 8.0
+  max_support_points: 21
+  model_floor: 0.004
+  floor_from_commissioning_scale: 1.0
+solver:
+  max_iter: 35
+  tol: 1.0e-10
+  fd_step: 1.0e-06
+  line_search: true
+figures:
+  deformation_scale: 1.0

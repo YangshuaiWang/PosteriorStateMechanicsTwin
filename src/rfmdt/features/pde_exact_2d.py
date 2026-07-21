@@ -92,7 +92,7 @@ class Heat2DExactFeatures:
         P = np.atleast_2d(np.asarray(P, float))
         t = np.atleast_1d(np.asarray(t, float))
         if t.size == 1:
-            t = np.full(P.shape[0], float(t))
+            t = np.full(P.shape[0], float(t.item()))
         SS = self._SS(P)                                    # (N, K*K)
         dtt = (t - self.t0)[:, None]                        # (N,1)
         decay = np.exp(-self.kappa * self.lam[None, :] * dtt)   # (N, K*K)

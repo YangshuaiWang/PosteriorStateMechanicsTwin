@@ -1,45 +1,69 @@
-# rfm-digital-twin
+# Posterior-state mechanics digital twins
 
-A **closed-form, recursive, function-space Bayesian assimilation engine** built on the
-Random Feature Method (RFM), packaged as a physics-based digital-twin loop
-`CALIBRATE → ASSIMILATE → MONITOR → DECIDE`.
+This repository contains the complete code, configurations, generated numerical data, figures, and LaTeX
+sources for the CMAME manuscript **“Posterior-state mechanics digital twins: sensor-calibrated interface
+covariance transport across changing representations.”**
 
-See `HANDOFF-7.md` for the full charter. This README is the reproduction entry point.
+The method transports a Gaussian PDE/FEM field posterior between changing reduced representations. It
+selects structured interface discrepancy from commissioning sensor innovations and treats representation
+error separately through sensor-selected enrichment.
 
-## Novelty (one line)
-A PDE-consistent random-feature representation yielding a **closed-form Gaussian posterior via QR**
-(a function-space square-root information filter), with **block-to-block covariance propagation**,
-**prequential-likelihood parameter calibration**, and a **single innovation statistic reused for
-calibration / assimilation / monitoring** — online field-level UQ + gating at **O(M²) per update**,
-no ensembles, no non-convex training.
+## Headline reproducible experiment
 
-## Layout
-```
-src/rfmdt/        core engine (features / assimilation / calibration / monitoring / decision / pdes)
-tests/            unit + regression (manufactured solutions, rank-1 vs full re-solve)
-configs/          YAML: params + seed per run
-experiments/      e1_heat1d/ e2_chip2d/ e3_*/ comparison/
-results/          figures/ tables/ metrics/*.json
-paper/            main.tex, sections/, figures/, refs.bib, review/
-_tools/           dze_env.sh  (HPC sync/run helpers)
-```
+The three-dimensional adaptive-enrichment experiment jointly reselects the modal dimension, spatial
+covariance, component scaling, and residual dispersion in each of 20 complete commissioning repetitions.
+It compares against a fixed-coordinate 30-mode modal Kalman/RLS filter recalibrated on the same sensors.
 
-## Reproduce (local authoring, HPC execution)
 ```bash
-source _tools/dze_env.sh
-dze_up src tests configs experiments _tools requirements.txt Makefile   # push code
-dze_py 'make test'                                  # 12 engine unit/regression tests
-dze_py 'make e1'                                    # E1 1D heat (calibrate/assimilate/monitor)
-dze_py 'make e1_sweep e1_multiseed'                 # sigma_Q sweep + multi-seed robustness
-dze_py 'make e2'                                    # E2 2D chip thermal twin (flagship)
-dze_py 'make e3'                                    # E3 composite generality (scope boundary)
-dze_py 'make baselines ablations conditioning'      # Phase 6 + Phase 7
-dze_py 'make paper'                                 # compile paper/main.pdf
-dze_down results paper                              # pull figures + metrics + PDF back
+python3 -m pip install -r requirements.txt
+make test
+make e15_enrichment
 ```
-Each experiment is driven by a versioned config + explicit seed and writes a timestamped JSON record.
-Headline results live in `results/<exp>/metrics.json`; the manuscript is `paper/main.pdf`; the running
-decision/failure log is `LAB_NOTEBOOK.md`; the prior-art ledger is `DIFFERENTIATION.md`.
 
-Every experiment is driven by a versioned config + explicit seed and writes a JSON record stamping
-config, seed, timestamp (and git commit when available). Figures are regenerated from saved metrics.
+The final machine-written record is
+`results/e15_adaptive_enrichment/metrics.json`; Figure 4 is regenerated as PDF and PNG in the adjacent
+`figures/` directory. With the archived seed, the selector chooses 40 modes in 20/20 repetitions, lowers
+held-out relative field error from 0.0377 to 0.0175, and improves field NLPD in 19/20 repetitions.
+
+## Repository layout
+
+```text
+src/rfmdt/       posterior, covariance-transport, feature, PDE and utility modules
+configs/         versioned YAML configurations and fixed seeds
+experiments/     one-command numerical studies and baselines
+results/         machine-written metrics and publication figures
+tests/           unit and regression tests
+paper/           main manuscript, Supplementary Material and submission files
+```
+
+## Reproduce the article
+
+Python 3.10 or newer is recommended (the archived release was verified with Python 3.12). The core
+dependencies are NumPy, SciPy, Matplotlib, PyYAML and pytest.
+
+```bash
+python3 -m pip install -r requirements.txt
+make test
+make e12 e12_scaling e14 e15 e15_enrichment
+make e1 e2 e8
+make paper supplement
+```
+
+The complete figure-to-command map, expected outputs, external-data note, and verification procedure are in
+[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md). Individual Make targets expose the remaining thermal, composite,
+geometry, nonlinear and robustness studies.
+
+The optional CWRU bearing demonstration downloads the two original public MAT files from the URLs recorded
+in `configs/cwru_bearing.yaml`; third-party raw files are not redistributed in this archive.
+
+## Generated data
+
+All manuscript claims are backed by JSON metrics in `results/`. Those small, analysis-ready records and the
+rendered publication figures are versioned with the code. `DATA_MANIFEST.md` identifies the main and
+supplementary outputs. `SHA256SUMS` verifies the tagged release contents.
+
+## Citation and license
+
+Citation metadata are supplied in `CITATION.cff`. Code and original repository content are released under
+the MIT License; third-party data remain subject to their source terms.
+

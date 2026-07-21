@@ -1,0 +1,53 @@
+name: e10_nonlinear_field
+seed: 20260713
+output_dir: results/phase2_verification/nonlinear_runs/e10_seed_20260713
+mesh:
+  nx: 7
+  ny: 3
+  length: 4.0
+  height: 1.0
+material:
+  young_true: 1.0
+  area: 1.0
+truth_model:
+  local_softening_ratio: 0.82
+  softening_center:
+  - 2.85
+  - 0.68
+  softening_radius: 0.55
+loads:
+  base_tip_force: -0.02
+  commissioning_factors:
+  - 0.35
+  - 0.55
+  - 0.75
+  - 0.95
+  - 1.15
+  query_factors:
+  - 0.38
+  - 0.68
+  - 0.98
+  - 1.28
+sensors:
+  n_nodes: 11
+  components:
+  - ux
+  - uy
+  noise: 0.00075
+calibration:
+  bounds:
+  - 0.55
+  - 1.45
+  n_grid: 29
+  fine_grid: 121
+uq:
+  coverage_nominal: 0.95
+  support_delta_loglik: 8.0
+  max_support_points: 45
+  model_floor: 0.0015
+solver:
+  max_iter: 50
+  tol: 1.0e-10
+  line_search: true
+figures:
+  deformation_scale: 1.0

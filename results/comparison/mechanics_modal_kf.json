@@ -1,0 +1,108 @@
+{
+  "timestamp": "2026-07-20T17:41:10",
+  "git_commit": "18abd54",
+  "seed": null,
+  "config_hash": "797f86ff454d",
+  "config": {
+    "script": "experiments/comparison/run_mechanics_modal_kf.py"
+  },
+  "metrics": {
+    "description": "Strong mechanics-side baselines for E6 and E7. Each baseline is an oracle-material modal Kalman/RLS filter using the true Young multiplier and the same FEM modal family.",
+    "E6": {
+      "case": "E6",
+      "baseline": "oracle-E modal KF",
+      "young_handling": "true Young multiplier supplied to baseline",
+      "field": {
+        "coverage95": 0.9774305555555556,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.5420138888888889,
+            "0.80": 0.8451388888888889,
+            "0.90": 0.9385416666666667,
+            "0.95": 0.9774305555555556,
+            "0.99": 0.9954861111111111
+          },
+          "rms_z": 0.8899876629665956,
+          "mad_z": 0.6199623406491195,
+          "mean_halfwidth_95": 0.00016769792721813313,
+          "median_sigma": 8.076672930615376e-05,
+          "dispersion_ratio": 0.8899876629665956
+        },
+        "nlpd": -8.092840088398653,
+        "rel_L2": {
+          "0.45": 0.002894079638278772,
+          "0.9": 0.005527144937781937,
+          "1.35": 0.003573733284571657,
+          "1.8": 0.005456407400857329,
+          "2.25": 0.0037937213769621467
+        },
+        "rel_L2_final": 0.0037937213769621467
+      },
+      "innovation": {
+        "mean": 0.01709049497871596,
+        "std": 1.0331450320552114,
+        "n": 252
+      },
+      "monitoring": {
+        "detection_rate": 0.3717948717948718,
+        "event_time_detection_rate": 0.7692307692307693,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 13.439107222098885,
+        "accepted_fraction_post": 0.6282051282051282
+      },
+      "conditioning": {
+        "posterior_condition": 1.923678607790275
+      },
+      "loglik": 1271.823997320892
+    },
+    "E7": {
+      "case": "E7",
+      "baseline": "oracle-E modal KF",
+      "young_handling": "true Young multiplier supplied to baseline",
+      "field": {
+        "coverage95": 0.8934881087202718,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.41761041902604756,
+            "0.80": 0.7149490373725934,
+            "0.90": 0.8187429218573047,
+            "0.95": 0.8934881087202718,
+            "0.99": 0.9778595696489242
+          },
+          "rms_z": 1.1828396695511842,
+          "mad_z": 0.8120783576091464,
+          "mean_halfwidth_95": 7.157356826715534e-05,
+          "median_sigma": 3.553681717795062e-05,
+          "dispersion_ratio": 1.1828396695511842
+        },
+        "nlpd": -8.64742931451791,
+        "rel_L2": {
+          "0.42": 0.0021168694673615374,
+          "0.84": 0.0031853492434376395,
+          "1.26": 0.0026970419123178474,
+          "1.68": 0.003733589773113625,
+          "2.1": 0.002761137771095864
+        },
+        "rel_L2_final": 0.002761137771095864
+      },
+      "innovation": {
+        "mean": 0.018485564566281854,
+        "std": 1.0322251989027056,
+        "n": 1280
+      },
+      "monitoring": {
+        "detection_rate": 0.1318181818181818,
+        "event_time_detection_rate": 0.9090909090909091,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 10.800459368118831,
+        "localization_distance": 0.06807766080906852,
+        "localization_distance_normalized": 0.01606391725912266
+      },
+      "conditioning": {
+        "posterior_condition": 1.4268166545689371
+      },
+      "loglik": 6381.523886003797
+    },
+    "runtime_s": 2.478471040725708
+  }
+}

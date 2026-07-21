@@ -1,0 +1,332 @@
+This appendix keeps the main numerical section focused while adding evidence for three mechanics-facing
+questions: how the posterior update behaves under changes of basis and geometry, how approximate generic
+residual features behave away from operator-adapted modes, and whether the FEM conclusions persist under
+additional mechanics cases and independent realisations.
+
+The subsections divide into two kinds and the distinction matters for how they should be read.
+\ref{sec:conv_mixed}--\ref{sec:e7} stay inside the exact recursive formulation: the same QR posterior,
+rank-one updates and covariance propagation are used, only the basis, the geometry or the mechanics case
+changes, and their results bear directly on the claims of Section~\ref{sec:results}. The two subsections
+labelled \emph{beyond the recursive scope} do not: they replace the linear--Gaussian coefficient update by a
+local linearisation or by a likelihood-weighted mixture over deterministic nonlinear solves. They are
+reported because a mechanics twin is expected to face nonlinear response, and they show that the propagated
+posterior remains useful there, but they are not evidence for the recursive or covariance-transport claims
+and we do not use them as such.
+
+\subsection{Basis and boundary-condition variants}\label{sec:conv_mixed}
+The first set of variants changes the spatial basis while keeping the posterior update unchanged. In the one-dimensional
+heat benchmark at the true $\alpha$, increasing the number of PDE-exact modes
+from $M=2$ to $M=24$ lowers the relative $L_2$ error over
+$t\in\{0.1,0.25,0.4,0.5\}$ from $1.72\times10^{-1}$ to
+$7.62\times10^{-4}$. The error drops sharply once the
+five active initial-condition modes enter the span, while the block-0 design
+remains near-orthogonal ($\mathrm{cond}\le1.002$).
+
+The mixed-boundary heat variant replaces the homogeneous Dirichlet sine
+basis by the eigenbasis for a one-dimensional interval with a Neumann condition
+at the left endpoint, $u_x(0,t)=0$, and a Dirichlet condition at the right endpoint,
+$u(1,t)=0$. The same QR posterior, rank-one updates and block propagation are then
+applied without changing the inference engine. The L-shaped variant uses a
+two-dimensional homogeneous-Dirichlet domain obtained from the unit square by
+removing the upper-right block $x>0.55,\ y>0.55$. A finite-difference Laplacian on
+the resulting 765-node non-box grid supplies 24 numerical eigenmodes, removing the
+separable-box geometry while preserving the operator-adapted feature route.
+Table~\ref{tab:basischecks} reports both variants. Together, they separate the role of the posterior
+update from the special convenience of the analytic sine basis used in the first benchmark.
+
+\begin{table}[htbp]\centering\small
+\caption{Basis and boundary-condition variants. The same posterior recursion is used with mixed
+boundary conditions and with a non-box numerical operator basis.}\label{tab:basischecks}\label{tab:mixedbc}\label{tab:lshape}
+\begin{tabular}{@{}L{0.24\textwidth}L{0.18\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
+\toprule
+Case & calibration & field metric & calibration and UQ diagnostic \\
+\midrule
+Mixed Neumann--Dirichlet heat & $\hat\alpha=0.05073$, $95\%$ CI $[0.04878,0.05277]$, contains $\alpha_{\mathrm{ref}}$ & final relative $L_2=1.99\times10^{-3}$ & innovation std $0.976$, condition number $1.315$ \\
+L-shaped numerical eigenbasis & $\hat\alpha=0.05046$, $95\%$ CI $[0.05008,0.05088]$, \emph{excludes} $\alpha_{\mathrm{ref}}=0.05$ & marginalised final relative $L_2=8.33\times10^{-3}$ & fixed-$\hat\alpha$ coverage $0.027$, $\alpha$-marginalised coverage $1.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The L-shaped case is a negative result and we report it as one. Its profile-likelihood interval in
+Table~\ref{tab:basischecks} excludes the reference diffusivity. The fixed-$\hat\alpha$ field posterior is
+correspondingly over-confident, with $0.027$ coverage of nominal
+$95\%$ intervals. The mechanism is identifiable. Unlike the analytic sine and mixed-boundary bases, the
+L-shaped columns are eigenvectors of a finite-difference Laplacian on a $765$-node grid, so they are
+eigenfunctions of the \emph{discrete} operator rather than of the continuum one. The prequential likelihood
+is therefore consistent for the diffusivity of the discretised problem, which differs from
+$\alpha_{\mathrm{ref}}$ by an $\mathcal{O}(h^2)$ discretisation bias, while the likelihood-ratio interval
+reflects only sensor-noise uncertainty and is far narrower than that bias. Marginalising over the
+$\alpha$ grid widens the field intervals enough to restore coverage, but it does so by over-covering:
+the marginalised value saturates at $1.000$, which as discussed in Section~\ref{sec:representation} should not be
+read as calibration.
+
+Two consequences are worth stating plainly. First, when the feature basis is obtained numerically, the
+discretisation error of the basis must be treated as a source of parameter bias and propagated, or the
+resulting field uncertainty will be wrong by a large factor; a calibrated parameter interval that ignores
+it is not a confidence interval for the physical parameter. Second, this is precisely the situation that
+the structured interface discrepancy of Section~\ref{sec:method} is intended to absorb, but the present
+study calibrates only $\alpha$ on this geometry and does not select $\boldsymbol\eta$ from sensor evidence;
+extending the sensor-only covariance selection to numerically generated bases is left to future work.
+
+\FloatBarrier
+
+\subsection{Representation-error and reliability details}\label{sec:supp-representation}
+The discrepancy-band experiment complements the enrichment result in the main paper. As the number of
+reference-discrepancy modes outside the persistently retained space increases from zero to six and then 16,
+structured coverage decreases from $0.947$ to $0.899$ and $0.844$. The calibrated scalar model instead
+widens its mean $95\%$ half-width from $1.34\times10^{-3}$ to $2.51\times10^{-3}$ and reaches coverage
+$0.994$. Figure~\ref{fig:coveragesharpness} shows why coverage without sharpness cannot distinguish this
+inflation from a correctly attributed uncertainty.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.92\textwidth]{F17_coverage_vs_sharpness.pdf}
+  \caption{Coverage and sharpness as unrepresented modal content increases. The scalar model maintains
+  coverage by widening $87\%$, whereas structured intervals widen by $6\%$ and expose the missing
+  subspace.}\label{fig:coveragesharpness}
+\end{figure}
+
+The same distinction appears in single-block mechanics cases. Table~\ref{tab:reliability} reports full
+reliability curves and the root-mean-square standardised residual. The plane-stress cantilever is
+conservative, while the perforated plate and three-dimensional cantilever are mildly over-confident because
+their fixed modal spaces omit reference modes. Sensor innovation dispersions remain close to one, so the
+deficit is concentrated at off-sensor field degrees of freedom.
+
+\begin{table}[htbp]\centering\small
+\caption{Reliability of parameter-marginalised mechanics field posteriors.}\label{tab:reliability}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l rrrrr r}
+\toprule
+& \multicolumn{5}{c}{empirical coverage at nominal level} & \\
+\cmidrule(lr){2-6}
+Case & $0.50$ & $0.80$ & $0.90$ & $0.95$ & $0.99$ & $\mathrm{rms}(z)$ \\
+\midrule
+Three-dimensional cantilever & 0.460 & 0.726 & 0.831 & 0.886 & 0.948 & 1.22 \\
+Plane-stress cantilever       & 0.682 & 0.906 & 0.963 & 0.992 & 0.999 & 0.74 \\
+Perforated plate              & 0.407 & 0.733 & 0.840 & 0.908 & 0.981 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Composite material with generic residual features}\label{sec:e3}
+The composite test examines the approximate generic residual-feature path when an operator-adapted
+eigenbasis is unavailable.
+The problem is a 2D variable-coefficient composite whose diffusivity is a matrix value plus a smooth
+inclusion contrast $\delta\kappa$. The engine uses generic space--time random features with a boundary
+envelope and operator-scale-normalised PDE-residual rows; these rows are soft collocation penalties, not
+operator-exact columns. The reference field is a Crank--Nicolson finite-difference solve.
+The truth uses a Gaussian high-diffusivity inclusion centred at $(0.65,0.65)$ with width $0.12$
+and contrast $\delta\kappa=0.06$, together with a lower-diffusivity patch centred at $(0.30,0.35)$.
+The governing equation is
+\[
+\partial_t u=\nabla\!\cdot(\kappa_{\delta\kappa}(x,y)\nabla u),\qquad u|_{\partial\Omega}=0 .
+\]
+For a candidate contrast, the method forms $u\approx\Phi c$ from boundary-enveloped random
+features and adds collocation residual rows
+$\partial_t\phi_j-\nabla\!\cdot(\kappa_{\delta\kappa}\nabla\phi_j)=0$. The same QR posterior,
+rank-one online updates and carried covariance are then used as in the main algorithm. The contrast
+$\delta\kappa$ is selected by replaying the recursion over candidate residual designs and comparing
+their prequential evidence.
+
+\begin{table}[!htbp]\centering\small
+\caption{Composite variable-coefficient test with generic residual features. Mean reconstruction remains
+useful, while field calibration and contrast evidence expose the cost of a non-adapted representation.}\label{tab:e3scope}
+\begin{tabular}{L{0.42\textwidth}L{0.46\textwidth}}
+\toprule
+Quantity & Result \\
+\midrule
+Mean field reconstruction & Mean relative $L_2=6.0\%$; per-time errors $5.4\%$--$6.3\%$. \\
+Field-UQ calibration & Best $95\%$ field coverage $=0.51$; spatially correlated representation error dominates under diagonal $\sigq$ inflation. \\
+Inclusion-contrast evidence & Sparse 16-sensor data and dense $80\times12$ data both give monotone decreasing evidence; $\widehat{\delta\kappa}=0$ for truth $\delta\kappa=0.06$. \\
+Conditioning & Block-0 design condition number $5.4\times10^6$, versus $\approx1$ for the PDE-exact sine eigenbasis. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e3scope} identifies the operating boundary of the generic residual construction. The
+posterior still gives a usable mean field. The field variance and prequential evidence also reveal when
+spatially correlated representation error and inclusion-contrast information are missing from the chosen
+features. For variable-coefficient identification, this points to operator-adapted numerical features,
+correlated model-error modelling or parameter-dependent features.
+
+\FloatBarrier
+
+\subsection{Additional FEM mechanics cases}\label{sec:e6}\label{sec:e7}
+These two mechanics cases extend the modal posterior beyond the main
+three-dimensional cantilever. Both use the same plane-stress free-vibration model
+\[
+M\ddot u(t)+E K_0u(t)=0,\qquad
+K_0\phi_j=\lambda_jM\phi_j,\qquad
+u(t)\approx\sum_{j=1}^{M}c_j\phi_j\cos(\sqrt{E\lambda_j}\,t),
+\]
+with $u_x=u_y=0$ on the left boundary and traction-free remaining boundaries.
+The cantilever uses $\Omega=[0,4]\times[0,1]$, $512$ triangles, $24$ modes and
+vertical-displacement sensors. Its monitoring run imposes a global stiffness
+ratio $0.35$ after $t=2.8$. The perforated plate uses
+$\Omega=[0,4]\times[0,1.4]$ with the circular hole
+$(x-2.05)^2+(y-0.70)^2\le0.22^2$, $90$ truth modes, $40$ online modes and
+two-component sensors. Its local damage is the ellipse
+$((x-2.45)/0.44)^2+((y-1.02)/0.24)^2\le1$, where stiffness is reduced to
+$10\%$. Table~\ref{tab:e7} shows that this harder geometry retains low field
+error, calibrated coverage and a low false-alarm rate. Fig.~\ref{fig:e7mon}
+shows the monitoring mechanism: post-damage innovations cross the gate, and the
+spatial innovation aggregate places the maximum-score location near the damaged
+region, supporting coarse localisation of the stiffness-loss zone.
+
+\begin{table}[htbp]\centering\small
+\caption{Additional FEM mechanics cases. The cantilever gives a plane-stress reference case, and the
+perforated plate extends the posterior update to a non-box geometry with local stiffness loss.}\label{tab:e6}\label{tab:e7}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}L{0.19\textwidth}L{0.24\textwidth}L{0.21\textwidth}L{0.28\textwidth}@{}}
+\toprule
+Case & scale and sensors & field and UQ result & monitoring result \\
+\midrule
+Plane-stress cantilever & $297$ nodes, $512$ triangles, $576$ free dofs, $24$ modes, $18$ vertical-displacement sensors & $\hat E=1.0030$, $95\%$ CI $[0.965,1.042]$, final relative $L_2=3.99\times10^{-3}$, coverage $0.992$ & global stiffness loss to $35\%$ gives detection and FAR $0.374,\,0.000$, max $|z|=13.5$ \\
+Perforated plate & $1791$ nodes, $3359$ triangles, $3532$ free dofs, $40$ online modes, $90$ truth modes, $40$ two-component sensors & $\hat E=0.9938$, $95\%$ CI $[0.978,1.008]$, final relative $L_2=4.28\times10^{-3}$, coverage $0.908$ & local $10\%$ stiffness zone over $199$ triangles gives readout and event detection $0.128,\,0.864$, FAR $0.003$, localisation distance $0.662$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.94\textwidth]{F3_complex_monitoring.pdf}
+  \caption{Perforated-plate local-damage monitoring. Left: standardised innovations before and after the
+  local stiffness-loss event, with the $|z|=3$ gate. Right: early post-damage spatial innovation aggregate,
+  the damaged region and the maximum-score localisation.}\label{fig:e7mon}
+\end{figure}
+
+\FloatBarrier
+
+An oracle-material modal Kalman comparison isolates material calibration from modal representation.
+Prescribing the true Young-modulus multiplier within the same modal family changes the final relative $L_2$
+from $3.99\times10^{-3}$ to $3.79\times10^{-3}$ in the cantilever, so calibration costs almost nothing
+there, but from $4.28\times10^{-3}$ to $2.76\times10^{-3}$ in the perforated plate, where knowing the
+modulus exactly is worth about a third of the field error. The oracle attains field coverage $0.977$ and
+$0.893$ on the two cases, against $0.992$ and $0.908$ for the calibrated twin, so the residual
+under-coverage of the plate is a property of the retained modal representation rather than of the material
+calibration.
+
+\FloatBarrier
+
+\subsection{Beyond the recursive scope: finite-deformation continuum FEM}\label{sec:e11}
+The finite-deformation continuum case tests a nonlinear forward-model extension when sparse displacement
+rows are used to score equilibrium fields under unmodelled local softening. The reference response solves
+a total-Lagrangian Saint-Venant--Kirchhoff plane-strain cantilever with a local soft region, while the
+inverse model assumes a uniform material and calibrates only one Young-modulus scale. The triangular mesh
+has $32$ nodes, $42$ elements and $56$ free displacement degrees of freedom. The right edge is loaded by a
+vertical tip force; three load factors are used for commissioning and four held-out load factors query the
+field prediction. For each candidate modulus, a deterministic nonlinear FEM equilibrium solve supplies the
+commissioning likelihood and held-out fields. The reported distribution is the likelihood-weighted mixture
+over that modulus grid, augmented by the commissioning-based discrepancy floor; it is not an application of
+the blockwise QR and rank-one recursion.
+
+The reference field contains $11$ softened triangles at $78\%$ of nominal stiffness, so the held-out test
+combines load extrapolation with unmodelled material heterogeneity. Under the same sparse displacement rows
+and load factors, the small-strain linear-elastic inverse model moves its fitted modulus to the lower search
+bound and produces large held-out field errors. The nonlinear continuum equilibrium model recovers the
+correct modulus scale and reduces the held-out field error to $1.65\%$. For field UQ, a diagonal
+standard-deviation floor $\sigma_{\mathrm{floor}}$ is fixed before held-out evaluation as the larger of
+$4.0\times10^{-3}$ and the nonlinear commissioning sensor RMSE, giving the independent discrepancy term
+$\sigma_{\mathrm{floor}}^2 I$ in $\Sigma_{\mathrm{field}}$. With that floor, field coverage is near nominal.
+Table~\ref{tab:e11} reports the metric comparison, and Fig.~\ref{fig:e11} shows the load--deflection
+response, final deformation and held-out error trend.
+
+\begin{table}[htbp]\centering\small
+\caption{Finite-deformation nonlinear continuum FEM case. The field-UQ model-error floor is estimated
+from nonlinear commissioning residuals before held-out evaluation; the reference contains an unmodelled
+local soft region.}\label{tab:e11}
+\begin{tabular}{@{}L{0.45\textwidth}L{0.21\textwidth}L{0.21\textwidth}@{}}
+\toprule
+Nonlinear continuum FEM metric & linear small strain & nonlinear continuum \\
+\midrule
+effective $\hat E$ & $0.5500$ & $1.0000$ \\
+commissioning sensor root mean square error & $4.99\times10^{-1}$ & $1.84\times10^{-2}$ \\
+held-out relative field $L_2$ & $4.88\times10^{-1}$ & $1.65\times10^{-2}$ \\
+field coverage, nominal $0.95$ & $0.156$ & $0.938$ \\
+field NLPD & $279.60$ & $-2.75$ \\
+max standardised held-out field residual & $77.48$ & $3.12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.92\textwidth]{F1_nonlinear_continuum.pdf}
+  \caption{Nonlinear continuum FEM mechanics. Left: load--deflection response under commissioning and
+  held-out load factors. Middle: final held-out continuum deformation, where orange markers indicate sparse
+  sensor nodes. Right: held-out relative full-field errors for the linear small-strain and nonlinear
+  continuum models.}\label{fig:e11}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Nonlinear mechanics and repeated realisations}\label{sec:e9}\label{sec:e10}\label{sec:nonlinrobust}\label{sec:mechrobust}
+The remaining appendix evidence compares linear posterior baselines with nonlinear forward-model
+extensions and repeated sensor/noise realisations. The weakly nonlinear FEM-modal case keeps the clamped-cantilever modal
+basis but evolves the modal coordinates by a damped cubic and coupled oscillator,
+\[
+\ddot q_j+2\zeta\omega_j\dot q_j+\omega_j^2q_j+\gamma_jq_j^3
++\eta q_j\lVert q\rVert_2^2=0,\qquad
+u(x,t)=\sum_j q_j(t)\phi_j(x).
+\]
+Here $q_j(t)$ is the $j$th modal amplitude, $\phi_j$ the corresponding FEM mode,
+$\omega_j$ the linear modal frequency, $\zeta$ the damping ratio, $\gamma_j$ the
+cubic stiffness and $\eta$ the modal-coupling strength.
+The finite-deformation truss-lattice case is geometrically nonlinear because
+the bar force depends on the deformed length and direction,
+\[
+r(u;E)=f_{\rm int}(u;E)-f_{\rm ext}=0,\qquad
+f_e=\frac{s_eEA}{L_{0,e}}\bigl(l_e(u)-L_{0,e}\bigr)n_e(u).
+\]
+Here $r$ is the equilibrium residual, $u$ the nodal displacement vector, $E$
+Young's modulus, $f_{\rm int}$ and $f_{\rm ext}$ the internal and external forces,
+$f_e$ the axial force in bar $e$, $s_e$ its stiffness multiplier, $A$ the area,
+$L_{0,e}$ the reference length, and $l_e(u)$ and $n_e(u)$ the deformed length
+and unit direction.
+The truth uses $s_e=0.82$ in a radius-$0.55$ soft zone centred at $(2.85,0.68)$,
+whereas the inverse model assumes uniform bars. In the first case, the local
+nonlinear posterior improves held-out field error and restores near-calibrated
+coverage relative to a misspecified linear modal posterior. In the second, the
+nonlinear equilibrium update reduces the field error by more than an order of
+magnitude and recovers near-nominal coverage, as summarised in
+Table~\ref{tab:nonlinsummary}.
+
+\begin{table}[htbp]\centering\small
+\caption{Nonlinear mechanics extensions. Each case compares a linear baseline with the corresponding local
+or equilibrium-based nonlinear update.}\label{tab:nonlinsummary}\label{tab:e9}\label{tab:e10}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}L{0.23\textwidth}L{0.22\textwidth}L{0.19\textwidth}L{0.15\textwidth}L{0.13\textwidth}@{}}
+\toprule
+Case & model & held-out relative $L_2$ & coverage & NLPD \\
+\midrule
+Weakly nonlinear FEM-modal mechanics & linear modal posterior & $5.60\times10^{-2}$ & $0.644$ & $6.09$ \\
+Weakly nonlinear FEM-modal mechanics & local nonlinear posterior & $4.77\times10^{-2}$ & $0.995$ & $-6.57$ \\
+Finite-deformation lattice mechanics & linear small-displacement posterior & $8.38\times10^{-2}$ & $0.460$ & $68.06$ \\
+Finite-deformation lattice mechanics & nonlinear equilibrium posterior & $5.19\times10^{-3}$ & $0.960$ & $-5.30$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The repeated-realisation study tests whether the mechanics and nonlinear conclusions persist
+under different sensor and noise realisations. Each row in Table~\ref{tab:robustsummary}
+uses five independent realisations, covering the nonlinear lattice, nonlinear
+continuum and linear mechanics cases. The resulting means and standard deviations show that the
+field and monitoring conclusions remain stable under new sensor and noise draws.
+
+\begin{table}[htbp]\centering\small
+\caption{Repeated-realisation mechanics results. Values are mean$\pm$standard deviation over independent
+sensor and noise realisations.}\label{tab:robustsummary}\label{tab:nonlinrobust}\label{tab:mechrobust}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}L{0.19\textwidth}L{0.25\textwidth}L{0.18\textwidth}L{0.29\textwidth}@{}}
+\toprule
+Case & field error & coverage & monitoring result \\
+\midrule
+Nonlinear lattice & nonlinear $0.00547\pm0.00063$ & $0.954\pm0.012$ & linear error $0.0981\pm0.0000$ \\
+Nonlinear continuum FEM & nonlinear $0.0153\pm0.0000$ & $0.938\pm0.037$ & linear error $0.483\pm0.000$ \\
+Linear cantilever & $0.0048\pm0.0011$ & $0.979\pm0.015$ & readout detection $0.450\pm0.079$ \\
+Perforated plate & $0.0042\pm0.0012$ & $0.949\pm0.046$ & event-time detection $0.809\pm0.038$ \\
+3D cantilever & $0.0070\pm0.0015$ & $0.927\pm0.034$ & event-time detection $0.647\pm0.138$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\FloatBarrier

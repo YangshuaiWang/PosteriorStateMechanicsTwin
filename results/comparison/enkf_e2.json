@@ -1,0 +1,49 @@
+{
+  "method": "oracle-kappa spectral EnKF for E2",
+  "description": "Strong sequential baseline: known source locations, kappa fixed at truth, stochastic EnKF over spectral heat coefficients plus source intensities.",
+  "metrics": {
+    "L2": {
+      "0.15": 0.006752694860895914,
+      "0.3": 0.0007912839403713285,
+      "0.5": 0.0015037909551163708
+    },
+    "Linf": {
+      "0.15": 0.019537662347081985,
+      "0.3": 0.0018111918601854127,
+      "0.5": 0.006545304808621477
+    },
+    "rel_L2_T": 0.00401924685314512,
+    "coverage95": 1.0,
+    "nlpd": -4.7400777863391585,
+    "z_mean": -0.07844058220695992,
+    "z_std": 0.4816647526664964,
+    "runtime_s": 0.10068509999999997,
+    "kappa_used": 0.05,
+    "source_true": [
+      4.0,
+      3.0
+    ],
+    "source_est": [
+      3.9301993895424356,
+      3.015596139391413
+    ],
+    "source_sd": [
+      0.0806634938612083,
+      0.07302820645718457
+    ],
+    "innovation_mean": -0.07759251678972662,
+    "innovation_std": 0.9373009898727646,
+    "ensemble_size": 300,
+    "spectral_K": 16,
+    "state_dim": 258,
+    "q_prior_mean": [
+      3.5,
+      2.5
+    ],
+    "q_prior_sd": [
+      1.0,
+      1.0
+    ],
+    "q_random_walk": 0.04
+  }
+}

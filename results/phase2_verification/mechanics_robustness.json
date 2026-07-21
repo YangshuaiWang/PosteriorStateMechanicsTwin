@@ -1,0 +1,821 @@
+{
+  "timestamp": "2026-07-20T17:50:51",
+  "git_commit": "18abd54",
+  "seed": null,
+  "config_hash": "ce8abeef0f0a",
+  "config": {
+    "script": "experiments/phase2_verify/mechanics_robustness.py"
+  },
+  "metrics": {
+    "description": "Five nominal seeds plus four sensor/noise stress settings for finite-element mechanics cases.",
+    "nominal_seeds": [
+      20260626,
+      20260627,
+      20260628,
+      20260629,
+      20260630
+    ],
+    "stress_settings": [
+      {
+        "sensor_fraction": 0.5,
+        "noise_scale": 1.0
+      },
+      {
+        "sensor_fraction": 0.75,
+        "noise_scale": 1.0
+      },
+      {
+        "sensor_fraction": 1.0,
+        "noise_scale": 0.5
+      },
+      {
+        "sensor_fraction": 1.0,
+        "noise_scale": 2.0
+      }
+    ],
+    "nominal_rows": [
+      {
+        "case": "E6",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.002950658510873,
+        "rel_L2_final": 0.003989573364057664,
+        "coverage95": 0.9916666666666667,
+        "nlpd": -7.920280674953478,
+        "innovation_std": 1.0330773812829395,
+        "detection_rate": 0.37393162393162394,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 13.492443210393992
+      },
+      {
+        "case": "E6",
+        "seed": 20260627,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0079857252532123,
+        "rel_L2_final": 0.003648982937012821,
+        "coverage95": 0.9600694444444444,
+        "nlpd": -7.811562781702997,
+        "innovation_std": 1.0092670506157653,
+        "detection_rate": 0.532051282051282,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 15.789589922710755
+      },
+      {
+        "case": "E6",
+        "seed": 20260628,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0109216489198118,
+        "rel_L2_final": 0.005742447167849304,
+        "coverage95": 0.9659722222222222,
+        "nlpd": -7.819274477891372,
+        "innovation_std": 0.9923429608084828,
+        "detection_rate": 0.4081196581196581,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 13.686218132824445
+      },
+      {
+        "case": "E6",
+        "seed": 20260629,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0055122654180912,
+        "rel_L2_final": 0.004508959930680078,
+        "coverage95": 0.9895833333333334,
+        "nlpd": -7.917715260556017,
+        "innovation_std": 1.0124601860753206,
+        "detection_rate": 0.3974358974358974,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 13.597656066945202
+      },
+      {
+        "case": "E6",
+        "seed": 20260630,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0085577319946404,
+        "rel_L2_final": 0.006084707876187381,
+        "coverage95": 0.9871527777777778,
+        "nlpd": -7.8648447090111935,
+        "innovation_std": 1.003229364374372,
+        "detection_rate": 0.5384615384615384,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 15.232331370368014
+      },
+      {
+        "case": "E7",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 0.9935480159344569,
+        "rel_L2_final": 0.005213184506262711,
+        "coverage95": 0.8962627406568516,
+        "nlpd": -8.350791387178433,
+        "innovation_std": 1.0009468922075668,
+        "detection_rate": 0.11647727272727272,
+        "event_time_detection_rate": 0.7727272727272727,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 9.678664660753837
+      },
+      {
+        "case": "E7",
+        "seed": 20260627,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 0.9937705545097963,
+        "rel_L2_final": 0.004274560883906289,
+        "coverage95": 0.9075877689694224,
+        "nlpd": -8.424120912345025,
+        "innovation_std": 1.0320732074678096,
+        "detection_rate": 0.12840909090909092,
+        "event_time_detection_rate": 0.8636363636363636,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 10.737710714283233
+      },
+      {
+        "case": "E7",
+        "seed": 20260628,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 1.003125814300403,
+        "rel_L2_final": 0.0037052745241450474,
+        "coverage95": 0.9556625141562853,
+        "nlpd": -8.608427060721016,
+        "innovation_std": 1.0150502505103438,
+        "detection_rate": 0.1403409090909091,
+        "event_time_detection_rate": 0.8181818181818182,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 10.11597984906254
+      },
+      {
+        "case": "E7",
+        "seed": 20260629,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 1.001234058239125,
+        "rel_L2_final": 0.002314851284360624,
+        "coverage95": 0.9939411098527746,
+        "nlpd": -8.837024932972042,
+        "innovation_std": 0.9815502354366713,
+        "detection_rate": 0.11988636363636364,
+        "event_time_detection_rate": 0.7727272727272727,
+        "false_alarm_rate": 0.009375,
+        "max_abs_z_post": 11.173706798020467
+      },
+      {
+        "case": "E7",
+        "seed": 20260630,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 0.9903289547618984,
+        "rel_L2_final": 0.005376045289369235,
+        "coverage95": 0.9907701019252548,
+        "nlpd": -8.686780190995922,
+        "innovation_std": 0.989518825482173,
+        "detection_rate": 0.10909090909090909,
+        "event_time_detection_rate": 0.8181818181818182,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 10.231008652460707
+      },
+      {
+        "case": "E8",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 0.9844060902847761,
+        "rel_L2_final": 0.0046050851546709645,
+        "coverage95": 0.9696,
+        "nlpd": -8.206538643357273,
+        "innovation_std": 1.0333676879788125,
+        "detection_rate": 0.03361344537815126,
+        "event_time_detection_rate": 0.7647058823529411,
+        "false_alarm_rate": 0.005952380952380952,
+        "max_abs_z_post": 5.028443179240499
+      },
+      {
+        "case": "E8",
+        "seed": 20260627,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 1.0173128899838113,
+        "rel_L2_final": 0.0070158396832523786,
+        "coverage95": 0.9264,
+        "nlpd": -8.007151355900284,
+        "innovation_std": 1.0156477605632674,
+        "detection_rate": 0.0350140056022409,
+        "event_time_detection_rate": 0.7058823529411765,
+        "false_alarm_rate": 0.011904761904761904,
+        "max_abs_z_post": 5.909453357002867
+      },
+      {
+        "case": "E8",
+        "seed": 20260628,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 0.9824947501510607,
+        "rel_L2_final": 0.007181948993504946,
+        "coverage95": 0.8864,
+        "nlpd": -7.877096727034159,
+        "innovation_std": 0.9952462533428714,
+        "detection_rate": 0.02100840336134454,
+        "event_time_detection_rate": 0.5294117647058824,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 5.06308223501911
+      },
+      {
+        "case": "E8",
+        "seed": 20260629,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 0.9717562597770689,
+        "rel_L2_final": 0.00871400273945159,
+        "coverage95": 0.9024,
+        "nlpd": -7.977183654101861,
+        "innovation_std": 0.9631539505604697,
+        "detection_rate": 0.03221288515406162,
+        "event_time_detection_rate": 0.7647058823529411,
+        "false_alarm_rate": 0.017857142857142856,
+        "max_abs_z_post": 4.857006368252826
+      },
+      {
+        "case": "E8",
+        "seed": 20260630,
+        "sensor_fraction": 1.0,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 1.0190948404920759,
+        "rel_L2_final": 0.00739875994530679,
+        "coverage95": 0.9512,
+        "nlpd": -8.123482980434979,
+        "innovation_std": 1.019071308193297,
+        "detection_rate": 0.03851540616246499,
+        "event_time_detection_rate": 0.47058823529411764,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 5.308025236647686
+      }
+    ],
+    "stress_rows": [
+      {
+        "case": "E6",
+        "seed": 20260626,
+        "sensor_fraction": 0.5,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 9,
+        "young_hat": 1.0068896860171643,
+        "rel_L2_final": 0.004153864903361307,
+        "coverage95": 0.9972222222222222,
+        "nlpd": -7.849572522114586,
+        "innovation_std": 1.0288985763388607,
+        "detection_rate": 0.405982905982906,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 10.101949325101028
+      },
+      {
+        "case": "E6",
+        "seed": 20260626,
+        "sensor_fraction": 0.75,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 14,
+        "young_hat": 1.0071773006227935,
+        "rel_L2_final": 0.004511432488509497,
+        "coverage95": 0.9899305555555555,
+        "nlpd": -7.891775088468451,
+        "innovation_std": 1.0232558046387195,
+        "detection_rate": 0.3901098901098901,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 14.24756984046222
+      },
+      {
+        "case": "E6",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 0.5,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0017456464381593,
+        "rel_L2_final": 0.0037114781434851637,
+        "coverage95": 0.9732638888888889,
+        "nlpd": -8.064374763836645,
+        "innovation_std": 1.029727926085843,
+        "detection_rate": 0.5341880341880342,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 26.02727364600872
+      },
+      {
+        "case": "E6",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 2.0,
+        "n_sensor_nodes": 18,
+        "young_hat": 1.0048156635267158,
+        "rel_L2_final": 0.004296588060208567,
+        "coverage95": 0.996875,
+        "nlpd": -7.692576157578942,
+        "innovation_std": 1.0355411965570012,
+        "detection_rate": 0.1581196581196581,
+        "event_time_detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 7.61828367393147
+      },
+      {
+        "case": "E7",
+        "seed": 20260626,
+        "sensor_fraction": 0.5,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 20,
+        "young_hat": 1.0289618268568523,
+        "rel_L2_final": 0.013928978508181693,
+        "coverage95": 0.6347678369195923,
+        "nlpd": -7.366521576685809,
+        "innovation_std": 0.9854172806691521,
+        "detection_rate": 0.16590909090909092,
+        "event_time_detection_rate": 0.8181818181818182,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 11.05144477581128
+      },
+      {
+        "case": "E7",
+        "seed": 20260626,
+        "sensor_fraction": 0.75,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 30,
+        "young_hat": 1.0039324553143107,
+        "rel_L2_final": 0.004060047212598978,
+        "coverage95": 0.9204416761041903,
+        "nlpd": -8.434023606385878,
+        "innovation_std": 1.006665535557727,
+        "detection_rate": 0.13333333333333333,
+        "event_time_detection_rate": 0.8636363636363636,
+        "false_alarm_rate": 0.004166666666666667,
+        "max_abs_z_post": 9.88054715088484
+      },
+      {
+        "case": "E7",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 0.5,
+        "n_sensor_nodes": 40,
+        "young_hat": 0.9969429204981789,
+        "rel_L2_final": 0.0041040420142919535,
+        "coverage95": 0.8784824462061155,
+        "nlpd": -8.48959809090364,
+        "innovation_std": 1.0022860731268137,
+        "detection_rate": 0.24431818181818182,
+        "event_time_detection_rate": 0.9545454545454546,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 18.618598490415422
+      },
+      {
+        "case": "E7",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 2.0,
+        "n_sensor_nodes": 40,
+        "young_hat": 0.9867282255754425,
+        "rel_L2_final": 0.007847991094760427,
+        "coverage95": 0.9258210645526613,
+        "nlpd": -8.149402474136798,
+        "innovation_std": 1.0003643327328673,
+        "detection_rate": 0.04715909090909091,
+        "event_time_detection_rate": 0.6363636363636364,
+        "false_alarm_rate": 0.003125,
+        "max_abs_z_post": 5.9355142145623265
+      },
+      {
+        "case": "E8",
+        "seed": 20260626,
+        "sensor_fraction": 0.5,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 21,
+        "young_hat": 0.9889037881661416,
+        "rel_L2_final": 0.004243458642058329,
+        "coverage95": 0.9826666666666667,
+        "nlpd": -8.145376277637846,
+        "innovation_std": 1.0101622421055976,
+        "detection_rate": 0.036414565826330535,
+        "event_time_detection_rate": 0.5882352941176471,
+        "false_alarm_rate": 0.011904761904761904,
+        "max_abs_z_post": 5.57428105216421
+      },
+      {
+        "case": "E8",
+        "seed": 20260626,
+        "sensor_fraction": 0.75,
+        "noise_scale": 1.0,
+        "n_sensor_nodes": 32,
+        "young_hat": 0.9989154697778763,
+        "rel_L2_final": 0.0039020211256816724,
+        "coverage95": 0.9906666666666667,
+        "nlpd": -8.26535962173368,
+        "innovation_std": 1.0400367672112345,
+        "detection_rate": 0.025735294117647058,
+        "event_time_detection_rate": 0.6470588235294118,
+        "false_alarm_rate": 0.0,
+        "max_abs_z_post": 4.959879859142102
+      },
+      {
+        "case": "E8",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 0.5,
+        "n_sensor_nodes": 42,
+        "young_hat": 0.9917468390464291,
+        "rel_L2_final": 0.0035265946922374575,
+        "coverage95": 0.9666666666666667,
+        "nlpd": -8.39226265918562,
+        "innovation_std": 1.034200670181926,
+        "detection_rate": 0.12184873949579832,
+        "event_time_detection_rate": 0.8235294117647058,
+        "false_alarm_rate": 0.005952380952380952,
+        "max_abs_z_post": 8.110242383363733
+      },
+      {
+        "case": "E8",
+        "seed": 20260626,
+        "sensor_fraction": 1.0,
+        "noise_scale": 2.0,
+        "n_sensor_nodes": 42,
+        "young_hat": 0.970587767699526,
+        "rel_L2_final": 0.0073133990167986605,
+        "coverage95": 0.9789333333333333,
+        "nlpd": -8.010047048113536,
+        "innovation_std": 1.0333520384316335,
+        "detection_rate": 0.009103641456582634,
+        "event_time_detection_rate": 0.47058823529411764,
+        "false_alarm_rate": 0.005952380952380952,
+        "max_abs_z_post": 4.353384441979923
+      }
+    ],
+    "summary": {
+      "E6": {
+        "young_hat": {
+          "mean": 1.0071856060193258,
+          "std": 0.0030502371302052605,
+          "n": 5
+        },
+        "rel_L2_final": {
+          "mean": 0.00479493425515745,
+          "std": 0.0010729502103957581,
+          "n": 5
+        },
+        "coverage95": {
+          "mean": 0.9788888888888889,
+          "std": 0.014721976544071725,
+          "n": 5
+        },
+        "nlpd": {
+          "mean": -7.866735580823011,
+          "std": 0.05188008842888145,
+          "n": 5
+        },
+        "innovation_std": {
+          "mean": 1.010075388631376,
+          "std": 0.01497280350969976,
+          "n": 5
+        },
+        "detection_rate": {
+          "mean": 0.45,
+          "std": 0.07883717781812237,
+          "n": 5
+        },
+        "event_time_detection_rate": {
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        "false_alarm_rate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        "max_abs_z_post": {
+          "mean": 14.35964774064848,
+          "std": 1.07150522705241,
+          "n": 5
+        }
+      },
+      "E7": {
+        "young_hat": {
+          "mean": 0.996401479549136,
+          "std": 0.0054888540037190195,
+          "n": 5
+        },
+        "rel_L2_final": {
+          "mean": 0.004176783297608781,
+          "std": 0.0012460967651003625,
+          "n": 5
+        },
+        "coverage95": {
+          "mean": 0.9488448471121178,
+          "std": 0.045565625487837234,
+          "n": 5
+        },
+        "nlpd": {
+          "mean": -8.581428896842487,
+          "std": 0.19691152363970926,
+          "n": 5
+        },
+        "innovation_std": {
+          "mean": 1.003827882220913,
+          "std": 0.02020570898768164,
+          "n": 5
+        },
+        "detection_rate": {
+          "mean": 0.1228409090909091,
+          "std": 0.011995231921183323,
+          "n": 5
+        },
+        "event_time_detection_rate": {
+          "mean": 0.8090909090909092,
+          "std": 0.038030001206094365,
+          "n": 5
+        },
+        "false_alarm_rate": {
+          "mean": 0.0037500000000000007,
+          "std": 0.003423265984407288,
+          "n": 5
+        },
+        "max_abs_z_post": {
+          "mean": 10.387414134916158,
+          "std": 0.5791003602943734,
+          "n": 5
+        }
+      },
+      "E8": {
+        "young_hat": {
+          "mean": 0.9950129661377586,
+          "std": 0.02172158611585731,
+          "n": 5
+        },
+        "rel_L2_final": {
+          "mean": 0.006983127303237334,
+          "std": 0.001488654165137827,
+          "n": 5
+        },
+        "coverage95": {
+          "mean": 0.9272,
+          "std": 0.034110408968524575,
+          "n": 5
+        },
+        "nlpd": {
+          "mean": -8.038290672165711,
+          "std": 0.12869763189306413,
+          "n": 5
+        },
+        "innovation_std": {
+          "mean": 1.0052973921277437,
+          "std": 0.02721161267595842,
+          "n": 5
+        },
+        "detection_rate": {
+          "mean": 0.032072829131652665,
+          "std": 0.006613848153007056,
+          "n": 5
+        },
+        "event_time_detection_rate": {
+          "mean": 0.6470588235294118,
+          "std": 0.1379534047006891,
+          "n": 5
+        },
+        "false_alarm_rate": {
+          "mean": 0.007142857142857143,
+          "std": 0.007760955244288867,
+          "n": 5
+        },
+        "max_abs_z_post": {
+          "mean": 5.233202075232597,
+          "std": 0.410884557099758,
+          "n": 5
+        }
+      }
+    },
+    "stress_summary": {
+      "E6": {
+        "sensors_0.50_noise_1.00": {
+          "case": "E6",
+          "seed": 20260626,
+          "sensor_fraction": 0.5,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 9,
+          "young_hat": 1.0068896860171643,
+          "rel_L2_final": 0.004153864903361307,
+          "coverage95": 0.9972222222222222,
+          "nlpd": -7.849572522114586,
+          "innovation_std": 1.0288985763388607,
+          "detection_rate": 0.405982905982906,
+          "event_time_detection_rate": null,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 10.101949325101028
+        },
+        "sensors_0.75_noise_1.00": {
+          "case": "E6",
+          "seed": 20260626,
+          "sensor_fraction": 0.75,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 14,
+          "young_hat": 1.0071773006227935,
+          "rel_L2_final": 0.004511432488509497,
+          "coverage95": 0.9899305555555555,
+          "nlpd": -7.891775088468451,
+          "innovation_std": 1.0232558046387195,
+          "detection_rate": 0.3901098901098901,
+          "event_time_detection_rate": null,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 14.24756984046222
+        },
+        "sensors_1.00_noise_0.50": {
+          "case": "E6",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 0.5,
+          "n_sensor_nodes": 18,
+          "young_hat": 1.0017456464381593,
+          "rel_L2_final": 0.0037114781434851637,
+          "coverage95": 0.9732638888888889,
+          "nlpd": -8.064374763836645,
+          "innovation_std": 1.029727926085843,
+          "detection_rate": 0.5341880341880342,
+          "event_time_detection_rate": null,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 26.02727364600872
+        },
+        "sensors_1.00_noise_2.00": {
+          "case": "E6",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 2.0,
+          "n_sensor_nodes": 18,
+          "young_hat": 1.0048156635267158,
+          "rel_L2_final": 0.004296588060208567,
+          "coverage95": 0.996875,
+          "nlpd": -7.692576157578942,
+          "innovation_std": 1.0355411965570012,
+          "detection_rate": 0.1581196581196581,
+          "event_time_detection_rate": null,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 7.61828367393147
+        }
+      },
+      "E7": {
+        "sensors_0.50_noise_1.00": {
+          "case": "E7",
+          "seed": 20260626,
+          "sensor_fraction": 0.5,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 20,
+          "young_hat": 1.0289618268568523,
+          "rel_L2_final": 0.013928978508181693,
+          "coverage95": 0.6347678369195923,
+          "nlpd": -7.366521576685809,
+          "innovation_std": 0.9854172806691521,
+          "detection_rate": 0.16590909090909092,
+          "event_time_detection_rate": 0.8181818181818182,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 11.05144477581128
+        },
+        "sensors_0.75_noise_1.00": {
+          "case": "E7",
+          "seed": 20260626,
+          "sensor_fraction": 0.75,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 30,
+          "young_hat": 1.0039324553143107,
+          "rel_L2_final": 0.004060047212598978,
+          "coverage95": 0.9204416761041903,
+          "nlpd": -8.434023606385878,
+          "innovation_std": 1.006665535557727,
+          "detection_rate": 0.13333333333333333,
+          "event_time_detection_rate": 0.8636363636363636,
+          "false_alarm_rate": 0.004166666666666667,
+          "max_abs_z_post": 9.88054715088484
+        },
+        "sensors_1.00_noise_0.50": {
+          "case": "E7",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 0.5,
+          "n_sensor_nodes": 40,
+          "young_hat": 0.9969429204981789,
+          "rel_L2_final": 0.0041040420142919535,
+          "coverage95": 0.8784824462061155,
+          "nlpd": -8.48959809090364,
+          "innovation_std": 1.0022860731268137,
+          "detection_rate": 0.24431818181818182,
+          "event_time_detection_rate": 0.9545454545454546,
+          "false_alarm_rate": 0.003125,
+          "max_abs_z_post": 18.618598490415422
+        },
+        "sensors_1.00_noise_2.00": {
+          "case": "E7",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 2.0,
+          "n_sensor_nodes": 40,
+          "young_hat": 0.9867282255754425,
+          "rel_L2_final": 0.007847991094760427,
+          "coverage95": 0.9258210645526613,
+          "nlpd": -8.149402474136798,
+          "innovation_std": 1.0003643327328673,
+          "detection_rate": 0.04715909090909091,
+          "event_time_detection_rate": 0.6363636363636364,
+          "false_alarm_rate": 0.003125,
+          "max_abs_z_post": 5.9355142145623265
+        }
+      },
+      "E8": {
+        "sensors_0.50_noise_1.00": {
+          "case": "E8",
+          "seed": 20260626,
+          "sensor_fraction": 0.5,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 21,
+          "young_hat": 0.9889037881661416,
+          "rel_L2_final": 0.004243458642058329,
+          "coverage95": 0.9826666666666667,
+          "nlpd": -8.145376277637846,
+          "innovation_std": 1.0101622421055976,
+          "detection_rate": 0.036414565826330535,
+          "event_time_detection_rate": 0.5882352941176471,
+          "false_alarm_rate": 0.011904761904761904,
+          "max_abs_z_post": 5.57428105216421
+        },
+        "sensors_0.75_noise_1.00": {
+          "case": "E8",
+          "seed": 20260626,
+          "sensor_fraction": 0.75,
+          "noise_scale": 1.0,
+          "n_sensor_nodes": 32,
+          "young_hat": 0.9989154697778763,
+          "rel_L2_final": 0.0039020211256816724,
+          "coverage95": 0.9906666666666667,
+          "nlpd": -8.26535962173368,
+          "innovation_std": 1.0400367672112345,
+          "detection_rate": 0.025735294117647058,
+          "event_time_detection_rate": 0.6470588235294118,
+          "false_alarm_rate": 0.0,
+          "max_abs_z_post": 4.959879859142102
+        },
+        "sensors_1.00_noise_0.50": {
+          "case": "E8",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 0.5,
+          "n_sensor_nodes": 42,
+          "young_hat": 0.9917468390464291,
+          "rel_L2_final": 0.0035265946922374575,
+          "coverage95": 0.9666666666666667,
+          "nlpd": -8.39226265918562,
+          "innovation_std": 1.034200670181926,
+          "detection_rate": 0.12184873949579832,
+          "event_time_detection_rate": 0.8235294117647058,
+          "false_alarm_rate": 0.005952380952380952,
+          "max_abs_z_post": 8.110242383363733
+        },
+        "sensors_1.00_noise_2.00": {
+          "case": "E8",
+          "seed": 20260626,
+          "sensor_fraction": 1.0,
+          "noise_scale": 2.0,
+          "n_sensor_nodes": 42,
+          "young_hat": 0.970587767699526,
+          "rel_L2_final": 0.0073133990167986605,
+          "coverage95": 0.9789333333333333,
+          "nlpd": -8.010047048113536,
+          "innovation_std": 1.0333520384316335,
+          "detection_rate": 0.009103641456582634,
+          "event_time_detection_rate": 0.47058823529411764,
+          "false_alarm_rate": 0.005952380952380952,
+          "max_abs_z_post": 4.353384441979923
+        }
+      }
+    },
+    "figures": [
+      "/Users/yswang/Dropbox (Personal)/Digital Twin 2/Digital Twin/results/phase2_verification/figures/mechanics_robustness.png",
+      "/Users/yswang/Dropbox (Personal)/Digital Twin 2/Digital Twin/results/phase2_verification/figures/mechanics_robustness.pdf"
+    ],
+    "runtime_s": 238.53037810325623
+  }
+}

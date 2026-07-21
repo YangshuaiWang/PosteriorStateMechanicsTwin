@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-06-23T11:57:00",
+  "git_commit": "18abd54",
+  "seed": 20260630,
+  "config_hash": "39f92dda94c4",
+  "config": {
+    "name": "e9_nonlinear_modal_mechanics",
+    "seed": 20260630,
+    "output_dir": "results/e9_nonlinear_modal",
+    "mesh": {
+      "nx": 32,
+      "ny": 8,
+      "length": 4.0,
+      "height": 1.0
+    },
+    "material": {
+      "young_true": 1.0,
+      "nu": 0.3,
+      "density": 1.0,
+      "thickness": 1.0
+    },
+    "problem": {
+      "modes": 6,
+      "modal_coeffs": [
+        0.055,
+        -0.034,
+        0.022,
+        0.016,
+        -0.012,
+        0.009
+      ],
+      "modal_velocities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "damping_ratio": 0.015,
+      "cubic_stiffness": [
+        2.0,
+        2.8,
+        3.6,
+        4.4,
+        5.2,
+        6.0
+      ],
+      "coupling_stiffness": 1.1
+    },
+    "inference": {
+      "prior_sigma": 0.08,
+      "finite_difference_step": 0.0002,
+      "max_gn_iter": 5,
+      "damping": 0.85
+    },
+    "sensors": {
+      "n_sensors": 18,
+      "component": "uy",
+      "commissioning_times": [
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.25,
+        3.5,
+        3.75
+      ],
+      "noise": 0.0012
+    },
+    "uq": {
+      "query_times": [
+        0.6,
+        1.2,
+        1.8,
+        2.4,
+        3.0,
+        3.6,
+        4.2
+      ],
+      "coverage_nominal": 0.95
+    },
+    "figures": {
+      "trace_time_max": 4.8
+    }
+  },
+  "metrics": {
+    "name": "e9_nonlinear_modal_mechanics",
+    "mesh": {
+      "nodes": 297,
+      "triangles": 512,
+      "free_dofs": 576,
+      "modes": 6
+    },
+    "nonlinear_parameters": {
+      "damping_ratio": 0.015,
+      "cubic_stiffness": [
+        2.0,
+        2.8,
+        3.6,
+        4.4,
+        5.2,
+        6.0
+      ],
+      "coupling_stiffness": 1.1
+    },
+    "coefficients": {
+      "truth": [
+        0.055,
+        -0.034,
+        0.022,
+        0.016,
+        -0.012,
+        0.009
+      ],
+      "linear_posterior": [
+        0.0536923023549051,
+        -0.03371983525388081,
+        0.026254994003987904,
+        0.016159509657991507,
+        -0.010744420599100423,
+        0.008577394902158328
+      ],
+      "local_nonlinear_posterior": [
+        0.055170797938711755,
+        -0.034232200792184,
+        0.026595737235076522,
+        0.015764962169638005,
+        -0.011841316190508879,
+        0.008772153065771268
+      ],
+      "linear_error": 0.06489858365508722,
+      "local_nonlinear_error": 0.06439081545888965
+    },
+    "commissioning": {
+      "observations": 270,
+      "noise": 0.0012,
+      "linear_rmse": 0.0014813840478306302,
+      "local_nonlinear_rmse": 0.001204188677535814,
+      "gn_history": [
+        {
+          "rmse": 0.0012122050185874409,
+          "step_norm": 0.00029678837227735774
+        },
+        {
+          "rmse": 0.0012043728967599267,
+          "step_norm": 4.607206456744134e-05
+        },
+        {
+          "rmse": 0.0012041931410209012,
+          "step_norm": 7.386060243284183e-06
+        },
+        {
+          "rmse": 0.0012041888188740074,
+          "step_norm": 1.2511004909730946e-06
+        },
+        {
+          "rmse": 0.001204188677535814,
+          "step_norm": 2.2554834940756173e-07
+        }
+      ]
+    },
+    "field": {
+      "linear_modal": {
+        "rel_L2": 0.055954471497117235,
+        "coverage95": 0.6438492063492064,
+        "nlpd": 6.085883282468262,
+        "mean_abs_z": 2.855545303589418,
+        "max_abs_z": 27.652874523262973
+      },
+      "local_nonlinear": {
+        "rel_L2": 0.04769342724026548,
+        "coverage95": 0.9952876984126984,
+        "nlpd": -6.572220345707449,
+        "mean_abs_z": 0.7194984105739624,
+        "max_abs_z": 2.1970005567137134
+      },
+      "rel_L2_improvement_factor": 1.1732113780633764
+    },
+    "figures": [
+      "D:\\pycharm\\project\\Digital Twin\\results\\e9_nonlinear_modal\\figures\\F1_nonlinear_modal.png",
+      "D:\\pycharm\\project\\Digital Twin\\results\\e9_nonlinear_modal\\figures\\F1_nonlinear_modal.pdf"
+    ],
+    "runtime_s": 1.8661012649536133
+  }
+}

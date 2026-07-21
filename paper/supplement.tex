@@ -1,0 +1,42 @@
+\documentclass[final,3p,times]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xr-hyper}
+\externaldocument{main}
+
+\graphicspath{{figures/}{../results/e3_composite2d/figures/}{../results/e4_mixedbc1d/figures/}{../results/e5_lshape_eigen/figures/}{../results/e6_elasticity_fem/figures/}{../results/e7_complex_mechanics/figures/}{../results/e9_nonlinear_modal/figures/}{../results/e10_nonlinear_field/figures/}{../results/e11_nonlinear_continuum/figures/}{../results/e15_band_sensitivity/figures/}{../results/phase2_verification/figures/}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sigq}{\sigma_Q}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\setlength{\emergencystretch}{1em}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Supplementary Material}\\[6pt]
+{\large Posterior-state mechanics digital twins: sensor-calibrated interface covariance transport across changing representations}
+\end{center}
+
+\section{Additional basis, geometry and mechanics evidence}
+\input{sections/additional_examples}
+
+\section{Asymptotic and nonlinear supporting results}
+\input{sections/appendix_theory}
+
+\end{document}

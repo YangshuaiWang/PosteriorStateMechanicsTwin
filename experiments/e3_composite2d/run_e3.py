@@ -44,8 +44,9 @@ from scipy.sparse.linalg import splu
 
 from rfmdt.assimilation import WLSAssembler, rank1_update
 from rfmdt.assimilation.qr_posterior import solve_qr, GaussianPosterior
-from rfmdt.assimilation.propagation import _safe_chol
+from rfmdt.assimilation.propagation import whiten_interface_rows
 from rfmdt.utils import set_seed, write_metrics, config_hash
+from rfmdt.figure_style import OKABE_ITO, add_colorbar, clean_axis, label_panels, save_figure
 
 
 # ============================================================================
@@ -334,6 +335,7 @@ def run_block_filter(feats0_factory, M, dkappa, params, prob, P_coll,
     Kc, dKxc, dKyc = kappa_and_grad_at(P_coll, kappa_m, inc_t, degraded, dkappa)
     sigma_pde = params["sigma_pde"]; lam = params["lam"]; noise = params["noise"]
     sigma_Q = params["sigma_Q"]; X_iface = params["iface"]
+    interface_covariance = params.get("interface_covariance", sigma_Q)
 
     blocks = []
     innov = []
@@ -354,16 +356,14 @@ def run_block_filter(feats0_factory, M, dkappa, params, prob, P_coll,
             asm.add(phi_ic, u_ic, sigma=params["sigma_ic"], tag="ic0")
             post = asm.solve()
         else:
-            # block>0: propagated-covariance IC via Phi Sigma Phi^T + sigma_Q^2 I Cholesky whitening
+            # block>0: covariance-consistent interface handoff.  The shared routine
+            # accepts the legacy scalar inflation as well as a structured covariance.
             Phi_prev = feats_prev.phi(X_iface, np.full(X_iface.shape[0], t0))   # current posterior at interface time
             u_bar = Phi_prev @ post.mu
-            Kcov = Phi_prev @ post.Sigma @ Phi_prev.T
-            Kcov = 0.5 * (Kcov + Kcov.T) + (sigma_Q ** 2) * np.eye(Kcov.shape[0])
-            L = _safe_chol(Kcov)
-            from scipy.linalg import solve_triangular
             Phi_next = feats.phi(X_iface, np.full(X_iface.shape[0], t0))        # next block at its anchor t0
-            A_ic = solve_triangular(L, Phi_next, lower=True)
-            b_ic = solve_triangular(L, u_bar, lower=True)
+            A_ic, b_ic = whiten_interface_rows(
+                post, Phi_prev, Phi_next, u_bar, X_iface, interface_covariance
+            )
             asm, _ = assemble_block(feats, M, dkappa, p, P_coll, Kc, dKxc, dKyc,
                                     ic_rows=A_ic, ic_data=b_ic, sigma_pde=sigma_pde, lam=lam)
             post = asm.solve()
@@ -686,70 +686,79 @@ def _fig_field(figdir, prob, blocks, qts, sensor_P, side_q):
                 (std, "posterior std", "viridis")]):
             im = axes[i, j].imshow(data.reshape(side_q, side_q).T, origin="lower",
                                    extent=[0, 1, 0, 1], aspect="auto", cmap=cmap)
-            axes[i, j].scatter(sensor_P[:, 0], sensor_P[:, 1], s=12, c="cyan",
+            axes[i, j].scatter(sensor_P[:, 0], sensor_P[:, 1], s=9, c=OKABE_ITO["sky"],
                                edgecolors="k", linewidths=0.3)
-            axes[i, j].set_title(f"{title} t={t}", fontsize=9)
-            fig.colorbar(im, ax=axes[i, j], fraction=0.046)
-    fig.suptitle("E3 F1: composite-field reconstruction + uncertainty (generic features)")
+            axes[i, j].set_title(f"{title} t={t}", fontsize=8)
+            axes[i, j].set_xlabel("x")
+            axes[i, j].set_ylabel("y")
+            add_colorbar(fig, im, axes[i, j], r"$u$" if i < 2 else r"std$(u)$")
+    label_panels(axes.ravel())
     fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F1_field_uncertainty.png"), dpi=140)
+    save_figure(fig, figdir, "F1_field_uncertainty.png")
     plt.close(fig)
 
 
 def _fig_calibration(figdir, dk_grid, lls, dk_fine, ll_fine, dk_hat, dk_true, ci,
                      dk_grid_d=None, ll_dense=None, dk_hat_dense=None):
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
-    ax[0].plot(dk_fine, ll_fine, "-", color="C0", lw=1.3, label="prequential log-lik")
-    ax[0].plot(dk_grid, lls, "o", color="C0", ms=3, alpha=0.5)
-    ax[0].axvline(dk_hat, color="C1", ls="--", label=fr"$\widehat{{\delta\kappa}}$={dk_hat:.4f}")
-    ax[0].axvline(dk_true, color="k", ls=":", label=fr"truth={dk_true}")
-    ax[0].axvspan(ci[0], ci[1], color="C1", alpha=0.15, label="95% CI")
+    ax[0].plot(dk_fine, ll_fine, "-", color=OKABE_ITO["blue"], lw=1.3, label="prequential log-likelihood")
+    ax[0].plot(dk_grid, lls, "o", color=OKABE_ITO["blue"], ms=3, alpha=0.5)
+    ax[0].axvline(dk_hat, color=OKABE_ITO["vermillion"], ls="--", label=fr"$\widehat{{\delta\kappa}}$={dk_hat:.4f}")
+    ax[0].axvline(dk_true, color="k", ls=":", label=fr"$\delta\kappa_{{\mathrm{{true}}}}$={dk_true}")
+    ax[0].axvspan(ci[0], ci[1], color=OKABE_ITO["vermillion"], alpha=0.15, label="95% CI")
     ax[0].set_xlabel(r"inclusion contrast $\delta\kappa$ ($\theta$)")
-    ax[0].set_ylabel("one-step-ahead predictive log-lik")
+    ax[0].set_ylabel("one-step-ahead predictive log-likelihood")
     ax[0].set_title("sparse (16 sensors)")
-    ax[0].legend(fontsize=8)
+    clean_axis(ax[0], grid=True)
+    ax[0].legend()
     if ll_dense is not None:
-        ax[1].plot(dk_grid_d, ll_dense, "o-", color="C2", ms=3, label="prequential log-lik")
-        ax[1].axvline(dk_hat_dense, color="C1", ls="--",
+        ax[1].plot(dk_grid_d, ll_dense, "o-", color=OKABE_ITO["green"], ms=3, label="prequential log-likelihood")
+        ax[1].axvline(dk_hat_dense, color=OKABE_ITO["vermillion"], ls="--",
                       label=fr"$\widehat{{\delta\kappa}}$={dk_hat_dense:.4f}")
-        ax[1].axvline(dk_true, color="k", ls=":", label=fr"truth={dk_true}")
+        ax[1].axvline(dk_true, color="k", ls=":", label=fr"$\delta\kappa_{{\mathrm{{true}}}}$={dk_true}")
         ax[1].set_xlabel(r"inclusion contrast $\delta\kappa$ ($\theta$)")
-        ax[1].set_ylabel("one-step-ahead predictive log-lik")
-        ax[1].set_title("dense (80 sensors x 12 t) — identifiability probe")
-        ax[1].legend(fontsize=8)
-    fig.suptitle("E3 F2: identification of inclusion contrast (generic features + PDE rows)")
+        ax[1].set_ylabel("one-step-ahead predictive log-likelihood")
+        ax[1].set_title("dense (80 sensors x 12 times): identifiability probe")
+        clean_axis(ax[1], grid=True)
+        ax[1].legend()
+    label_panels(ax)
     fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F2_dkappa_identification.png"), dpi=150)
+    save_figure(fig, figdir, "F2_dkappa_identification.png")
     plt.close(fig)
 
 
 def _fig_kappa_map(figdir, prob, Kmap_hat, gq, inc_t, degraded, dk_hat):
     fig, ax = plt.subplots(1, 2, figsize=(10, 4.2))
     im0 = ax[0].imshow(prob.Kmap.T, origin="lower", extent=[0, 1, 0, 1],
-                       aspect="auto", cmap="coolwarm")
-    ax[0].set_title("true diffusivity map  kappa(x,y)")
-    ax[0].scatter([inc_t["xc"]], [inc_t["yc"]], marker="*", s=160, c="lime",
+                       aspect="auto", cmap="RdBu_r")
+    ax[0].set_title(r"true diffusivity map $\kappa(x,y)$")
+    ax[0].scatter([inc_t["xc"]], [inc_t["yc"]], marker="*", s=160, c=OKABE_ITO["green"],
                   edgecolors="k", label="inclusion (+)")
     ax[0].scatter([degraded[0]["xc"]], [degraded[0]["yc"]], marker="v", s=120,
-                  c="magenta", edgecolors="k", label="degraded (-)")
-    ax[0].legend(fontsize=8); fig.colorbar(im0, ax=ax[0], fraction=0.046)
+                  c=OKABE_ITO["purple"], edgecolors="k", label="degraded (-)")
+    ax[0].set_xlabel("x")
+    ax[0].set_ylabel("y")
+    ax[0].legend()
+    add_colorbar(fig, im0, ax[0], r"$\kappa(x,y)$")
     im1 = ax[1].imshow(Kmap_hat.T, origin="lower", extent=[0, 1, 0, 1],
-                       aspect="auto", cmap="coolwarm")
+                       aspect="auto", cmap="RdBu_r")
     ax[1].set_title(fr"identified map ($\widehat{{\delta\kappa}}$={dk_hat:.4f})")
-    fig.colorbar(im1, ax=ax[1], fraction=0.046)
-    fig.suptitle("E3 F3: diffusivity / degraded-region map")
+    ax[1].set_xlabel("x")
+    ax[1].set_ylabel("y")
+    add_colorbar(fig, im1, ax[1], r"$\kappa_\theta(x,y)$")
+    label_panels(ax)
     fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F3_kappa_map.png"), dpi=150)
+    save_figure(fig, figdir, "F3_kappa_map.png")
     plt.close(fig)
 
 
 def _fig_conditioning(figdir, conds):
     fig, ax = plt.subplots(figsize=(5.6, 4))
-    ax.semilogy(np.arange(len(conds)), conds, "o-", ms=4)
-    ax.set_xlabel("block"); ax.set_ylabel("cond (posterior info sqrt)")
-    ax.set_title("E3 F4: conditioning over blocks (generic features)")
+    ax.semilogy(np.arange(len(conds)), conds, "o-", ms=4, color=OKABE_ITO["blue"])
+    ax.set_xlabel("block"); ax.set_ylabel(r"cond$(R_n)$")
+    clean_axis(ax, grid=True)
     fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F4_conditioning.png"), dpi=150)
+    save_figure(fig, figdir, "F4_conditioning.png")
     plt.close(fig)
 
 

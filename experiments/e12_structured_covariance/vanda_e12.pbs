@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N rfmdt_cov
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+
+TASK_PYTHON=/scratch/projects/CFP01/CFP01-CF-069/miniconda3/bin/python
+if [ ! -x "$TASK_PYTHON" ]; then
+  TASK_PYTHON=/usr/bin/python3
+fi
+
+export OMP_NUM_THREADS=8
+export OPENBLAS_NUM_THREADS=8
+export MKL_NUM_THREADS=8
+export NUMEXPR_NUM_THREADS=8
+export MPLBACKEND=Agg
+
+mkdir -p results/server_run
+{
+  printf 'job_id=%s\n' "${PBS_JOBID:-unknown}"
+  printf 'host=%s\n' "$(hostname)"
+  printf 'started=%s\n' "$(date -Iseconds)"
+  printf 'python=%s\n' "$TASK_PYTHON"
+} > results/server_run/manifest.txt
+
+"$TASK_PYTHON" -m pytest -q tests | tee results/server_run/pytest.log
+"$TASK_PYTHON" experiments/e12_structured_covariance/run_e12.py \
+  --config configs/e12_structured_covariance.yaml | tee results/server_run/e12.log
+"$TASK_PYTHON" experiments/e12_structured_covariance/run_scaling.py \
+  --config configs/e12_structured_covariance.yaml | tee results/server_run/scaling.log
+"$TASK_PYTHON" experiments/e12_structured_covariance/run_e13_composite.py \
+  --config configs/e13_composite_covariance.yaml | tee results/server_run/e13.log
+
+printf 'finished=%s\nstatus=complete\n' "$(date -Iseconds)" >> results/server_run/manifest.txt

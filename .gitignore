@@ -14,3 +14,13 @@ paper/*.bbl
 paper/*.blg
 paper/*.log
 paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.spl
+paper/tmp/
+tmp/
+tmp_fig_preview/
+.codex_*.tgz
+data/external/
+results/tmp_*/
+results/*_smoke/

@@ -21,6 +21,8 @@ class CalibrationResult:
     laplace_std: float           # 1/sqrt(-d2 logL/dkappa2)
     grid_kappa: np.ndarray
     grid_loglik: np.ndarray
+    profile_kappa: Optional[np.ndarray] = None
+    profile_loglik: Optional[np.ndarray] = None
 
 
 def calibrate_scalar(twin, ic, blocks, bounds=(1e-3, 0.5), n_grid: int = 41,
@@ -62,4 +64,5 @@ def calibrate_scalar(twin, ic, blocks, bounds=(1e-3, 0.5), n_grid: int = 41,
         ci_lo, ci_hi = k_hat, k_hat
 
     return CalibrationResult(kappa_hat=k_hat, loglik_max=ll_max, ci95=(ci_lo, ci_hi),
-                             laplace_std=laplace_std, grid_kappa=grid, grid_loglik=ll)
+                             laplace_std=laplace_std, grid_kappa=grid, grid_loglik=ll,
+                             profile_kappa=fine, profile_loglik=llf)

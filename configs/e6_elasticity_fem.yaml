@@ -1,0 +1,46 @@
+name: e6_elasticity_fem
+seed: 20260626
+output_dir: results/e6_elasticity_fem
+
+mesh:
+  nx: 32
+  ny: 8
+  length: 4.0
+  height: 1.0
+
+material:
+  young_true: 1.0
+  nu: 0.30
+  density: 1.0
+  thickness: 1.0
+
+problem:
+  modal_coeffs: [0.045, -0.028, 0.018, 0.012, -0.010, 0.008, 0.006, -0.005]
+
+engine:
+  M: 24
+  lam: 1.0e-8
+  ic_sigma: 6.4e-4   # 3% of the initial-displacement RMS
+
+sensors:
+  n_sensors: 18
+  component: uy
+  commissioning_times: [0.20, 0.35, 0.50, 0.65, 0.80, 0.95, 1.10, 1.25, 1.40, 1.55, 1.70, 1.85, 2.00, 2.15]
+  noise: 1.5e-3
+
+calibration:
+  bounds: [0.65, 1.35]
+  n_grid: 45
+
+uq:
+  query_times: [0.45, 0.90, 1.35, 1.80, 2.25]
+  coverage_nominal: 0.95
+
+monitoring:
+  times: [2.25, 2.40, 2.55, 2.70, 2.85, 3.00, 3.15, 3.30, 3.45, 3.60, 3.75, 3.90, 4.05, 4.20, 4.35, 4.50, 4.65, 4.80, 4.95, 5.10, 5.25, 5.40, 5.55, 5.70, 5.85, 6.00, 6.15, 6.30, 6.45, 6.60]
+  damage_time: 2.80
+  damage_ratio: 0.35
+  gate: 3.0
+
+figures:
+  deformation_scale: 2.5

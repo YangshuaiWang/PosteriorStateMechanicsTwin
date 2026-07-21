@@ -30,6 +30,7 @@ from rfmdt.engine_nd import RecursiveTwinND, EngineConfigND
 from rfmdt.pdes.heat2d import Heat2DProblem, make_blocks_nd
 from rfmdt.calibration import calibrate_scalar
 from rfmdt.monitoring import detection_metrics, per_sensor_scores
+from rfmdt.figure_style import OKABE_ITO, add_colorbar, clean_axis, label_panels, save_figure
 
 
 def build_problem(cfg):
@@ -93,6 +94,9 @@ def main():
         truth_in_ci=bool(cal.ci95[0] <= prob.kappa_true <= cal.ci95[1]),
         source_true=q_true, source_est=q_mu.tolist(), source_sd=q_sd.tolist())
     figd["cal_grid_kappa"] = cal.grid_kappa.tolist(); figd["cal_grid_loglik"] = cal.grid_loglik.tolist()
+    if cal.profile_kappa is not None and cal.profile_loglik is not None:
+        figd["cal_profile_kappa"] = cal.profile_kappa.tolist()
+        figd["cal_profile_loglik"] = cal.profile_loglik.tolist()
 
     # ---------- T1: full-field reconstruction + coverage ----------
     Pq, GX, GY, gax = grid_points(30)
@@ -226,85 +230,436 @@ def main():
 
 
 # ----------------------------- figures -----------------------------
+def _add_arrow_axes(ax):
+    ax.spines["bottom"].set_visible(False)
+    ax.spines["left"].set_visible(False)
+    arrowprops = {
+        "arrowstyle": "-|>",
+        "color": "0.05",
+        "lw": 0.65,
+        "mutation_scale": 6.5,
+        "shrinkA": 0.0,
+        "shrinkB": 0.0,
+    }
+    ax.annotate(
+        "",
+        xy=(1.02, 0.0),
+        xytext=(0.0, 0.0),
+        xycoords="axes fraction",
+        textcoords="axes fraction",
+        arrowprops=arrowprops,
+        annotation_clip=False,
+    )
+    ax.annotate(
+        "",
+        xy=(0.0, 1.02),
+        xytext=(0.0, 0.0),
+        xycoords="axes fraction",
+        textcoords="axes fraction",
+        arrowprops=arrowprops,
+        annotation_clip=False,
+    )
+
+
 def _fig_calibration(figdir, cal, prob, q_true, q_mu, q_sd):
-    fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
-    ax[0].plot(cal.grid_kappa, cal.grid_loglik, "-"); ax[0].axvline(cal.kappa_hat, color="C1", ls="--", label=fr"$\hat\kappa$={cal.kappa_hat:.4f}")
-    ax[0].axvline(prob.kappa_true, color="k", ls=":", label="truth"); ax[0].axvspan(*cal.ci95, color="C1", alpha=0.15)
-    ax[0].set_xlabel(r"$\kappa$"); ax[0].set_ylabel("preq. log-lik"); ax[0].set_title("kappa calibration"); ax[0].legend(fontsize=8)
-    m = np.arange(len(q_true))
-    ax[1].bar(m - 0.18, q_true, 0.36, label="true", color="C0")
-    ax[1].bar(m + 0.18, q_mu, 0.36, yerr=1.96 * np.array(q_sd), capsize=4, label="estimated", color="C1")
-    ax[1].set_xticks(m); ax[1].set_xlabel("source m"); ax[1].set_ylabel("intensity"); ax[1].set_title("source recovery"); ax[1].legend(fontsize=8)
-    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F_calibration2d.png"), dpi=150); plt.close(fig)
+    fig_text_size = 8
+    f6_style = {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times"],
+        "font.size": fig_text_size,
+        "text.usetex": True,
+        "text.latex.preamble": r"\usepackage{amsmath}\usepackage{txfonts}",
+        "axes.labelsize": fig_text_size,
+        "axes.titlesize": fig_text_size,
+        "xtick.labelsize": fig_text_size,
+        "ytick.labelsize": fig_text_size,
+        "legend.fontsize": fig_text_size,
+    }
+    with plt.rc_context(f6_style):
+        fig, ax = plt.subplots(1, 2, figsize=(5.35, 2.35), constrained_layout=True)
+
+        k_plot = cal.profile_kappa if getattr(cal, "profile_kappa", None) is not None else cal.grid_kappa
+        ll_plot = cal.profile_loglik if getattr(cal, "profile_loglik", None) is not None else cal.grid_loglik
+        rel_loglik = ll_plot - cal.loglik_max
+        y_data_low, y_data_high = -5.25, 0.55
+        ax[0].plot(k_plot, rel_loglik, "-", lw=1.35, color=OKABE_ITO["blue"], label="profile evidence")
+        ax[0].vlines(
+            cal.kappa_hat,
+            y_data_low,
+            y_data_high,
+            color=OKABE_ITO["vermillion"],
+            linestyles="--",
+            lw=1.0,
+            label=fr"$\hat{{\alpha}}={cal.kappa_hat:.4f}$",
+        )
+        ax[0].vlines(
+            prob.kappa_true,
+            y_data_low,
+            y_data_high,
+            color="k",
+            linestyles=":",
+            lw=1.0,
+            label=fr"$\alpha_{{\mathrm{{true}}}}={prob.kappa_true:.2f}$",
+        )
+        ax[0].fill_betweenx(
+            [y_data_low, y_data_high],
+            cal.ci95[0],
+            cal.ci95[1],
+            color=OKABE_ITO["vermillion"],
+            alpha=0.15,
+            label=r"$95\%$ CI",
+        )
+        ax[0].axhline(-1.9207, color="0.35", ls="-.", lw=0.8, label=r"$95\%$ threshold")
+
+        ci_width = max(cal.ci95[1] - cal.ci95[0], 1e-4)
+        focus = np.isfinite(rel_loglik) & (rel_loglik >= -5.0)
+        if np.any(focus):
+            x_low, x_high = float(np.min(k_plot[focus])), float(np.max(k_plot[focus]))
+        else:
+            x_low, x_high = cal.ci95[0] - 2.0 * ci_width, cal.ci95[1] + 2.0 * ci_width
+        anchors = np.array([cal.ci95[0], cal.ci95[1], cal.kappa_hat, prob.kappa_true])
+        x_low = min(x_low, float(np.min(anchors)))
+        x_high = max(x_high, float(np.max(anchors)))
+        x_pad = max(0.14 * (x_high - x_low), 0.35 * ci_width)
+        ax[0].set_xlim(max(float(np.min(k_plot)), x_low - x_pad), min(float(np.max(k_plot)), x_high + x_pad))
+        ax[0].set_ylim(y_data_low, 2.10)
+        ax[0].locator_params(axis="x", nbins=5)
+        ax[0].set_yticks([-4.0, -2.0, 0.0])
+        ax[0].set_xlabel(r"$\alpha$")
+        ax[0].set_ylabel(r"relative prequential log-likelihood")
+        ax[0].set_title(r"$\alpha$ calibration")
+        clean_axis(ax[0], grid=False)
+        _add_arrow_axes(ax[0])
+        ax[0].legend(
+            loc="upper left",
+            frameon=False,
+            handlelength=1.25,
+            handletextpad=0.35,
+            labelspacing=0.16,
+            borderaxespad=0.10,
+        )
+
+        m = np.arange(len(q_true))
+        ax[1].bar(m - 0.18, q_true, 0.36, label="true", color=OKABE_ITO["blue"])
+        ax[1].bar(
+            m + 0.18,
+            q_mu,
+            0.36,
+            yerr=1.96 * np.array(q_sd),
+            capsize=2.5,
+            label="estimated",
+            color=OKABE_ITO["orange"],
+        )
+        ax[1].set_xticks(m)
+        ax[1].set_xlabel(r"source index $m$")
+        ax[1].set_ylabel(r"source intensity")
+        ax[1].set_title("source recovery")
+        ax[1].set_ylim(0.0, max(max(q_true), float(np.max(q_mu + 1.96 * np.array(q_sd)))) * 1.12)
+        ax[1].locator_params(axis="y", nbins=5)
+        clean_axis(ax[1], grid=False)
+        _add_arrow_axes(ax[1])
+        ax[1].legend(
+            loc="upper right",
+            frameon=False,
+            handlelength=1.35,
+            handletextpad=0.4,
+            labelspacing=0.22,
+            borderaxespad=0.12,
+        )
+
+        save_figure(fig, figdir, "F_calibration2d.png")
+        plt.close(fig)
 
 
 def _fig_field_unc(figdir, twin, run, prob, gax, qts, sensor_P):
-    nt = len(qts); fig, axes = plt.subplots(3, nt, figsize=(3.2 * nt, 9))
-    for j, t in enumerate(qts):
+    fig_text_size = 8
+    cbar_label_size = 10
+    f5_style = {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times"],
+        "font.size": fig_text_size,
+        "text.usetex": True,
+        "text.latex.preamble": r"\usepackage{amsmath}\usepackage{txfonts}",
+        "axes.labelsize": fig_text_size,
+        "axes.titlesize": fig_text_size,
+        "xtick.labelsize": fig_text_size,
+        "ytick.labelsize": fig_text_size,
+        "legend.fontsize": fig_text_size,
+    }
+    with plt.rc_context(f5_style):
+        nt = len(qts)
+        row_titles = ("truth", "posterior mean", "posterior std")
+        row_cmaps = ("inferno", "inferno", "viridis")
+        row_labels = (r"$u$", r"$u$", r"$\mathrm{sd}(u)$")
+        row_data = [[] for _ in row_titles]
         Pq, GX, GY, _ = grid_points(30)
-        mean, std = twin.predict(run, Pq, np.full(Pq.shape[0], t))
-        truth = prob.field(Pq, t); n = gax.size
-        for i, (data, title) in enumerate([(truth, "truth"), (mean.reshape(n, n), "posterior mean"), (std.reshape(n, n), "posterior std")]):
-            d = data.reshape(n, n) if data.ndim == 1 else data
-            im = axes[i, j].imshow(d.T, origin="lower", extent=[0, 1, 0, 1], aspect="auto", cmap="inferno" if i < 2 else "viridis")
-            axes[i, j].scatter(sensor_P[:, 0], sensor_P[:, 1], s=10, c="cyan", edgecolors="k", linewidths=0.3)
-            axes[i, j].set_title(f"{title} t={t}", fontsize=9); fig.colorbar(im, ax=axes[i, j], fraction=0.046)
-    fig.suptitle("F5: 2D field reconstruction + uncertainty"); fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F5_field_uncertainty.png"), dpi=140); plt.close(fig)
+        n = gax.size
+
+        for j, t in enumerate(qts):
+            mean, std = twin.predict(run, Pq, np.full(Pq.shape[0], t))
+            truth = prob.field(Pq, t)
+            row_data[0].append(truth.reshape(n, n))
+            row_data[1].append(mean.reshape(n, n))
+            row_data[2].append(std.reshape(n, n))
+
+        u_values = np.concatenate([d.ravel() for row in row_data[:2] for d in row])
+        row_limits = [
+            (float(np.nanmin(u_values)), float(np.nanmax(u_values))),
+            (float(np.nanmin(u_values)), float(np.nanmax(u_values))),
+            (
+                float(np.nanmin([np.nanmin(d) for d in row_data[2]])),
+                float(np.nanmax([np.nanmax(d) for d in row_data[2]])),
+            ),
+        ]
+
+        fig, axes = plt.subplots(
+            3,
+            nt,
+            figsize=(2.08 * nt, 5.85),
+            sharex=True,
+            sharey=True,
+            constrained_layout=True,
+        )
+        for i, (title, cmap, (vmin, vmax)) in enumerate(zip(row_titles, row_cmaps, row_limits)):
+            row_image = None
+            for j, t in enumerate(qts):
+                ax = axes[i, j]
+                row_image = ax.imshow(
+                    row_data[i][j].T,
+                    origin="lower",
+                    extent=[0, 1, 0, 1],
+                    aspect="equal",
+                    cmap=cmap,
+                    vmin=vmin,
+                    vmax=vmax,
+                )
+                ax.scatter(
+                    sensor_P[:, 0],
+                    sensor_P[:, 1],
+                    s=8,
+                    c=OKABE_ITO["sky"],
+                    edgecolors="k",
+                    linewidths=0.25,
+                )
+                ax.set_title(fr"{title}, $t={t:g}$")
+                ax.set_xlim(0, 1)
+                ax.set_ylim(0, 1)
+                ax.set_box_aspect(1)
+                ax.set_xticks([0.0, 0.5, 1.0])
+                ax.set_yticks([0.0, 0.5, 1.0])
+                ax.label_outer()
+                clean_axis(ax, grid=False)
+            cbar = fig.colorbar(row_image, ax=axes[i, :], fraction=0.026, pad=0.018, shrink=0.82)
+            cbar.ax.tick_params(labelsize=fig_text_size, length=2.5, width=0.5)
+            cbar.set_label(row_labels[i], fontsize=cbar_label_size)
+        fig.supxlabel(r"$x$", fontsize=fig_text_size)
+        fig.supylabel(r"$y$", fontsize=fig_text_size)
+        save_figure(fig, figdir, "F5_field_uncertainty.png")
+        plt.close(fig)
 
 
 def _fig_detection(figdir, innov_drift, innov_hs, sensor_P, fxy, hs):
-    fig, ax = plt.subplots(1, 2, figsize=(9.5, 4))
-    t = np.array([r["t"] for r in innov_drift]); z = np.array([r["z"] for r in innov_drift])
-    xf = np.array([r["x"] for r in innov_drift]); yf = np.array([r["y"] for r in innov_drift])
-    fm = (np.abs(xf - fxy[0]) < 1e-6) & (np.abs(yf - fxy[1]) < 1e-6)
-    ax[0].scatter(t[~fm], z[~fm], s=14, c="C0", label="nominal"); ax[0].scatter(t[fm], z[fm], s=26, c="C3", marker="x", label="drifting sensor")
-    ax[0].axhline(3, color="k", ls="--", lw=0.8); ax[0].axhline(-3, color="k", ls="--", lw=0.8)
-    ax[0].set_xlabel("t"); ax[0].set_ylabel("z"); ax[0].set_title("T3: drift gating"); ax[0].legend(fontsize=8)
-    xs = np.array([r["x"] for r in innov_hs]); ys = np.array([r["y"] for r in innov_hs]); az = np.abs([r["z"] for r in innov_hs])
-    sc = ax[1].scatter(xs, ys, c=az, s=60, cmap="hot", vmin=0, vmax=max(3, az.max()))
-    ax[1].scatter([hs["x"]], [hs["y"]], marker="*", s=240, c="lime", edgecolors="k", label="true hot spot")
-    fig.colorbar(sc, ax=ax[1], label="|z|"); ax[1].set_xlim(0, 1); ax[1].set_ylim(0, 1)
-    ax[1].set_title("T4: hot-spot isolation"); ax[1].legend(fontsize=8)
-    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F6_detection_isolation.png"), dpi=150); plt.close(fig)
+    fig_text_size = 8
+    f7_style = {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times"],
+        "font.size": fig_text_size,
+        "text.usetex": True,
+        "text.latex.preamble": r"\usepackage{amsmath}\usepackage{txfonts}",
+        "axes.labelsize": fig_text_size,
+        "axes.titlesize": fig_text_size,
+        "xtick.labelsize": fig_text_size,
+        "ytick.labelsize": fig_text_size,
+        "legend.fontsize": fig_text_size,
+    }
+    with plt.rc_context(f7_style):
+        fig, ax = plt.subplots(1, 2, figsize=(5.7, 2.45), constrained_layout=True)
+
+        gate = 3.0
+        t = np.array([r["t"] for r in innov_drift])
+        z = np.array([r["z"] for r in innov_drift])
+        xf = np.array([r["x"] for r in innov_drift])
+        yf = np.array([r["y"] for r in innov_drift])
+        sensor_mask = (np.abs(xf - fxy[0]) < 1e-6) & (np.abs(yf - fxy[1]) < 1e-6)
+        fault_times = t[sensor_mask & (np.abs(z) > gate)]
+        drift_onset = float(np.min(fault_times)) if fault_times.size else float(np.min(t[sensor_mask]))
+        fault_mask = sensor_mask & (t >= drift_onset - 1e-12)
+
+        ax[0].scatter(t[~fault_mask], z[~fault_mask], s=10, c=OKABE_ITO["blue"], alpha=0.78, label="nominal")
+        ax[0].scatter(
+            t[fault_mask],
+            z[fault_mask],
+            s=25,
+            c=OKABE_ITO["vermillion"],
+            marker="x",
+            linewidths=0.95,
+            label="drifting sensor",
+        )
+        ax[0].axhline(gate, color="k", ls="--", lw=0.75, label=fr"$\pm {gate:g}$ gate")
+        ax[0].axhline(-gate, color="k", ls="--", lw=0.75)
+        ax[0].axvline(drift_onset, color=OKABE_ITO["vermillion"], ls=":", lw=0.85, label="drift onset")
+        if z.size:
+            t_span = max(float(np.nanmax(t) - np.nanmin(t)), 1e-6)
+            ax[0].set_xlim(float(np.nanmin(t)) - 0.03 * t_span, float(np.nanmax(t)) + 0.03 * t_span)
+            ax[0].set_ylim(min(-gate - 0.65, float(np.nanmin(z)) - 0.9),
+                           max(gate + 0.9, float(np.nanmax(z)) * 1.08))
+        ax[0].locator_params(axis="x", nbins=5)
+        ax[0].locator_params(axis="y", nbins=5)
+        ax[0].set_xlabel(r"$t$")
+        ax[0].set_ylabel(r"standardised innovation $z$")
+        ax[0].set_title("drift gating")
+        clean_axis(ax[0], grid=False)
+        _add_arrow_axes(ax[0])
+        ax[0].legend(
+            loc="upper left",
+            frameon=False,
+            handlelength=1.25,
+            handletextpad=0.35,
+            labelspacing=0.18,
+            borderaxespad=0.12,
+            scatterpoints=1,
+        )
+
+        xs = np.array([r["x"] for r in innov_hs])
+        ys = np.array([r["y"] for r in innov_hs])
+        az = np.abs([r["z"] for r in innov_hs])
+        sc = ax[1].scatter(xs, ys, c=az, s=34, cmap="inferno", vmin=0, vmax=max(gate, az.max()))
+        ax[1].scatter(
+            [hs["x"]],
+            [hs["y"]],
+            marker="*",
+            s=165,
+            c=OKABE_ITO["green"],
+            edgecolors="k",
+            linewidths=0.55,
+            label="true hot spot",
+            zorder=4,
+        )
+        ax[1].set_xlim(0, 1)
+        ax[1].set_ylim(0, 1)
+        ax[1].set_aspect("equal", adjustable="box")
+        ax[1].set_xticks([0.0, 0.5, 1.0])
+        ax[1].set_yticks([0.0, 0.5, 1.0])
+        ax[1].set_xlabel(r"$x$")
+        ax[1].set_ylabel(r"$y$")
+        ax[1].set_title("hot-spot isolation")
+        clean_axis(ax[1], grid=False)
+        _add_arrow_axes(ax[1])
+        ax[1].legend(
+            loc="upper right",
+            frameon=False,
+            handlelength=1.0,
+            handletextpad=0.35,
+            labelspacing=0.16,
+            borderaxespad=0.10,
+            markerscale=0.70,
+        )
+        cb = fig.colorbar(sc, ax=ax[1], fraction=0.047, pad=0.025)
+        cb.ax.tick_params(labelsize=fig_text_size, length=2.5, width=0.5)
+        cb.set_label(r"$|z|$", fontsize=fig_text_size)
+
+        save_figure(fig, figdir, "F6_detection_isolation.png")
+        plt.close(fig)
 
 
 def _fig_risk(figdir, gax, mean_p, std_p, pexceed, truth_p, u_crit):
-    n = gax.size; fig, ax = plt.subplots(1, 3, figsize=(12, 3.6))
-    for a, d, title, cmap in [(ax[0], truth_p, "true field (forecast)", "inferno"),
-                              (ax[1], mean_p, "predicted mean", "inferno"),
-                              (ax[2], pexceed, f"P(u>{u_crit:.3f})", "viridis")]:
-        im = a.imshow(d.reshape(n, n).T, origin="lower", extent=[0, 1, 0, 1], aspect="auto", cmap=cmap)
-        a.set_title(title, fontsize=10); fig.colorbar(im, ax=a, fraction=0.046)
-    fig.suptitle("F7: max-temperature risk forecast"); fig.tight_layout()
-    fig.savefig(os.path.join(figdir, "F7_risk.png"), dpi=150); plt.close(fig)
+    fig_text_size = 8
+    cbar_label_size = 10
+    f8_style = {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times"],
+        "font.size": fig_text_size,
+        "text.usetex": True,
+        "text.latex.preamble": r"\usepackage{amsmath}\usepackage{txfonts}",
+        "axes.labelsize": fig_text_size,
+        "axes.titlesize": fig_text_size,
+        "xtick.labelsize": fig_text_size,
+        "ytick.labelsize": fig_text_size,
+        "legend.fontsize": fig_text_size,
+    }
+    with plt.rc_context(f8_style):
+        n = gax.size
+        truth_grid = truth_p.reshape(n, n)
+        mean_grid = mean_p.reshape(n, n)
+        prob_grid = pexceed.reshape(n, n)
+        u_values = np.concatenate([truth_grid.ravel(), mean_grid.ravel()])
+        u_min, u_max = float(np.nanmin(u_values)), float(np.nanmax(u_values))
+
+        fig, ax = plt.subplots(
+            1,
+            3,
+            figsize=(6.65, 2.35),
+            sharex=True,
+            sharey=True,
+            constrained_layout=True,
+        )
+        panels = [
+            (ax[0], truth_grid, "true field", "inferno", u_min, u_max),
+            (ax[1], mean_grid, "predicted mean", "inferno", u_min, u_max),
+            (ax[2], prob_grid, fr"$P(u>{u_crit:.3f})$", "viridis", 0.0, 1.0),
+        ]
+        ims = []
+        for a, data, title, cmap, vmin, vmax in panels:
+            im = a.imshow(
+                data.T,
+                origin="lower",
+                extent=[0, 1, 0, 1],
+                aspect="equal",
+                cmap=cmap,
+                vmin=vmin,
+                vmax=vmax,
+            )
+            ims.append(im)
+            a.set_title(title)
+            a.set_xlim(0, 1)
+            a.set_ylim(0, 1)
+            a.set_box_aspect(1)
+            a.set_xticks([0.0, 0.5, 1.0])
+            a.set_yticks([0.0, 0.5, 1.0])
+            a.label_outer()
+            clean_axis(a, grid=False)
+
+        cbar_u = fig.colorbar(ims[1], ax=ax[:2], fraction=0.034, pad=0.018, shrink=0.83)
+        cbar_u.ax.tick_params(labelsize=fig_text_size, length=2.5, width=0.5)
+        cbar_u.set_label(r"$u$", fontsize=cbar_label_size)
+        cbar_p = fig.colorbar(ims[2], ax=ax[2], fraction=0.047, pad=0.020, shrink=0.83)
+        cbar_p.ax.tick_params(labelsize=fig_text_size, length=2.5, width=0.5)
+        cbar_p.set_label("probability", fontsize=fig_text_size)
+        fig.supxlabel(r"$x$", fontsize=fig_text_size)
+        fig.supylabel(r"$y$", fontsize=fig_text_size)
+
+        save_figure(fig, figdir, "F7_risk.png")
+        plt.close(fig)
 
 
 def _fig_longhorizon(figdir, run, conds, errs):
     n = np.arange(len(conds)); fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
-    ax[0].plot(n, conds, "o-", ms=3); ax[0].set_xlabel("block"); ax[0].set_ylabel("cond(R)"); ax[0].set_title("H3: conditioning over horizon")
-    ax[1].plot(n, errs, "o-", ms=3, color="C1"); ax[1].set_xlabel("block"); ax[1].set_ylabel("field L2"); ax[1].set_title("H3: error over horizon")
-    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F_longhorizon.png"), dpi=150); plt.close(fig)
+    ax[0].plot(n, conds, "o-", ms=3, color=OKABE_ITO["blue"]); ax[0].set_xlabel("block"); ax[0].set_ylabel(r"cond$(R_n)$"); ax[0].set_title("conditioning")
+    ax[1].plot(n, errs, "s--", ms=3, color=OKABE_ITO["vermillion"]); ax[1].set_xlabel("block"); ax[1].set_ylabel(r"field $L_2$"); ax[1].set_title("field error")
+    for a in ax:
+        clean_axis(a, grid=True)
+    label_panels(ax)
+    fig.tight_layout(); save_figure(fig, figdir, "F_longhorizon.png"); plt.close(fig)
 
 
 def _fig_reliability(figdir, levels, emp):
     levels = np.asarray(levels); emp = np.asarray(emp)
     fig, ax = plt.subplots(figsize=(4, 4))
     ax.plot([0, 1], [0, 1], "k:", lw=1)
-    ax.plot(levels, emp, "C0o-", ms=3)
+    ax.plot(levels, emp, "o-", ms=3, color=OKABE_ITO["blue"])
     ax.set_xlabel("nominal coverage"); ax.set_ylabel("empirical coverage")
-    ax.set_title("F8: E2 reliability diagram"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F8_reliability.png"), dpi=150); plt.close(fig)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); clean_axis(ax, grid=True)
+    fig.tight_layout(); save_figure(fig, figdir, "F8_reliability.png"); plt.close(fig)
 
 
 def _fig_innov_hist(figdir, z):
     z = np.asarray(z)
     fig, ax = plt.subplots(figsize=(4.5, 3.4))
-    ax.hist(z, bins=20, density=True, alpha=0.6, color="C0", label="innovations")
+    ax.hist(z, bins=20, density=True, alpha=0.65, color=OKABE_ITO["blue"], label="innovations")
     xx = np.linspace(-4, 4, 200); ax.plot(xx, norm.pdf(xx), "k-", lw=1.2, label=r"$N(0,1)$")
-    ax.set_xlabel("standardized innovation z"); ax.set_ylabel("density")
-    ax.set_title("F9: E2 innovation histogram"); ax.legend(fontsize=8)
-    fig.tight_layout(); fig.savefig(os.path.join(figdir, "F9_innovation_hist.png"), dpi=150); plt.close(fig)
+    ax.set_xlabel(r"standardised innovation $z$"); ax.set_ylabel("density")
+    clean_axis(ax, grid=True); ax.legend()
+    fig.tight_layout(); save_figure(fig, figdir, "F9_innovation_hist.png"); plt.close(fig)
 
 
 if __name__ == "__main__":

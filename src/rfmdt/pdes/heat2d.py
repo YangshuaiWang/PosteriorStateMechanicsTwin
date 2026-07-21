@@ -67,7 +67,7 @@ class Heat2DProblem:
         P = np.atleast_2d(np.asarray(P, float))
         t = np.atleast_1d(np.asarray(t, float))
         if t.size == 1:
-            t = np.full(P.shape[0], float(t))
+            t = np.full(P.shape[0], float(t.item()))
         SS = self._SS(P)                                   # (N, Kt^2)
         dec = np.exp(-self.kappa_true * self._lam[None, :] * t[:, None])
         A = self._b[None, :] * dec

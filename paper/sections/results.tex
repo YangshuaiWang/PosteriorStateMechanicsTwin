@@ -1,293 +1,647 @@
-All experiments are deterministic given a seed; numbers below are for seed $20260616$.
+The numerical studies are organised around four questions rather than around the individual benchmarks.
+Section~\ref{sec:structuredcov} asks whether a correlated interface discrepancy can be identified from
+commissioning sensor innovations alone, in a thermal problem, under both well-specified and misspecified
+conditions. Section~\ref{sec:e15} asks whether the \emph{structure} of that discrepancy matters once the
+transported quantity is a vector displacement field on a three-dimensional finite-element discretisation.
+Section~\ref{sec:representation} separates representation error from interface discrepancy and tests
+sensor-selected enrichment.
+Section~\ref{sec:scaling} quantifies the cost of the low-rank handoff against dense whitening.
+Sections~\ref{sec:e1}--\ref{sec:uqabl} then demonstrate the resulting twin: parameter calibration, field
+uncertainty, innovation gating and off-sensor risk queries on thermal problems, volumetric displacement
+inference and stiffness-loss detection on a three-dimensional cantilever, and a Bayesian reference together
+with component ablations. These last sections are demonstrations of operational behaviour rather than
+evidence for the interface claim. Complementary basis, geometry and nonlinear-continuum studies are reported
+in the Supplementary Material.
 
-\subsection{E1: 1D heat benchmark (mechanism validation)}\label{sec:e1}
-We take $\kp_{\mathrm{true}}=0.05$ on $[0,1]$ with a five-mode initial condition. A commissioning regime
-(7 sensors, 42 observations) calibrates $\kp$; a sparse online regime (3 sensors) assimilates and monitors.
+At the $N_q$ held-out query degrees of freedom $q_j$, let $u_j^{\mathrm{ref}}$, $m_j$ and $s_j^2$ denote
+the reference value, posterior mean and marginal variance, respectively. We report the empirical coverage
+at nominal level $p$, field negative log predictive density (NLPD), and relative field error:
+\[
+  \widehat C_p=\frac{1}{N_q}\sum_{j=1}^{N_q}
+  \mathbf 1\!\left\{\frac{|u^{\mathrm{ref}}_j-m_j|}{s_j}
+  \le \Phi^{-1}\!\left(\frac{1+p}{2}\right)\right\},
+\]
+\[
+  \mathrm{NLPD}=\frac{1}{N_q}\sum_{j=1}^{N_q}
+  \left[
+  \frac12\log(2\pi s_j^2)+
+  \frac{(u^{\mathrm{ref}}_j-m_j)^2}{2s_j^2}
+  \right],
+  \qquad
+  e_{\mathrm{rel}}=\frac{\lVert m-u^{\mathrm{ref}}\rVert_2}
+  {\lVert u^{\mathrm{ref}}\rVert_2}.
+\]
+Here, $s_j^2$ includes the stated model-discrepancy floor where applicable. For the one-dimensional
+comparison, $L_2$ and $L_\infty$ denote the root-mean-square and maximum absolute field errors. Readout-level
+detection and false-alarm rates count observations with $|z|>3$ after and before fault onset, respectively;
+event-level detection counts post-fault batches containing at least one gated readout. Risk maps show the
+pointwise exceedance probability $\mathbb P(u(q_j)>u_{\mathrm{crit}}\mid D_t)$.
 
-\paragraph{Calibration and identifiability.} The prequential likelihood (Fig.~\ref{fig:e1cal}) gives
-$\hat\kp=0.0508$ with $95\%$ interval $[0.0498,0.0518]$ containing the truth; the commissioning interval
-($0.0020$ wide) is tighter than the sparse-online interval ($0.0033$), confirming identifiability is
-strongest under denser sensing.
+\subsection{Can the interface discrepancy be identified from sensor innovations alone?}\label{sec:structuredcov}
+The first study isolates the component that distinguishes the posterior-state formulation: the covariance
+handoff between time blocks. A one-dimensional heat field is represented by 16 operator-exact modes over ten
+blocks. At each interface, the reference process receives a correlated discrepancy drawn from
+$Q_{\eta^\star}$ with diagonal standard deviation $d_{\eta^\star}=0.003$, correlated amplitude
+$c_{\eta^\star}=0.025$, length scale $\ell_{\eta^\star}=0.18$ and rank $r_{\eta^\star}=8$. The
+commissioning set contains three independent process and sensor-noise realisations observed at eight
+sensors. Candidate scalar and structured covariance models are selected only by their accumulated
+one-step sensor log likelihoods. Reference fields are withheld from this selection. Evaluation uses 30 new
+process and sensor-noise realisations, three online sensors and dense off-sensor query fields.
 
-\paragraph{Closed-form UQ.} With the NLPD-optimal $\sigq=5\times10^{-3}$ the $95\%$ field credible bands
-attain $92.3\%$ empirical coverage (NLPD $-4.50$) and the standardised innovations have mean $+0.10$ and
-standard deviation $1.09$ (Figs.~\ref{fig:e1band},\ref{fig:e1rel}). The block-0 condition number is $1.00$.
+The sensor evidence selects the structured candidate
+$(d_\eta,c_\eta,\ell_\eta,r_\eta)=(0.002,0.025,0.18,8)$, recovering the correlated amplitude, spatial
+scale and rank of the generating covariance; the selected scalar model requires $d_\eta=0.04$ to absorb the
+unrepresented correlation. Figure~\ref{fig:structuredcov} reports mean and standard deviation over the 30
+held-out realisations. The calibrated structured transport gives coverage $0.949\pm0.031$ at nominal
+$95\%$, NLPD $-3.973\pm0.112$, relative field error $0.0141\pm0.0018$ and innovation standard deviation
+$0.994\pm0.070$. The calibrated scalar covariance gives $0.988\pm0.010$, $-3.766\pm0.056$,
+$0.0167\pm0.0021$ and $1.040\pm0.083$, respectively. The structured result is indistinguishable at the
+reported precision from the oracle covariance, whereas a fixed scalar floor gives $0.284$ coverage and
+NLPD $20.9$. The comparison shows that sensor-only evidence can identify a useful spatial discrepancy
+structure and avoid the over-dispersion needed by a scalar model.
 
-\paragraph{Monitoring (single-statistic reuse).} A $+0.30$ bias injected on the $x=0.75$ sensor from
-$t=0.40$ produces innovations up to $|z|=29$, detected with detection rate $1.0$ and zero false alarms.
-Gating on the same $z_i$ reduces the maximum field error at $t=0.5$ from $0.0394$ (ungated) to $0.0046$
-(gated), an $\approx 8.6\times$ protection (Figs.~\ref{fig:e1rel},\ref{fig:e1gate}). Hypotheses H1
-(conditioning), H2 (UQ), H4 (innovation triple-use) and H5 (identifiability) are all supported on E1.
-
-\begin{figure}[t]\centering
-  \begin{minipage}{0.48\textwidth}\centering
-    \includegraphics[width=\linewidth]{F1_calibration.png}
-    \caption{E1 prequential $\kp$ calibration with $95\%$ interval.}\label{fig:e1cal}
-  \end{minipage}\hfill
-  \begin{minipage}{0.48\textwidth}\centering
-    \includegraphics[width=\linewidth]{F4_gated_vs_ungated.png}
-    \caption{E1 gated vs.\ ungated field error: gating absorbs the drifting-sensor bias.}\label{fig:e1gate}
-  \end{minipage}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.817\textwidth]{F12_structured_covariance_validation.pdf}
+  \caption{Sensor-calibrated covariance transport in the ten-block heat problem. Bars show
+  mean$\,\pm\,$standard deviation over 30 held-out realisations for (a) $95\%$ coverage,
+  (b) field NLPD, (c) relative field $L^2$ error and (d) innovation standard deviation.
+  Structured transport achieves near-nominal calibration and lower NLPD and field error than
+  calibrated scalar transport.}\label{fig:structuredcov}
 \end{figure}
-\begin{figure}[t]\centering
-  \includegraphics[width=0.95\textwidth]{F2_field_bands.png}
-  \caption{E1 field reconstruction with $95\%$ credible bands at several times.}\label{fig:e1band}
+
+The preceding recovery test is deliberately well specified: the reference increments and structured
+candidates use the same stationary kernel family, and the online representation is unchanged. It verifies
+identifiability under controlled conditions but does not establish robustness to representation change or
+covariance misspecification. A second ten-block study removes both conveniences. The reference field uses
+20 heat modes, whereas the online posterior retains 16 modes: modes 1--12 persist, four modes cycle through
+13--20, and an independently generated orthogonal coefficient rotation is applied in every block. The
+mean Jaccard overlap of consecutive mode banks is $0.778$. Reference interface increments are drawn from a
+dense nonstationary Mat\'ern-$3/2$ covariance plus a localised rank-one discrepancy and a diagonal floor.
+The stationary low-rank squared-exponential candidates therefore do not contain the generating covariance.
+Four independent commissioning realisations use nine sensors; candidate selection again sees only sensor
+innovations. Evaluation uses 30 new process and noise realisations, four different online sensors and dense
+off-sensor fields.
+
+Under this misspecified setting with changing representations, sensor evidence selects
+\[
+  (d_\eta,c_\eta,\ell_\eta,r_\eta)=(0.015,0.020,0.08,8),
+  \qquad d_\eta^{\mathrm{scalar}}=0.05.
+\]
+These are effective predictive parameters, not estimates of the generating Mat\'ern parameters. As shown
+in Fig.~\ref{fig:representationstress}, structured transport gives coverage $0.956\pm0.024$, NLPD
+$-4.126\pm0.094$, relative field error $0.0128\pm0.0015$ and innovation standard deviation
+$1.100\pm0.076$. The calibrated scalar model gives $0.971\pm0.020$, $-4.059\pm0.080$,
+$0.0136\pm0.0016$ and $1.125\pm0.083$, while the dense generating-covariance oracle gives
+$0.942\pm0.026$, $-4.131\pm0.108$, $0.0128\pm0.0016$ and $1.042\pm0.072$. In paired comparisons,
+the structured model improves NLPD in all 30 held-out realisations and field error in 27; its mean NLPD is
+within $0.0052$ of the dense oracle. A fixed scalar floor remains severely under-dispersed, with coverage
+$0.243$, NLPD $40.5$ and innovation standard deviation $2.24$. Thus the useful structured handoff does not
+depend on putting the truth in the calibration grid or on retaining identical coefficient coordinates.
+The modest margin over the calibrated scalar model also sets the appropriate claim boundary: this test
+supports better predictive transport, not exact recovery of an unknown covariance law.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.817\textwidth]{F15_representation_handoff_stress.pdf}
+  \caption{Sensor-calibrated covariance transport under representation change and covariance
+  misspecification in the ten-block heat problem. Bars show mean$\,\pm\,$standard deviation over
+  30 held-out realisations for (a) $95\%$ coverage, (b) field NLPD, (c) relative field $L^2$ error
+  and (d) innovation standard deviation. Structured transport remains close to the dense oracle and
+  gives lower NLPD and field error than calibrated scalar transport.}\label{fig:representationstress}
 \end{figure}
-\begin{figure}[t]\centering
-  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F3_innovation.png}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F8_reliability.png}\end{minipage}\hfill
-  \begin{minipage}{0.32\textwidth}\centering\includegraphics[width=\linewidth]{F9_innovation_hist.png}\end{minipage}
-  \caption{E1 innovation series with gates (left), reliability diagram (centre), and innovation
-  histogram versus $\N(0,1)$ (right).}\label{fig:e1rel}
+
+\subsection{Does the structure of the discrepancy matter in a mechanics discretisation?}\label{sec:e15}
+The two preceding studies use a one-dimensional thermal field, in which the discrepancy is a scalar
+function of one coordinate. The mechanics setting differs in a way that matters for the interface model:
+the transported quantity is a vector displacement field, so the discrepancy has a component structure that
+a single scalar inflation cannot express. This subsection therefore repeats the stress test on the
+three-dimensional finite-element cantilever, so that the central claim of the paper is tested in the
+discretisation to which it is addressed.
+
+The mesh has $275$ nodes, $960$ tetrahedra and $750$ free displacement degrees of freedom after clamping.
+The reference response uses $40$ elastic modes; the online twin retains $30$, of which the lowest $24$
+persist in every block while the remaining six cycle through the higher pool, and an independently
+generated orthogonal coefficient rotation is applied in every block. The mean Jaccard overlap of
+consecutive mode banks is $0.818$. The handoff carries $252$ interface rows, obtained by stacking all three
+displacement components at $84$ subsampled nodes. Reference interface increments are drawn from a dense
+nonstationary Mat\'ern-$3/2$ covariance whose amplitude is ramped along the beam axis, augmented by a
+localised mode and by a component-dependent scaling $(0.55,1.00,0.80)$ for $(u_x,u_y,u_z)$. The candidate
+family remains stationary, isotropic and component-blind, so the generating covariance is outside it.
+The reference discrepancy is band-limited to the $24$ persistently retained modes; this isolates
+misspecification of the interface covariance model from modal truncation, which is a distinct error source
+quantified separately in Section~\ref{sec:representation}. Four commissioning
+realisations observe $28$ scalar readouts; the online regime uses a different set of $16$ readouts, and
+field metrics use $150$ held-out displacement degrees of freedom over $30$ new realisations.
+
+Sensor evidence selects the structured candidate
+$(d_\eta,c_\eta,\ell_\eta,r_\eta)=(8\times10^{-4},2.5\times10^{-3},1.1,8)$ and the scalar value
+$d_\eta^{\mathrm{scalar}}=2\times10^{-3}$. Figure~\ref{fig:mechanicshandoff} reports the outcome.
+Structured transport gives coverage $0.947\pm0.045$, NLPD $-6.714\pm0.229$, relative field error
+$0.0214\pm0.0066$ and innovation standard deviation $0.916\pm0.033$. The calibrated scalar model gives
+$0.957\pm0.048$, $-6.215\pm0.227$, $0.0367\pm0.0127$ and $1.035\pm0.080$; the dense generating-covariance
+oracle gives $0.984\pm0.015$, $-7.462\pm0.082$, $0.0080\pm0.0013$ and $0.963\pm0.029$. A fixed scalar floor
+is again severely under-dispersed, with coverage $0.403$ and NLPD $5.24$. In paired comparisons the
+structured model improves both NLPD and field error in all $30$ held-out realisations. The oracle covers
+slightly above nominal because a positive-definite handoff requires a floor: the generating covariance is
+supported on the retained modal band and is therefore singular on the interface, so the oracle transport
+model is the generating covariance plus a minimal diagonal term, which makes it marginally conservative by
+construction.
+
+The first comparison to draw is between the two calibrated models, and it is a sharpness comparison at
+matched calibration rather than a coverage comparison. Both attain near-nominal coverage, but the calibrated
+scalar model needs a mean $95\%$ half-width of $1.34\times10^{-3}$ to do so, whereas structured transport
+reaches the same calibration with $7.03\times10^{-4}$, a $48\%$ narrower interval, and simultaneously reduces
+the relative field error by $42\%$. This is the effect that the one-dimensional thermal study cannot exhibit:
+there a scalar inflation is nearly sufficient, and the structured margin is correspondingly small, whereas a
+component-dependent vector discrepancy cannot be absorbed by any single scalar.
+
+The structured candidate above is nonetheless component-blind: it applies the same spatial kernel to every
+displacement component, and its residual gap of $0.748$ in mean NLPD to the dense oracle, against $1.247$ for
+the calibrated scalar model, is largely the price of that blindness. Because the generating discrepancy
+scales differently with each component, the natural next candidate is a kernel that does the same. We
+therefore add a component-aware family in which the correlated factor of interface row $i$ is scaled by a
+per-component amplitude $s_{c_i}$, with the pattern $(s_1,s_2,s_3)$ selected from the same commissioning
+sensor innovations as the other hyperparameters and normalised to unit peak; the all-equal pattern recovers
+the component-blind model exactly, so this family strictly contains the structured one. From sensor evidence
+alone the selected pattern is $(0.50,1.00,0.75)$, which recovers the component ordering and approximate
+ratios of the generating scaling $(0.55,1.00,0.80)$ without ever seeing a reference field. The resulting
+transport gives coverage $0.989\pm0.009$, NLPD $-6.984\pm0.076$ and relative field error
+$0.0133\pm0.0028$: it improves NLPD over the component-blind structured model in all $30$ held-out
+realisations, lowers the residual field error by a further $38\%$ relative to that model, and closes $36\%$
+of the structured model's remaining NLPD gap to the dense oracle. The claim supported by the mechanics study is
+therefore not only that a structured interface covariance is sharper than a scalar one, but that the part of
+the discrepancy a scalar cannot see, its component structure, is itself identifiable from sensor innovations
+and worth modelling.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.90\textwidth]{F16_mechanics_handoff_stress.pdf}
+  \caption{Sensor-calibrated covariance transport on the three-dimensional finite-element cantilever under
+  blockwise modal-subspace change, coefficient rotation and a component-dependent nonstationary reference
+  discrepancy. Bars show mean$\,\pm\,$standard deviation over 30 held-out realisations for (a) $95\%$
+  coverage, (b) field NLPD, (c) relative field $L^2$ error and (d) innovation standard deviation. Relative
+  field error (c) falls monotonically from the calibrated scalar model through the component-blind
+  structured model to the component-aware model, approaching the dense
+  oracle.}\label{fig:mechanicshandoff}
 \end{figure}
 
-\subsection{E2: 2D chip thermal twin (flagship)}\label{sec:e2}
-On $[0,1]^2$ we place two localized Gaussian heat sources and $12$ point sensors, with
-$\kp_{\mathrm{true}}=0.05$. The engine uses $K{=}8$ modes per dimension plus two source-response columns.
 
-\paragraph{Reconstruction and calibration.} From the $12$ sparse sensors the twin reconstructs the field
-to $1.6\%$ relative $L_2$ at $t=0.5$ with $96.3\%$ credible-band coverage (Fig.~\ref{fig:e2field}). It
-calibrates $\hat\kp=0.0502$ (truth in the $95\%$ interval $[0.047,0.053]$) and recovers the two source
-intensities (truth $4.0,3.0$) as $4.56\pm0.52$ and $2.38\pm0.51$, both truths inside the $95\%$ posterior.
-The posterior standard deviation is largest exactly at the source locations, where intensity inference is
-hardest---an interpretable, correctly-shaped UQ map (Fig.~\ref{fig:e2field}, bottom row).
+The same experiment quantifies the role of the interface discrepancy outside the next-block basis. Replacing
+$\mathbf Q_{\boldsymbol\eta}$ by its projection onto $\operatorname{range}(\boldsymbol\Phi_{\mathrm I,n+1})$,
+while retaining the diagonal floor elsewhere, changes the transferred Gaussian information matrix by
+$24.3\%$ on average and by at most $28.2\%$ across the nine interfaces. The discrepancy model therefore
+acts on the handoff through more than its component in the span of the next basis, which is why
+$\mathbf Q_{\boldsymbol\eta}$ is specified on the interface degrees of freedom in \eqref{eq:structured-Q}
+and applied before, rather than after, projection onto the new representation.
 
-\paragraph{Inverse-PINN comparison.} As a strong learning baseline we also solve this 2D inverse problem
-with a physics-informed neural network (a $4$-member deep ensemble, width $64$, depth $4$; $15{,}000$ Adam
-$+\,400$ L-BFGS iterations) that jointly infers $\kp$ and the two source intensities from the same $120$
-sensor readings (Table~\ref{tab:e2pinn}). The result is honestly mixed: given the \emph{full record
-offline}, the PINN reconstructs the field and recovers the sources \emph{more} accurately than our method
-on this case, but our method is better calibrated, requires \emph{no} training, and is the only one of the
-two that runs recursively online with monitoring/gating. The difference is one of \emph{computational form
-and role}: the PINN needs $\sim 3100$\,s of non-convex training and, being a single offline fit, supplies
-none of the recursive block-to-block covariance propagation, online assimilation, or single-innovation
-monitoring/gating that define the twin. Our claim is therefore not to beat a trained PINN on offline
-accuracy, but to deliver calibrated, recursive, field-level UQ and anomaly gating at a tiny fraction of the
-cost.
+\FloatBarrier
 
-\begin{table}[h]\centering\small
-\begin{tabular}{l rr}
+\subsection{What sharper transport reveals about representation error}\label{sec:representation}
+The headline comparison restricts discrepancy to the 24 modes retained in every block. Removing that
+restriction exposes a different error. When increments span 30 and then 40 reference modes, structured
+coverage falls from $0.947$ to $0.899$ and $0.844$, although its field error remains lower than the scalar
+model in all 30 realisations. Scalar coverage instead rises from $0.957$ to $0.994$ because its mean interval
+half-width increases by $87\%$. Thus scalar inflation conceals unresolved modal content, whereas the sharper
+model makes it visible. Full reliability curves and two further basis tests are provided in the Supplementary
+Material.
+
+Rule~\eqref{eq:representation-selection} closes this gap by allowing the sensors to choose a richer
+representation. We repeat the complete commissioning and evaluation procedure 20 times with new process and
+sensor noise. Each commissioning record contains three independent trajectories and ranks the nested
+$M\in\{30,34,40\}$ modal spaces jointly with three spatial covariance bundles and seven component-amplitude
+patterns. The discrepancy spans all 40 reference modes, and neither selection nor residual rescaling uses a
+reference field. Predictive evidence selects $M=40$ in all 20 repetitions. It selects component patterns
+$(0.50,1.00,0.75)$ or $(0.60,1.00,0.85)$, both bracketing the generating scaling
+$(0.55,1.00,0.80)$.
+
+The direct baseline is a fixed-coordinate 30-mode modal Kalman/RLS filter. Its scalar process variance is
+reselected from the same commissioning observations in every repetition. On the independent trajectories it
+attains coverage $0.958$, relative field error $0.0377$ and NLPD $-6.150$. Sensor-selected enrichment attains
+coverage $0.960$, field error $0.0175$ and NLPD $-6.652$, reducing field error by $54\%$ and mean interval
+width by $43\%$. It improves field error in all 20 repetitions and NLPD in 19. The fixed 30-mode structured
+model remains under-dispersed, with coverage $0.881$, confirming that covariance structure alone cannot repair
+a missing subspace.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.98\textwidth]{F18_adaptive_representation_enrichment.pdf}
+  \caption{Sensor-selected representation enrichment on the three-dimensional cantilever. Bars show
+  mean$\,\pm\,$standard deviation over 20 complete commissioning and held-out repetitions for (a) relative
+  field error, (b) $95\%$ coverage and (c) NLPD. Panel (d) shows the selected modal dimension. Enrichment
+  preserves the calibration of the fixed-ROM Kalman baseline while halving its field error and narrowing its
+  intervals.}\label{fig:adaptive-enrichment}
+\end{figure}
+
+The resulting separation is operational: $\mathbf Q_{\boldsymbol\eta}$ describes interface discrepancy,
+while the representation ladder controls modal truncation. Marginal coverage is used only with sharpness and
+predictive density, and enrichment is accepted only through sensor evidence.
+
+\FloatBarrier
+
+\subsection{What does the handoff cost?}\label{sec:scaling}
+The low-rank handoff is next compared with dense Cholesky whitening using $M=24$ posterior columns and a
+rank-eight discrepancy factor. This is a synthetic cost benchmark: the interface design matrices and the
+posterior factor are randomly generated rather than taken from a particular discretisation, since the cost
+of both routes depends on $(m_{\mathrm I},M,\widetilde r_\eta)$ and not on the entries of
+$\boldsymbol\Phi_{\mathrm I,n}$. The timings therefore isolate the algebraic scaling and should not be read
+as end-to-end solver times. Timings use two warm-up calls followed by repeated evaluation and report the
+\emph{minimum} per-call time: on a shared machine, scheduling and allocator interference can only add time
+to a deterministic dense linear-algebra call, so the minimum is the least contaminated estimate of its
+cost. Figure~\ref{fig:interfacescaling} shows a crossover near $256$ nodes caused by small-system
+overhead: dense whitening is faster at $64$ and $128$ nodes, while the low-rank action is $1.4$, $5.1$,
+$17$, $53$, $71$ and $267$ times faster at $256$, $512$, $1024$, $2048$, $4096$ and $8192$ interface nodes.
+The absolute cost is what makes this relevant at scale: at $8192$ interface degrees of freedom a single
+dense handoff takes $2.99$\,s and stores a $512$\,MiB covariance, against $0.011$\,s and $2.0$\,MiB for the
+retained factors, so a ten-block recursion changes from half a minute and hundreds of megabytes to a
+tenth of a second and a few megabytes. Across all tested sizes, the relative error between the Gaussian information matrices produced
+by the two whiteners remains below $6.9\times10^{-10}$. This experiment verifies the computational
+consequence of Proposition~\ref{prop:lowrank-whitening}: the low-rank form becomes advantageous once the
+interface is larger than a few hundred degrees of freedom, without changing the information passed to the
+next block.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.733\textwidth]{F13_interface_scaling.pdf}
+  \caption{Interface-whitening scaling with $M=24$ and discrepancy rank eight, over $64$ to $8192$
+  interface nodes. Panels show (a) minimum handoff time and (b) interface storage. At $8192$ nodes,
+  low-rank whitening is $267$ times faster and reduces storage by a factor of $256$ relative to dense
+  whitening, with Gaussian information error below
+  $6.9\times10^{-10}$.}\label{fig:interfacescaling}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Mechanism validation on one-dimensional heat flow}\label{sec:e1}
+The controlled heat problem verifies that prequential parameter evidence, field posterior calibration and
+innovation gating are produced by the same recursive posterior before the higher-dimensional mechanics
+tests. We take
+$\alpha_{\mathrm{ref}}=0.05$ on $[0,1]$ with a five-mode initial condition. A commissioning regime
+with 7 sensors and 42 observations calibrates $\alpha$, and a sparse online regime with 3 sensors
+assimilates and monitors.
+
+The prequential likelihood identifies the diffusivity from commissioning data: $\hat\alpha=0.0508$, with an
+approximate $95\%$ profile-likelihood interval $[0.0498,0.0518]$ containing the reference value. The interval is narrower than the sparse-online
+interval, consistent with the denser commissioning sensor set in Fig.~\ref{fig:e1cal}. With
+$\sigq=5\times10^{-3}$ selected from the commissioning UQ sweep, the closed-form field posterior gives
+$92.3\%$ empirical coverage of nominal $95\%$ intervals and NLPD
+$-4.50$ on held-out query fields, as shown in Fig.~\ref{fig:e1band}; the clean
+standardised innovations remain close to $\N(0,1)$. The block-0 condition number is $1.00$, reflecting the
+near-orthogonality of the PDE-exact design.
+
+For monitoring, a $+0.30$ bias injected on the $x=0.75$ sensor from
+$t=0.40$ produces innovations up to $|z|=29$, detected with detection rate $1.0$ and zero false alarms, as
+shown in the left panel of Fig.~\ref{fig:e1fault}.
+Gating on the same $z_i$ reduces the maximum field error at $t=0.5$ from $0.0394$ without gating to
+$0.0046$ with gating, an $\approx 8.6\times$ protection shown in the right panel of
+Fig.~\ref{fig:e1fault}. This test establishes the computational mechanism used in the later mechanics
+examples: the same posterior gives field reconstruction, calibrated uncertainty and a sensor-level
+innovation for protecting the propagated field state.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.465\textwidth]{F1_calibration.pdf}
+  \caption{One-dimensional heat parameter calibration: relative prequential $\alpha$ evidence with the
+  approximate $95\%$ profile-likelihood threshold.}\label{fig:e1cal}
+\end{figure}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.92\textwidth]{F2_field_bands.pdf}
+  \caption{One-dimensional heat field reconstruction with nominal $95\%$ intervals at several times.}\label{fig:e1band}
+\end{figure}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.74\textwidth]{F4_fault_protection.pdf}
+  \caption{One-dimensional heat fault monitoring and protection: fault-run standardised innovations with
+  $\pm 3$ gates in the left panel and gated versus ungated field error under the drifting sensor in the
+  right panel.}\label{fig:e1fault}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Controlled one-dimensional baseline comparison}\label{sec:baselines}
+This controlled heat protocol fixes the computational reference point under identical data and query
+points. The ordinary random feature method (RFM) collocation solver isolates the value of the Bayesian
+posterior layer. The ensemble Kalman filter (EnKF) represents sequential ensemble filtering on a
+linear--Gaussian problem, Gaussian-process (GP) regression represents physics-agnostic field regression,
+and the inverse physics-informed neural network (PINN) represents an offline trainable surrogate. All
+methods are evaluated on the same heat data and query grid using $L_2$, $L_\infty$, field coverage of
+nominal $95\%$ intervals, NLPD and wall-clock time. For the point RFM solver, the coverage and NLPD use its
+residual-based flat standard deviation, so the comparison isolates the effect of adding a propagated
+posterior layer.
+
+\begin{table}[htbp]\centering\small
+\caption{One-dimensional heat comparison on $97$ equally spaced query points in $[0.02,0.98]$ and $t\in\{0.1,0.25,0.4,0.5\}$.
+Lower $L_2$, $L_\infty$ and NLPD, coverage nearest $0.95$, and reported $\alpha$ nearest the
+reference value are favourable. Times are wall-clock values for the corresponding implementations and are
+\emph{not} directly comparable across rows: the PINN entry is one-off offline training, the twin, RFM and
+GP entries are complete solves, and the EnKF entry is a full ensemble run. No time entry is marked
+favourable for this reason.}\label{tab:compare}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l rrrrrr}
 \toprule
-E2 inverse problem (seed $20260616$, same $120$ sensors) & Ours (closed-form) & Inverse PINN \\
+Method & $L_2$ & $L_\infty$ & field cov.\ $95\%$ & NLPD & time (s) & $\alpha$ \\
 \midrule
-relative $L_2$ at $t=0.5$            & $1.6\%$              & $\mathbf{0.70\%}$ \\
-$\hat\kp$ (truth $0.05$)             & $0.0502$             & $0.0490$ \\
-source intensities (truth $4.0,3.0$) & $4.56,\,2.38$        & $\mathbf{3.90,\,3.00}$ \\
-$95\%$ field coverage                & $\mathbf{0.963}$     & $1.00$ \\
-NLPD                                 & $\mathbf{-4.74}$     & $-3.66$ \\
-training cost                        & $\mathbf{\text{none (closed form)}}$ & $\sim 3100$\,s \\
-online recursion + monitoring/gating & $\mathbf{\text{yes}}$ & no \\
+\textbf{Closed-form posterior twin} & \textbf{0.0025} & 0.0053 & \textbf{0.923} & \textbf{-4.50} & 0.39 & 0.0508 \\
+EnKF (joint-$\alpha$ ensemble) & 0.0070 & 0.024 & 1.000 & $-4.13$ & 1.7 & 0.0516 \\
+GP regression                  & 0.060  & 0.258  & 0.995 & $-0.49$ & 2.4 & --- \\
+Ordinary RFM (fixed-$\alpha$ solver)    & 0.042  & 0.198  & 0.603 & $5.05$  & 0.85 & 0.0508 \\
+Inverse PINN (trainable $\alpha$) & 0.0026 & \textbf{0.0051} & 1.00 & $-3.65$ & 3155 & \textbf{0.0505} \\
 \bottomrule
 \end{tabular}
-\caption{E2 inverse problem: our closed-form twin versus an inverse PINN, both inferring $\kp$ and the two
-source intensities from the same data. Bold marks the better entry per row. The PINN is slightly more
-accurate on the field and sources offline; our method is better calibrated, training-free, and the only one
-that assimilates recursively online with anomaly gating. (Our accuracy/$\kp$/source figures are the
-single-seed E2 values; the PINN is one $4$-member ensemble.)}\label{tab:e2pinn}
 \end{table}
 
-\paragraph{Monitoring and decision.} A drifting sensor is detected (rate $1.0$, false-alarm rate $0.04$,
-$|z|$ up to $24$) and gating cuts its field-error impact from $0.054$ to $0.016$. An \emph{unmodelled}
-hot spot---absent from the engine's basis---raises innovations to $|z|=32$ and is isolated to within
-$0.13$ of its true location from the spatial innovation pattern (Fig.~\ref{fig:e2det}). The closed-form
-predictive yields a max-temperature exceedance-risk forecast (Fig.~\ref{fig:e2risk}).
+Table~\ref{tab:compare} separates accuracy, uncertainty calibration and computational form. The
+closed-form posterior twin gives the most favourable combination in this protocol: low field error,
+near-nominal coverage and the lowest NLPD. The joint-parameter EnKF keeps calibrated
+intervals but has larger field errors and uses ensemble sampling, while
+ordinary RFM and GP regression show the cost of removing either the posterior layer or the heat-equation
+structure.
 
-\paragraph{Long-horizon stability (H3).} Over a $40$-block horizon ($T=4.0$) the posterior covariance
-remains positive-definite throughout with no divergence or collapse; the field error stays at
-$3.2\times10^{-3}$ and the information square root's condition number grows only to $\sim 10^{7}$ as
-high-mode information decays (handled by the Tikhonov/$\sigq$ regularisation). The highest-risk hypothesis
-H3 is supported.
+The runtime column requires care, and we do not read it as a $8000\times$ advantage over the inverse PINN.
+The two numbers measure different things: $3155$\,s is one-off offline training that would be amortised
+over all subsequent queries of a fixed problem, whereas $0.39$\,s is a complete calibrate-and-assimilate
+solve. On accuracy the PINN is in fact competitive here, with a slightly better $L_\infty$ and a slightly
+better $\hat\alpha$; its weaknesses in this protocol are calibration (coverage $1.00$ against a nominal
+$0.95$, and a higher NLPD) and the absence of a recursive form. The defensible statement is therefore
+about computational \emph{form} rather than raw speed: the posterior twin requires no training stage, and
+because its state is a Gaussian coefficient distribution it admits $\mathcal O(M^2)$ online updates when a
+new datum arrives, whereas the trained surrogate must be re-optimised to assimilate new data. That
+distinction, not the ratio of wall-clock numbers, is what matters for an online twin.
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.95\textwidth]{F5_field_uncertainty.png}
-  \caption{E2 flagship: truth (top), posterior mean (middle) and posterior standard deviation (bottom)
-  at $t=0.15,0.3,0.5$; cyan dots are the $12$ sensors. Uncertainty peaks at the two source
+\FloatBarrier
+
+\subsection{Sparse-sensor chip thermal twin with risk queries}\label{sec:e2}
+The two-dimensional (2D) chip thermal case is posed on the unit square $[0,1]^2$, with two localized
+Gaussian heat sources of unknown intensity and $12$ point sensors. The reference diffusivity is
+$\alpha_{\mathrm{ref}}=0.05$. The representation uses $K{=}8$ modes per dimension plus two source-response
+columns. This case tests source-intensity inference, field-level UQ, innovation monitoring and risk
+forecasting in one sparse-sensor thermal twin.
+
+From the sparse sensors, the twin reconstructs the field to $1.6\%$ relative $L_2$ at $t=0.5$ with
+$96.3\%$ coverage of nominal $95\%$ intervals, as shown in Fig.~\ref{fig:e2field}. The same posterior
+calibrates $\hat\alpha=0.0502$ and recovers both source intensities within their $95\%$ posterior
+intervals. The posterior standard deviation is largest at the source locations, where intensity inference
+is hardest, giving an interpretable UQ map in the bottom row of Fig.~\ref{fig:e2field}; the calibration
+curve and source estimates are shown in Fig.~\ref{fig:e2cal}.
+
+The innovation statistic supplies monitoring information in Fig.~\ref{fig:e2monitor}. A drifting sensor is
+detected with rate $1.0$ and false-alarm rate $0.04$; gating cuts its field-error impact from $0.054$ to
+$0.016$. A hot spot outside the representation raises the maximum spatial innovation to $|z|=32$, and the
+peak innovation localises the anomaly to within $0.13$ of its prescribed position. The predictive
+covariance is then queried as a pointwise exceedance-probability map for the prescribed temperature
+threshold, as shown in Fig.~\ref{fig:e2risk}.
+Thus the posterior turns sparse thermal sensors into both a reconstructed temperature field and a
+full-field risk map.
+
+An inverse PINN ensemble provides an offline trainable-surrogate comparison. The network has width $64$,
+depth $4$, four ensemble members, $15{,}000$ Adam steps and $400$ limited-memory
+Broyden--Fletcher--Goldfarb--Shanno (L-BFGS) iterations; it jointly infers $\alpha$ and the two source
+intensities from the same $120$ sensor readings. Table~\ref{tab:e2pinn} separates batch surrogate accuracy
+from online twin functionality. The PINN gives lower field and source errors on this synthetic inverse
+problem. The closed-form twin gives better field calibration, includes the $\alpha$ grid search and source
+posterior in a deterministic solve, and retains recursive assimilation with monitoring and gating.
+
+\begin{table}[htbp]\centering\small
+\caption{Two-dimensional chip inverse problem: closed-form twin versus an inverse PINN, both inferring
+$\alpha$ and the two source intensities from the same data. Bold highlights the favourable entry for each
+metric; for field coverage, favourable means closer to the nominal level.}\label{tab:e2pinn}
+\begin{tabular}{@{}L{0.42\textwidth}L{0.23\textwidth}L{0.23\textwidth}@{}}
+\toprule
+Two-dimensional chip inverse problem with the same $12$ sensors / $120$ readings & Closed-form twin & Inverse PINN \\
+\midrule
+relative $L_2$ at $t=0.5$            & $1.6\%$              & $\mathbf{0.70\%}$ \\
+$\hat\alpha$ (reference $0.05$)             & $\mathbf{0.0502}$    & $0.0490$ \\
+source intensities (reference $4.0,3.0$) & $4.56,\,2.38$        & $\mathbf{3.90,\,3.00}$ \\
+field coverage, nominal $0.95$       & $\mathbf{0.963}$     & $1.00$ \\
+NLPD                                 & $\mathbf{-4.74}$     & $-3.66$ \\
+training or solve form               & QR/grid solve; no training & $\sim 3100$\,s training \\
+online recursion with monitoring and gating & \textbf{yes} & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A stochastic spectral EnKF gives the sequential ensemble-filter comparison. It uses $300$ ensemble members,
+$K=16$ modes per dimension, known source locations and oracle diffusivity $\alpha=0.05$; its state contains
+the $256$ heat-mode coefficients plus the two source intensities. Table~\ref{tab:e2enkf} quantifies the
+state representation and oracle information used by this ensemble filter. The closed-form twin estimates
+$\alpha$, uses a $66$-weight deterministic QR posterior, and attains essentially the same NLPD while
+keeping explicit covariance in the chosen feature space.
+
+\begin{table}[htbp]\centering\small
+\caption{Two-dimensional chip closed-form twin versus an oracle-$\alpha$ spectral EnKF. The EnKF
+is given the reference diffusivity and a larger spectral state.}\label{tab:e2enkf}
+\begin{tabular}{@{}L{0.40\textwidth}L{0.24\textwidth}L{0.24\textwidth}@{}}
+\toprule
+Two-dimensional chip sequential comparison & Closed-form twin & Oracle-$\alpha$ spectral EnKF \\
+\midrule
+relative $L_2$ at $t=0.5$            & $1.57\%$       & $\mathbf{0.40\%}$ \\
+$\alpha$ handling                       & estimated $0.0502$ & oracle $0.0500$ \\
+source intensities (reference $4.0,3.0$) & $4.56,\,2.38$ & $\mathbf{3.93,\,3.02}$ \\
+field coverage, nominal $0.95$       & $0.963$        & $1.000$ \\
+NLPD                                 & $-4.741$       & $-4.740$ \\
+sequential update                    & \textbf{deterministic QR and rank-one} & stochastic EnKF, $N=300$ \\
+state dimension                      & $\mathbf{66}$ weights   & $258$ ensemble state \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Long-horizon stability is tested over a $40$-block horizon with $T=4.0$. The posterior covariance remains
+positive-definite throughout with no divergence or collapse, and the field error stays at
+$3.2\times10^{-3}$. The information square root's condition number reaches $\sim 10^{7}$ as poorly
+observed high modes decay. Tikhonov regularisation with $\sigq$ keeps the block handoff stable across the
+tested horizon, providing direct evidence for the covariance propagation step in Section~\ref{sec:method}.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.90\textwidth]{F5_field_uncertainty.pdf}
+  \caption{Two-dimensional chip twin: reference field in the top row, posterior mean in the middle row and posterior standard deviation in the bottom row
+  at $t=0.15,0.3,0.5$, cyan dots are the $12$ sensors. Uncertainty peaks at the two source
   locations.}\label{fig:e2field}
 \end{figure}
-\begin{figure}[t]\centering
-  \begin{minipage}{0.55\textwidth}\centering\includegraphics[width=\linewidth]{F6_detection_isolation.png}\end{minipage}\hfill
-  \begin{minipage}{0.42\textwidth}\centering\includegraphics[width=\linewidth]{F_calibration2d.png}\end{minipage}
-  \caption{E2 monitoring: drift gating and hot-spot isolation (left); $\kp$ calibration and source-intensity
-  recovery (right).}\label{fig:e2det}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.74\textwidth]{F_calibration2d.pdf}
+  \caption{Two-dimensional chip calibration: prequential $\alpha$ calibration and source-intensity recovery.}\label{fig:e2cal}
 \end{figure}
-\begin{figure}[t]\centering
-  \includegraphics[width=0.95\textwidth]{F7_risk.png}
-  \caption{E2 max-temperature risk forecast: true field, predicted mean, and exceedance probability map at
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.78\textwidth]{F6_detection_isolation.pdf}
+  \caption{Two-dimensional chip monitoring: drift gating and hot-spot isolation from the innovation statistic.}\label{fig:e2monitor}
+\end{figure}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.90\textwidth]{F7_risk.pdf}
+  \caption{Two-dimensional chip threshold-exceedance risk forecast: reference field, predicted mean, and pointwise exceedance-probability map at
   the forecast horizon.}\label{fig:e2risk}
 \end{figure}
 
-\subsection{E3: generality on a 2D composite material---a scope boundary}\label{sec:e3}
-To probe generality beyond the PDE-exact case we treat a 2D composite with spatially variable diffusivity
-$\kp(x,y;\theta)=\kp_m+\delta\kp\,g_{\mathrm{inc}}(x,y)$ (a matrix plus a smooth inclusion), whose
-variable-coefficient operator admits no closed-form eigenbasis. We use generic space--time random features
-with a boundary envelope (so $u=0$ holds exactly) and operator-scale-normalised PDE-residual collocation
-rows; the reference field is a Crank--Nicolson finite-difference solve. This study deliberately reports an
-\emph{honest mixed outcome}.
+\FloatBarrier
 
-\paragraph{Field reconstruction generalises.} The posterior \emph{mean} reconstructs the composite field
-off the eigenbasis to $6.0\%$ relative $L_2$ (per-time $5.4$--$6.3\%$), confirming the assimilation
-machinery is not specific to PDE-exact features.
+\subsection{Three-dimensional tetrahedral FEM mechanics twin}\label{sec:e8}
+The three-dimensional cantilever is the main mechanics test of the posterior-state update. Here sparse
+component measurements must support a volumetric displacement posterior and a local stiffness-loss alarm.
+The left face is clamped; on the free displacement subspace, the FEM mass and unit-stiffness matrices are
+symmetric positive definite and the calibrated stiffness model is $K(E)=E K_0$. The material has $\nu=0.30$, and a
+free-vibration displacement response is generated from elastic modal coefficients. Sparse sensors measure
+only the $y$- and $z$-displacement components at $42$ nodes, so the twin infers a volumetric displacement
+posterior from partial component data. The mesh has $275$ nodes, $960$ tetrahedra and $750$ free
+displacement degrees of freedom after clamping. The reference generator uses $44$ three-dimensional elastic
+modes, while the online twin keeps the lowest $28$ modes, so the experiment is a reduced-order online
+inference problem.
 
-\paragraph{Field-UQ and parameter identification do not.} Two limitations appear and we report them
-plainly. (i) The best-calibrated $95\%$ coverage tops out at $0.51$: the generic-basis representation
-error is spatially \emph{correlated}, not diagonal Gaussian noise, so $\sigq$ inflation---which calibrated
-E1/E2---cannot restore field-UQ here. (ii) The inclusion contrast is \emph{anti-identified}: the
-prequential evidence is strictly monotone decreasing in $\delta\kp$ for both sparse ($16$) and dense
-($80\times12$) data (Fig.~\ref{fig:e3dk}), so $\widehat{\delta\kp}=0$ with the truth $0.06$ outside the
-interval. The mechanism is structural and worth stating: with generic features the time dynamics are
-absorbed into the linear weights, so $\theta$ enters \emph{only} the residual rows as a $\theta$-dependent
-regulariser with zero right-hand side; raising the contrast merely stiffens that constraint and
-monotonically degrades the fit, so the evidence favours $\delta\kp=0$. In the PDE-exact path, by contrast,
-$\kp$ enters the feature decay $e^{-\kp\lambda t}$ and is sharply identifiable (Sections~\ref{sec:e1},
-\ref{sec:e2}). The block-0 design condition number is $5.4\times10^6$ here versus $\approx 1$ for the sine
-eigenbasis (Fig.~\ref{fig:e3cond}), quantifying the price of the generic fallback.
+Under this reduced-order mismatch, the prequential evidence in Fig.~\ref{fig:e8cal} gives
+\[
+  \hat E=0.9825,\qquad E\in[0.9533,1.0117]\quad (\text{approximate }95\%),
+\]
+with the reference value $E=1.0$ inside the interval. After forming the likelihood-weighted mixture over the
+profiled $E$ grid, the final-time relative displacement error is
+$7.18\times10^{-3}$ and the field coverage of nominal $95\%$ intervals is $0.886$, as shown in
+Fig.~\ref{fig:e8field}. The coverage is below nominal, and the reason is instructive: the online twin keeps
+$28$ of the $44$ reference modes, and nothing in this single-block study budgets for the resulting modal
+truncation. The sensor-level innovation standard deviation is $0.995$, so the predictive variance is correct
+where it is tested against data; the deficit appears only at the unobserved degrees of freedom, which the
+sensors do not constrain. This is the first FEM mechanics payoff in the sequence: partial sensor components
+update a distribution over unmeasured displacement degrees of freedom, with material uncertainty carried
+into field coverage, and it also shows why a representation-error budget is needed alongside the
+measurement model.
 
-\paragraph{Verdict.} The closed-form \emph{reconstruction} engine generalises; closed-form
-\emph{parameter identification} via the row-scaled generic-PDE path does not. We carry this as an explicit
-scope boundary (Section~\ref{sec:limitations}).
+For local stiffness-loss monitoring, the reference response switches at $t=2.36$ to a damaged FEM operator
+in which an ellipsoidal interior region with $76$ tetrahedra is weakened to $5\%$ of nominal stiffness, as
+shown in Fig.~\ref{fig:e8damage}. The healthy posterior-state twin is then used as the reference model. The
+maximum post-damage innovation reaches $|z|=5.06$ against a pre-damage maximum of $2.78$, with zero
+pre-damage false alarms. At the event level, $52.9\%$ of post-damage time batches contain at least one
+gated readout, with first alarm after $0.56$ time units. The innovation converts sparse displacement sensors into an event-level stiffness-loss alarm.
 
-\begin{figure}[t]\centering
-  \begin{minipage}{0.62\textwidth}\centering\includegraphics[width=\linewidth]{F2_dkappa_identification.png}
-    \caption{E3 inclusion-contrast evidence is monotone decreasing for both sparse and dense data:
-    $\delta\kp$ is anti-identified through the generic-PDE path.}\label{fig:e3dk}\end{minipage}\hfill
-  \begin{minipage}{0.35\textwidth}\centering\includegraphics[width=\linewidth]{F4_conditioning.png}
-    \caption{E3 conditioning of the generic-feature design vs.\ the PDE-exact eigenbasis.}\label{fig:e3cond}\end{minipage}
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.58\textwidth]{F1_elasticity3d_calibration.pdf}
+  \caption{Three-dimensional mechanics calibration: prequential Young-modulus profile. The maximum gives
+  $\hat E=0.9825$, and the approximate $95\%$ profile-likelihood interval $[0.9533,1.0117]$ contains the
+  reference value $E=1.0$.}\label{fig:e8cal}
 \end{figure}
 
-\subsection{Baselines and head-to-head comparison}\label{sec:baselines}
-We compare against an ordinary RFM collocation solver (deterministic, no Bayesian layer), an EnKF with a
-finite-difference heat model and a $50$--$200$ member ensemble, and GP regression, on identical E1 data and
-the identical query grid, measuring $L_2$, $L_\infty$, $95\%$ credible-band coverage, NLPD and wall-clock
-time (Table~\ref{tab:compare}). We do not sandbag baselines; EnKF in particular is a near-optimal
-competitor on a linear--Gaussian problem and we report it as such.
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=0.98\textwidth]{F2_elasticity3d_field.pdf}
+  \caption{Three-dimensional displacement twin on a top-surface plane projection: posterior mean, nodal error
+  relative to the reference field, and posterior standard deviation at the final query time. Cyan dots mark
+  the projected sparse sensor nodes that condition the volumetric modal posterior. The planar projection is
+  used for visual readability; the posterior is computed in volumetric modal coordinates.}\label{fig:e8field}
+\end{figure}
 
-\begin{table}[h]\centering\small
-\begin{tabular}{l rrrrrr}
-\toprule
-Method & $L_2$ & $L_\infty$ & cov.\ $95\%$ & NLPD & time (s) & $\hat\kp$ \\
-\midrule
-\textbf{Ours} (closed-form RFM) & \textbf{0.0025} & \textbf{0.0053} & 0.923 & \textbf{$-4.50$} & 0.39 & 0.0508 \\
-EnKF (FD + ensemble)           & 0.0037 & 0.0095 & 0.979 & $-4.39$ & 1.7 & 0.0516 \\
-GP regression                  & 0.060  & 0.258  & 0.995 & $-0.49$ & 2.4 & --- \\
-Ordinary RFM (point solver)    & 0.042  & 0.198  & 0.603 & $5.05$  & 0.85 & 0.055 \\
-Inverse PINN (trainable $\kp$) & 0.0026 & 0.0051 & 1.00 & $-3.65$ & 3155 & 0.0505 \\
-\bottomrule
-\end{tabular}
-\caption{E1 head-to-head (seed $20260616$, query grid $x\in$\,linspace$(0.02,0.98,97)$, $t\in\{0.1,0.25,0.4,0.5\}$).
-Lower $L_2/L_\infty/$NLPD and coverage nearest $0.95$ are better.}\label{tab:compare}
-\end{table}
+\begin{figure}[!htbp]\centering
+  \begin{minipage}[t]{0.43\textwidth}\centering
+    \includegraphics[width=\linewidth]{F4_elasticity3d_mesh.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.52\textwidth}\centering
+    \includegraphics[width=\linewidth]{F3_elasticity3d_monitoring.pdf}
+  \end{minipage}
+  \caption{Three-dimensional local stiffness-loss setup and event monitoring. Left: mesh, sensor and
+  damage layout: grey points show surface mesh nodes, blue points show the 42 sensor nodes, orange points
+  show centroids of the 76 weakened tetrahedra, and the green target marks the prescribed damage-centre coordinate.
+  Right: standardised innovations before and after the damaged-operator switch. The orange vertical line marks
+  the damage time, and dashed horizontal lines mark the $|z|=3$ gate.}\label{fig:e8damage}
+\end{figure}
 
-\paragraph{Reading the table honestly.} Our closed-form engine attains the lowest $L_2$ and the best
-(field) NLPD with well-calibrated coverage and sub-second runtime. \emph{EnKF is genuinely competitive}---on
-this linear--Gaussian 1D problem it essentially matches our accuracy and even attains coverage slightly
-closer to nominal ($0.979$ vs $0.923$)---which is expected, since the EnKF is near-optimal there; our
-advantage is the \emph{closed-form} $O(M^2)$ update and exact field posterior without an ensemble, and the
-absence of sampling noise. GP regression reconstructs with good coverage but $\sim 20\times$ larger $L_2$
-because it is physics-agnostic. Ordinary RFM is an accurate point solver but supplies no trustworthy
-UQ (coverage $0.60$, NLPD $+5.0$). The inverse PINN---a $4$-member deep ensemble (width $64$, depth $3$;
-$18{,}000$ Adam $+\,500$ L-BFGS iterations)---matches our field accuracy ($L_2 = 0.0026$) and recovers
-$\hat\kp = 0.0505$, but requires $\sim 3155$\,s of training, roughly $8000\times$ our $0.39$\,s closed-form
-update, and its deep-ensemble uncertainty is over-conservative ($95\%$ coverage $1.00$, NLPD $-3.65$ versus
-our $-4.50$). The closed-form posterior thus matches a trained inverse-PINN's accuracy at a tiny fraction of
-the cost and with better-calibrated uncertainty.
+\subsection{Bayesian reference, repeated runs and component ablations}\label{sec:uqabl}
+The final evidence block connects the headline mechanics examples to controlled statistical evidence. It compares
+posterior calibration with an explicit Bayesian reference, quantifies sample-to-sample variability, and
+isolates the algorithmic components that make the posterior state work online.
 
-\subsection{UQ validation and ablations}\label{sec:uqabl}
-Beyond coverage and NLPD we report the reliability diagram and the innovation histogram for both the 1D
-benchmark (Fig.~\ref{fig:e1rel}) and the 2D chip twin (Fig.~\ref{fig:e2rel}); both confirm the field UQ is
-well calibrated at scale. Table~\ref{tab:ablation} removes one component at a time on E1, quantifying each
-component's marginal contribution.
+As a Bayesian reference, we compare the fixed-$\hat\alpha$ Gaussian posterior with a low-dimensional Markov
+chain Monte Carlo (MCMC) construction on the one-dimensional heat case. The chain samples only the
+nonlinear diffusivity $\alpha$ with Metropolis--Hastings; conditional on each sampled $\alpha$, the field
+posterior over weights is computed exactly by QR. The MCMC interval agrees with the profile-likelihood
+interval, and marginalising over $\alpha$ slightly improves field coverage and NLPD, as reported in
+Table~\ref{tab:mcmcRef}. Thus, in this controlled scalar-inverse case, the
+closed-form posterior agrees with an explicit Bayesian reference for the nonlinear parameter.
 
-\paragraph{Multi-seed robustness.} The headline numbers elsewhere are reported at a single seed
-($20260616$) so that they match the figures exactly; Table~\ref{tab:multiseed} instead re-runs the full
-calibrate/assimilate/monitor pipeline over ten independent seeds (re-drawing the sensor noise and the
-fault realisation) and reports mean\,$\pm$\,std. The diffusivity estimate, coverage, NLPD and detection
-are stable across seeds; the truth lies inside the calibrated $\kp$ interval in $9/10$ (E1) and $10/10$
-(E2) seeds. The gating-protection ratio is the most seed-variable quantity---it is a ratio of two small
-field errors---so we report it with its (large) standard deviation rather than a single favourable value.
-
-\begin{table}[h]\centering\small
+\begin{table}[htbp]\centering\small
+\caption{One-dimensional heat MCMC reference for diffusivity and field UQ.}\label{tab:mcmcRef}
 \begin{tabular}{l rr}
 \toprule
-Metric (mean\,$\pm$\,std, 10 seeds) & E1 (1D heat) & E2 (2D chip) \\
+One-dimensional heat UQ reference & fixed-$\hat\alpha$ Gaussian & MCMC mixture over $\alpha$ \\
 \midrule
-$\hat\kp$ (truth $0.05$)         & $0.0501 \pm 0.0006$ & $0.0493 \pm 0.0010$ \\
-$95\%$ field coverage            & $0.961 \pm 0.068$   & $0.939 \pm 0.024$ \\
+$\alpha$ mean or estimate & $0.05079$ & $0.05079\pm0.00055$ \\
+$95\%$ $\alpha$ interval & $[0.04975,\,0.05180]$ & $[0.04964,\,0.05189]$ \\
+held-out field coverage, nominal $0.95$ & \textbf{0.923} & $1.000$ \\
+held-out NLPD & $-4.501$ & \textbf{-4.609} \\
+relative $L_2$ & $0.00380$ & \textbf{0.00372} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+To separate representative visualisations from realisation variability, Table~\ref{tab:multiseed} reports
+mean\,$\pm$\,std over ten independent reruns of the full calibration, assimilation and monitoring
+sequence, with new sensor-noise and fault-realisation draws. The diffusivity estimate, coverage, NLPD and
+detection remain stable across these reruns, and the reference diffusivity lies inside the calibrated
+$\alpha$ interval in 9 of 10 heat-flow reruns and 10 of 10 chip-twin reruns. The gating-protection ratio
+has the largest sample-to-sample variability because it is a ratio of two small field errors; the table
+reports this variability directly.
+
+\begin{table}[htbp]\centering\small
+\caption{Repeated-run performance across ten independent realisations: mean\,$\pm$\,std of the headline heat and chip metrics. The values shown in the figures lie within these
+ranges.}\label{tab:multiseed}
+\begin{tabular}{l rr}
+\toprule
+Metric (mean\,$\pm$\,std, 10 realisations) & 1D heat & 2D chip \\
+\midrule
+$\hat\alpha$ (reference $0.05$)   & $0.0501 \pm 0.0006$ & $0.0493 \pm 0.0010$ \\
+field coverage, nominal $0.95$   & $0.961 \pm 0.068$   & $0.939 \pm 0.024$ \\
 NLPD                             & $-4.68 \pm 0.33$    & $-4.58 \pm 0.09$ \\
 detection rate                   & $1.00 \pm 0.00$     & $1.00 \pm 0.00$ \\
 false-alarm rate                 & $0.00 \pm 0.00$     & $0.054 \pm 0.015$ \\
-gating ratio (ungated/gated)     & $15.1 \pm 8.2$      & $2.1 \pm 1.4$ \\
-truth in $95\%$ $\kp$-CI         & $9/10$              & $10/10$ \\
+gating ratio (ungated to gated)     & $15.1 \pm 8.2$      & $2.1 \pm 1.4$ \\
+reference $\alpha$ in $95\%$ confidence interval (CI) & 9 of 10              & 10 of 10 \\
 \bottomrule
 \end{tabular}
-\caption{Multi-seed robustness (seeds $20260616$--$20260625$): mean\,$\pm$\,std of the headline E1/E2
-metrics. The single-seed values reported elsewhere (and shown in the figures) lie within these
-ranges.}\label{tab:multiseed}
 \end{table}
 
-\paragraph{Selecting $\sigq$ versus evaluating coverage.} The inflation $\sigq$ is a model hyperparameter:
-we select it on the \emph{commissioning} data by maximising the prequential one-step-ahead predictive
-log-likelihood (equivalently minimising NLPD), and report coverage on the disjoint \emph{online} phase.
-Two points keep selection and evaluation separate. First, $\sigq$ cannot be fixed by innovation whiteness
-alone: the standardised sensor innovations stay near-white ($z$-std $\approx 1.1$) across a wide $\sigq$
-range because the innovation variance $s^2=\mathbf{a}^{\!\top}\Sigma\,\mathbf{a}+\sigma^2$ is floored by
-the measurement noise, whereas the \emph{field} coverage is strongly $\sigq$-sensitive---rising from
-$\approx 0.37$ at $\sigq=10^{-3}$ to well calibrated at the NLPD-optimal $\sigq=5\times10^{-3}$. NLPD,
-which scores the field predictive, is therefore the right selection criterion and innovation whiteness is
-a necessary-but-not-sufficient diagnostic. Second, the multi-seed coverage in Table~\ref{tab:multiseed}
-($0.96\pm0.07$ for E1, $0.94\pm0.02$ for E2) holds $\sigq$ fixed at its commissioning-selected value while
-re-drawing the online noise across ten seeds, giving a held-out coverage estimate not tuned on the
-evaluation data.
+The earlier heat and chip benchmarks retain a scalar covariance inflation $\sigq$ so that the effects of
+recursive propagation, calibration and gating can be compared with the original benchmark design. In these
+application studies, physical parameters are selected by the prequential sensor likelihood, whereas
+$\sigq$ is fixed from a synthetic commissioning sweep that uses simulator reference fields. These scalar
+results therefore do not support a reference-free covariance-selection claim. That claim is tested only in
+Section~\ref{sec:structuredcov}, where all covariance candidates are ranked from sensor innovations and
+evaluated on independent field realisations. For the legacy scalar sweep, $\sigq=10^{-3}$ gives coverage
+$0.37$ and NLPD $5.29$, while $\sigq=5\times10^{-3}$ gives the best NLPD in the tested grid and brings
+coverage near nominal. With this value fixed, Table~\ref{tab:multiseed} gives held-out repeated-run coverage
+$0.96\pm0.07$ for the one-dimensional heat flow and $0.94\pm0.02$ for the two-dimensional chip twin.
 
-\begin{figure}[t]\centering
-  \begin{minipage}{0.42\textwidth}\centering\includegraphics[width=\linewidth]{../results/e2_chip2d/figures/F8_reliability.png}\end{minipage}\hfill
-  \begin{minipage}{0.50\textwidth}\centering\includegraphics[width=\linewidth]{../results/e2_chip2d/figures/F9_innovation_hist.png}\end{minipage}
-  \caption{E2 (2D chip twin) UQ diagnostics: reliability diagram---empirical versus nominal
-  central-interval coverage (left)---and the standardised-innovation histogram against $\N(0,1)$ (right),
-  the 2D counterparts of the E1 diagnostics (Fig.~\ref{fig:e1rel}).}\label{fig:e2rel}
-\end{figure}
+The component ablations in Table~\ref{tab:ablation} remove one algorithmic component at a time. The
+covariance-handoff ablation is the key monitoring test: replacing the carried posterior covariance by an
+uninformative large covariance raises $L_2$ to $0.072$ and collapses the standardised fault innovation to
+$|z|\approx 0$, giving detection rate $0$.
 
-\begin{table}[h]\centering\small
-\begin{tabular}{l rrr l}
+\begin{table}[htbp]\centering\small
+\caption{One-dimensional heat ablations for the representative run. FAR denotes false-alarm rate.
+$^\dagger$ Gating acts under faults: the fault-run maximum field error is $0.0164$ ungated and
+$0.0022$ gated.}\label{tab:ablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}L{0.30\textwidth}r r r L{0.41\textwidth}@{}}
 \toprule
-Variant & cov.\ $95\%$ & NLPD & $L_2$ & verdict \\
+Variant & field cov.\ $95\%$ & NLPD & $L_2$ & effect on posterior state \\
 \midrule
-\textbf{Full method} & 0.923 & $-4.50$ & 0.0025 & reference \\
-$-\,\sigq$ (no inflation) & 0.106 & $215$ & 0.0028 & UQ collapses to overconfidence \\
-$-\,$calibration ($\kp{=}0.08$) & 0.064 & $544$ & 0.072 & wrong $\kp$ wrecks accuracy + UQ (FAR $0.30$) \\
-$-\,$PDE-exact (generic feats) & 0.067 & $124$ & 0.068 & PDE-exact basis is the key accuracy lever (FAR $0.59$) \\
-$-\,$cov.\ propagation (mean only) & 0.997 & $7.43$ & 0.072 & faults become \emph{undetectable} (detect $\to 0$) \\
-diagonal cov.\ (vs full) & 0.928 & $-4.50$ & 0.0025 & off-diagonals add little to \emph{pointwise} prediction \\
-$-\,$gating (under fault) & --- & --- & 0.0164$^\dagger$ & fault field error unprotected vs.\ 0.0022 gated \\
+\textbf{Full posterior-state update} & 0.923 & $-4.50$ & 0.0025 & full online field posterior \\
+$-\,\sigq$ (no inflation) & 0.106 & $215$ & 0.0028 & severe undercoverage \\
+$-\,$calibration ($\alpha{=}0.08$) & 0.064 & $544$ & 0.072 & biased $\alpha$ degrades field posterior (FAR $0.30$) \\
+$-\,$operator-exact basis (generic residual features) & 0.067 & $124$ & 0.068 & generic features lose accuracy and calibration (FAR $0.59$) \\
+$-\,$cov.\ propagation (mean only) & 0.997 & $7.43$ & 0.072 & fault innovation suppressed (detection $\to 0$) \\
+diagonal cov.\ (vs full) & 0.928 & $-4.50$ & 0.0025 & off-diagonals add little to pointwise prediction \\
+$-\,$gating (under fault) & --- & --- & 0.0164$^\dagger$ & fault field error increases relative to gated update \\
 \bottomrule
-\end{tabular}
-\caption{E1 ablations (seed $20260616$). $^\dagger$ gating only acts under faults: the fault-run max field
-error is $0.0164$ ungated vs.\ $0.0022$ gated. Each of $\sigq$, calibration, PDE-exact features, and
-covariance propagation is individually decisive; full vs.\ diagonal covariance is nearly tied for
-pointwise field prediction in this 1D regime---an honest non-universal component.}\label{tab:ablation}
+\end{tabular*}
 \end{table}
 
-The most striking entry is the mean-only handoff: discarding the propagated \emph{covariance} not only
-raises $L_2$ to $0.072$ but drives the standardised fault innovation to $|z|\approx 0$, so the drifting
-sensor becomes undetectable (detection rate $0$). Covariance propagation is therefore essential not just
-for UQ but for the monitoring role---the single-innovation reuse (H4) relies on it.
+\FloatBarrier
 
-\paragraph{Conditioning study (H1).} Table~\ref{tab:cond} compares the design condition number of the
-PDE-exact eigenbasis against generic features that require PDE-residual rows, with and without
-operator-scale row normalisation. The PDE-exact basis is near-orthonormal at every $M$
-($\mathrm{cond}\approx 1.00$); naive generic PDE rows are catastrophically ill-conditioned and worsen with
-$M$; operator-scale row-scaling helps by one to two orders of magnitude (as hypothesised) but does not
-close the gap. This is the quantitative basis for preferring PDE-exact features (H1 supported), and for
-treating the generic path as a fallback whose limits E3 (Section~\ref{sec:e3}) maps.
+Covariance propagation is therefore part of the monitoring mechanism: the innovation statistic remains
+informative because the field covariance is carried forward with the mean.
 
-\begin{table}[h]\centering\small
-\begin{tabular}{l rrrrrr}
-\toprule
-$M$ & 4 & 8 & 12 & 16 & 24 & 32 \\
-\midrule
-PDE-exact            & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
-generic (naive PDE)  & $2.7e2$ & $5.8e4$ & $2.8e5$ & $2.0e6$ & $2.7e7$ & $2.3e7$ \\
-generic (row-scaled) & $2.7e2$ & $3.7e3$ & $3.6e4$ & $1.1e5$ & $3.9e6$ & $1.0e6$ \\
-\bottomrule
-\end{tabular}
-\caption{Design condition number vs.\ number of features $M$ (1D heat, E1 commissioning data).}\label{tab:cond}
-\end{table}
+The evidence has three distinct roles. First, the three controlled interface studies test the central
+covariance-transport claim under well-specified, representation-changing and misspecified conditions, in
+both a thermal and a three-dimensional mechanics discretisation; sensor innovations identify a useful
+correlated handoff model, and its low-rank action matches dense Gaussian information while improving
+interface scaling. The thermal and mechanics tests differ in what they show, and the difference is
+informative rather than incidental: with a scalar field in one dimension a calibrated scalar inflation is
+nearly sufficient and the structured margin is small, whereas with a vector displacement field whose
+discrepancy differs between components the structured model attains the same calibration with roughly half
+the interval width and $42\%$ lower field error. Second, the heat and chip studies
+show how a propagated posterior supports online field UQ, parameter evidence, monitoring and gating. Third,
+the three-dimensional FEM study places the same state in a mechanics discretisation where sparse readouts
+update unobserved displacements and flag stiffness loss. For prescribed blockwise bases in the stated
+linear--Gaussian coefficient setting, the QR posterior and covariance transport are exact Gaussian
+updates. The continuum study in the
+appendix instead evaluates nonlinear forward-model profiling on held-out loads and is not evidence for
+exact recursive equivalence. Within this scope, the practical gain is an ensemble-free online field
+posterior whose uncertainty enters assimilation, monitoring and off-sensor decisions.
+
+\FloatBarrier

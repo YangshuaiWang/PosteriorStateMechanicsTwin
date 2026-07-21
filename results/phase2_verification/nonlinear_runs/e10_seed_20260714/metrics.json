@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-06-28T11:40:14",
+  "git_commit": "nogit",
+  "seed": null,
+  "config_hash": null,
+  "config": null,
+  "metrics": {
+    "name": "e10_nonlinear_field",
+    "seed": 20260714,
+    "config_hash": "2e7707adc93f",
+    "mesh": {
+      "nodes": 32,
+      "bars": 94,
+      "free_dofs": 56,
+      "sensor_rows": 22
+    },
+    "truth": {
+      "young_true": 1.0,
+      "base_tip_force": -0.02,
+      "locally_softened_bars": 17,
+      "local_softening_ratio": 0.82,
+      "commissioning_factors": [
+        0.35,
+        0.55,
+        0.75,
+        0.95,
+        1.15
+      ],
+      "query_factors": [
+        0.38,
+        0.68,
+        0.98,
+        1.28
+      ],
+      "max_tip_displacement": -0.7778808047089564,
+      "solver_converged": true,
+      "max_newton_iterations": 7
+    },
+    "commissioning": {
+      "observations": 110,
+      "noise": 0.00075,
+      "linear_rmse": 0.01869243073258451,
+      "nonlinear_rmse": 0.0014631610256833137
+    },
+    "field": {
+      "linear_small_displacement": {
+        "young_hat": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "loglik_max": -33473.8218732585,
+        "coverage95": 0.45982142857142855,
+        "nlpd": 68.0582996374983,
+        "rel_L2_by_load": [
+          0.03050474222412743,
+          0.052526244710787866,
+          0.07515855362933098,
+          0.09814167336914797
+        ],
+        "rel_L2_pooled": 0.08382045709483417,
+        "rel_L2_final": 0.09814167336914797,
+        "max_abs_z": 54.18509117116044,
+        "support": [
+          1.0,
+          1.0
+        ],
+        "support_points": 1
+      },
+      "nonlinear_equilibrium": {
+        "young_hat": 0.9924999999999999,
+        "ci95": [
+          0.9924999999999999,
+          0.9924999999999999
+        ],
+        "loglik_max": 481.0882739353049,
+        "coverage95": 0.9598214285714286,
+        "nlpd": -5.300537952138045,
+        "rel_L2_by_load": [
+          0.0051645682735115,
+          0.0052037912659262,
+          0.005210144010321638,
+          0.005185069273822084
+        ],
+        "rel_L2_pooled": 0.0051944369173236886,
+        "rel_L2_final": 0.005185069273822084,
+        "max_abs_z": 3.0348544759058647,
+        "support": [
+          0.9924999999999999,
+          0.9924999999999999
+        ],
+        "support_points": 1
+      }
+    },
+    "figure_paths": [
+      "results/phase2_verification/nonlinear_runs/e10_seed_20260714/figures/F1_nonlinear_field.png",
+      "results/phase2_verification/nonlinear_runs/e10_seed_20260714/figures/F1_nonlinear_field.pdf"
+    ],
+    "runtime_s": 119.90617489814758
+  }
+}

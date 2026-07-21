@@ -1,0 +1,170 @@
+These two supporting results are separated from Section~\ref{sec:properties} because neither is used to
+obtain a reported number. The first identifies what would have to hold for the sensor-only selection rule of
+Section~\ref{sec:method} to be consistent as the commissioning record grows; the commissioning scans in
+Section~\ref{sec:results} use finite parameter grids over a fixed number of blocks and do not rely on it.
+The second bounds the local error of the Gaussian approximation used by the nonlinear extensions, which lie
+outside the exact recursive scope of the paper.
+
+\subsection{Consistency of the sensor-only selection rule}
+
+\begin{proposition}[Consistency of the prequential maximiser, assuming uniform convergence]\label{prop:prequential-consistency}
+Let $\mathcal V\subset\mathbb R^{d_\vartheta}$ be a compact calibration domain for
+$\vartheta=(\theta,\boldsymbol\eta)$, where $d_\vartheta$ is the number of active calibration parameters,
+and define the normalised prequential criterion
+
+\[
+  \bar{\mathcal L}_N(\vartheta)
+  =\frac{1}{N}\mathcal L_N(\vartheta)
+  =\frac{1}{N}\sum_{i=1}^{N}L_i(\vartheta),
+  \qquad \vartheta\in\mathcal V.
+\]
+
+Suppose there is a deterministic continuous function
+$\mathcal L:\mathcal V\to\mathbb R$ such that
+
+\[
+  \sup_{\vartheta\in\mathcal V}
+  |\bar{\mathcal L}_N(\vartheta)-\mathcal L(\vartheta)|
+  \xrightarrow{p}0.
+\]
+
+Here $\xrightarrow{p}$ denotes convergence in probability. Assume $\mathcal L$ has a separated maximiser
+$\vartheta_0\in\mathcal V$: for every $\epsilon>0$,
+
+\[
+  \mathcal L(\vartheta_0)>
+  \sup_{\vartheta\in\mathcal V:\|\vartheta-\vartheta_0\|_2\ge\epsilon}
+  \mathcal L(\vartheta).
+\]
+
+If $\widehat\vartheta_N\in\mathcal V$ satisfies
+
+\[
+  \bar{\mathcal L}_N(\widehat\vartheta_N)
+  \ge\sup_{\vartheta\in\mathcal V}\bar{\mathcal L}_N(\vartheta)-\rho_N,
+  \qquad \rho_N\ge0,
+  \quad \rho_N\xrightarrow{p}0,
+\]
+then $\widehat\vartheta_N\xrightarrow{p}\vartheta_0$.
+\end{proposition}
+
+\begin{proof}
+Fix $\epsilon>0$. Separation and compactness give a constant $\delta_\epsilon>0$ such that
+
+\[
+  \mathcal L(\vartheta_0)
+  -\sup_{\substack{\vartheta\in\mathcal V\\
+                     \|\vartheta-\vartheta_0\|_2\ge\epsilon}}
+   \mathcal L(\vartheta)
+  \ge3\delta_\epsilon.
+\]
+
+On the event
+$\sup_{\vartheta\in\mathcal V}|\bar{\mathcal L}_N(\vartheta)-\mathcal L(\vartheta)|<\delta_\epsilon$
+and $\rho_N<\delta_\epsilon$, every approximate maximiser lies inside the $\epsilon$-ball centred at
+$\vartheta_0$. The probability of this event tends to one.
+\end{proof}
+
+Proposition~\ref{prop:prequential-consistency} is the standard argument for approximate M-estimators; its
+content lies entirely in the assumed uniform convergence, which for a filter whose basis changes between
+blocks is not automatic. The following conditions are primitive and checkable, and reduce the assumption to
+a law of large numbers for a single bounded, continuous array.
+
+\begin{lemma}[Regularity of the prequential criterion]\label{lem:prequential-regularity}
+Let $\mathcal V$ be compact and suppose that on $\mathcal V$:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+  \item the maps $\vartheta\mapsto\boldsymbol\Phi_n^\vartheta(\mathbf x,t)$ and
+  $\vartheta\mapsto\mathbf Q_{\boldsymbol\eta}$ are continuous for every block $n$;
+  \item the diagonal floor is bounded away from zero, $d_\eta\ge d_->0$, and the design and sensor-noise
+  data satisfy $\|\mathbf a_i\|_2\le a_+$ and $0<\sigma_-\le\sigma_i\le\sigma_+$ uniformly in $i$;
+  \item the initial covariances satisfy $\lambda_-\mathbf I\preceq\boldsymbol\Sigma_{0,n}\preceq\lambda_+\mathbf I$
+  with $0<\lambda_-\le\lambda_+<\infty$.
+\end{enumerate}
+Then there exist constants $0<s_-^2\le s_+^2<\infty$, depending only on
+$(d_-,a_+,\sigma_-,\sigma_+,\lambda_-,\lambda_+)$ and the number of blocks, such that
+$s_-^2\le s_i^2(\vartheta)\le s_+^2$ for all $i$ and all $\vartheta\in\mathcal V$, and each
+$\vartheta\mapsto L_i(\vartheta)$ is continuous on $\mathcal V$ with
+\[
+  L_i(\vartheta)\le-\tfrac12\log(2\pi s_-^2),
+  \qquad
+  L_i(\vartheta)\ge-\tfrac12\left[\log(2\pi s_+^2)+\nu_i^2(\vartheta)/s_-^2\right].
+\]
+\end{lemma}
+
+\begin{proof}
+Corollary~\ref{cor:rankone-pd} and Lemma~\ref{lem:prop_pd} give $\boldsymbol\Sigma_n\succ0$ and
+$\mathbf C_{\mathrm I,n}\succeq d_-^2\mathbf I$ at every block, so the propagated covariances remain in a
+compact set of positive-definite matrices determined by the stated bounds; the upper and lower bounds on
+$s_i^2=\mathbf a_i^\top\boldsymbol\Sigma\mathbf a_i+\sigma_i^2$ follow. Continuity of $L_i$ is continuity of
+a finite composition of the continuous maps in (a) with matrix inversion and QR on a set where all matrices
+are uniformly nonsingular.
+\end{proof}
+
+Under Lemma~\ref{lem:prequential-regularity} the summands of $\bar{\mathcal L}_N$ form a continuous array
+that is uniformly bounded above and dominated below by the innovations, so the uniform-convergence
+hypothesis of Proposition~\ref{prop:prequential-consistency} reduces to a pointwise law of large numbers
+for $N^{-1}\sum_i\nu_i^2(\vartheta)$ together with stochastic equicontinuity, both of which hold when the
+commissioning innovations are drawn from a stationary ergodic blockwise regime with a finite second moment.
+We do not claim these conditions for an arbitrary sequence of prescribed bases; establishing them for
+adaptively chosen representations is open. The commissioning scans reported in Section~\ref{sec:results}
+evaluate \eqref{eq:prequential-likelihood} on finite parameter grids and on a fixed number of blocks, so
+none of the reported numbers depends on the asymptotic statement; Proposition~\ref{prop:prequential-consistency}
+is included to identify what would have to hold for the selection rule to be consistent, not as a
+justification of the finite-sample results.
+
+\subsection{Local error of the nonlinear Gaussian approximation}
+
+\begin{proposition}[Quadratic remainder of the local nonlinear model]\label{prop:nonlinear-remainder}
+Let $N_y$ be the number of scalar nonlinear observations and let
+$\mathcal H:\mathbb R^M\to\mathbb R^{N_y}$ be continuously differentiable on the closed Euclidean ball
+$B_\rho(\bar{\mathbf c})=\{\mathbf c\in\mathbb R^M:
+\|\mathbf c-\bar{\mathbf c}\|_2\le\rho\}$, where $\rho>0$. Let
+$\boldsymbol\Gamma\in\mathbb R^{N_y\times N_y}$ be positive definite. Suppose the whitened Jacobian is
+Lipschitz on this ball, where
+$\mathbf J_{\mathcal H}(\mathbf c)\in\mathbb R^{N_y\times M}$ denotes the Jacobian of $\mathcal H$:
+for all $\mathbf c_1,\mathbf c_2\in B_\rho(\bar{\mathbf c})$,
+
+\[
+  \left\|
+    \boldsymbol\Gamma^{-1/2}
+    [\mathbf J_{\mathcal H}(\mathbf c_1)-\mathbf J_{\mathcal H}(\mathbf c_2)]
+  \right\|_2
+  \le L_{\mathcal H}\|\mathbf c_1-\mathbf c_2\|_2.
+\]
+
+Then every $\mathbf c\in B_\rho(\bar{\mathbf c})$ satisfies
+
+\begin{equation}
+  \left\|
+    \boldsymbol\Gamma^{-1/2}
+    \{\mathcal H(\mathbf c)-\mathcal H(\bar{\mathbf c})
+      -\mathbf J_{\mathcal H}(\bar{\mathbf c})(\mathbf c-\bar{\mathbf c})\}
+  \right\|_2
+  \le C_{\mathcal H}\|\mathbf c-\bar{\mathbf c}\|_2^2,
+  \qquad C_{\mathcal H}=\frac{L_{\mathcal H}}{2}.
+  \label{eq:nonlinear-remainder}
+\end{equation}
+
+If the current coefficient covariance $\boldsymbol\Sigma\succ0$, the Gauss--Newton covariance
+$\boldsymbol\Sigma_{\mathrm{GN}}$ in \eqref{eq:gn-covariance} is positive definite.
+\end{proposition}
+
+\begin{proof}
+Let $\mathbf d=\mathbf c-\bar{\mathbf c}$. The fundamental theorem of calculus gives
+
+\[
+  \mathcal H(\mathbf c)-\mathcal H(\bar{\mathbf c})
+  -\mathbf J_{\mathcal H}(\bar{\mathbf c})\mathbf d
+  =\int_0^1
+   [\mathbf J_{\mathcal H}(\bar{\mathbf c}+s\mathbf d)
+    -\mathbf J_{\mathcal H}(\bar{\mathbf c})]\mathbf d\,ds.
+\]
+
+Whitening, applying the Lipschitz assumption and integrating $sL_{\mathcal H}\|\mathbf d\|_2^2$ from zero
+to one proves \eqref{eq:nonlinear-remainder}. The precision in \eqref{eq:gn-covariance} is the sum of the
+positive-definite matrix $\boldsymbol\Sigma^{-1}$ and a positive-semidefinite Gauss--Newton term, so its
+inverse is positive definite.
+\end{proof}
+
+Equation~\eqref{eq:nonlinear-remainder} quantifies the second-order local error of the nonlinear Gaussian
+approximation used in the modal experiment.

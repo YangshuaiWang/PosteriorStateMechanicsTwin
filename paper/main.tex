@@ -1,91 +1,147 @@
-\documentclass[11pt]{article}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,amsfonts}
+\documentclass[final,3p,times]{elsarticle}
+
+\journal{Comput. Methods Appl. Mech. Engrg.}
+\biboptions{sort&compress}
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{geometry}
-\usepackage{natbib}
 \usepackage{xcolor}
-\usepackage{hyperref}
-\geometry{margin=1in}
-\graphicspath{{figures/}{../results/e1_heat1d/figures/}{../results/e2_chip2d/figures/}{../results/e3_composite2d/figures/}{../results/ablations/figures/}{../results/phase2_verification/figures/}}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+\makeatletter
+\pdfstringdefDisableCommands{%
+  \def\corref#1{}%
+  \def\cnotenum#1{}%
+  \def\@corref#1{}%
+}
+\makeatother
+\graphicspath{{figures/}{../results/e1_heat1d/figures/}{../results/e2_chip2d/figures/}{../results/e3_composite2d/figures/}{../results/e4_mixedbc1d/figures/}{../results/e5_lshape_eigen/figures/}{../results/e6_elasticity_fem/figures/}{../results/e7_complex_mechanics/figures/}{../results/e8_elasticity3d/figures/}{../results/e9_nonlinear_modal/figures/}{../results/e10_nonlinear_field/figures/}{../results/e11_nonlinear_continuum/figures/}{../results/e12_structured_covariance/figures/}{../results/e14_representation_handoff/figures/}{../results/e15_mechanics_handoff/figures/}{../results/e15_band_sensitivity/figures/}{../results/e15_adaptive_enrichment/figures/}{../results/ablations/figures/}{../results/phase2_verification/figures/}}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\N}{\mathcal{N}}
-\newcommand{\kp}{\kappa}
 \newcommand{\sigq}{\sigma_Q}
 \newcommand{\Phimat}{\Phi}
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 
-\title{A Closed-Form Recursive Bayesian Random-Feature Method\\for Physics-Based Digital Twins}
-\author{(authors withheld for review)}
-\date{\today}
+\makeatletter
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \let\@oddfoot\@empty
+  \let\@evenfoot\@empty}
+\makeatother
 
 \begin{document}
-\maketitle
+
+\begin{frontmatter}
+
+\title{Posterior-state mechanics digital twins: sensor-calibrated interface covariance
+transport across changing representations}
+
+\author[inst1]{Jiale Linghu}
+\author[inst2]{Yangshuai Wang\corref{cor1}}
+\ead{yswang@nus.edu.sg}
+
+\address[inst1]{School of Mathematics and Statistics, Xidian University,
+Xi'an 710126, Shaanxi, China}
+\address[inst2]{Department of Mathematics, National University of Singapore,
+10 Lower Kent Ridge Road, Singapore 119076, Singapore}
+
+\cortext[cor1]{Corresponding author}
 
 \begin{abstract}
-We present a closed-form, recursive, function-space Bayesian assimilation engine for physics-based
-digital twins, built on a PDE-consistent random-feature representation. Within a space--time block
-partition, the field is represented in a random-feature basis whose linear weights admit a
-\emph{closed-form Gaussian posterior obtained by QR factorisation}---a function-space square-root
-information filter. The posterior \emph{covariance} (not merely the state) is propagated block to
-block with a mandatory process-noise inflation $\sigq$; sensor data are assimilated online by rank-one
-updates at $O(M^2)$ cost without re-factorisation; the PDE parameter is calibrated by a one-step-ahead
-\emph{prequential} predictive likelihood; and a \emph{single} standardised innovation statistic is
-reused for calibration, assimilation and monitoring/gating. The engine therefore delivers online,
-field-level uncertainty quantification and anomaly gating for digital twins without ensembles and
-without non-convex training. On a controlled 1D heat benchmark the closed-form posterior is
-near-orthogonal (condition number $\approx 1.00$), recovers the diffusivity with the truth inside the
-$95\%$ interval, attains $92.3\%$ empirical coverage of its nominal $95\%$ credible bands, and---once
-$\sigq$ is calibrated---uses innovation gating to reduce the field error caused by a drifting sensor by
-roughly $8\times$. On a 2D chip thermal twin with sparse sensors the engine reconstructs the field to
-$1.6\%$ relative $L_2$ with $96.3\%$ coverage, calibrates the diffusivity and source intensities,
-detects and isolates both a drifting sensor and an \emph{unmodelled} hot spot, forecasts a
-max-temperature exceedance risk, and remains numerically stable over a long $40$-block horizon. We
-state scope boundaries explicitly: the engine is linear--Gaussian with a fixed basis, and we do not
-claim to be the first random-feature PDE solver, the first block time-marching scheme, or the first
-Bayesian digital twin---our contribution is the specific synthesis and its computational form.
+Mechanics digital twins must propagate field uncertainty when their reduced representation changes, yet a
+single covariance inflation cannot distinguish interface model discrepancy from error in the retained
+subspace. We formulate a posterior-state twin that transfers a Gaussian partial-differential-equation or
+finite-element field posterior between blockwise representations. A low-rank spatial covariance with a
+positive diagonal floor is selected solely from commissioning sensor innovations by prequential likelihood,
+applied on the interface before projection, and transported by an information-equivalent inverse-square-root
+action. On a three-dimensional finite-element cantilever, structured transport achieves near-nominal
+coverage with $48\%$ narrower intervals and $42\%$ lower field error than a sensor-calibrated scalar model,
+improving both negative log predictive density and field error in all 30 held-out realisations. A
+component-aware kernel also recovers the generating displacement-component scaling without reference fields.
+When discrepancy reaches unrepresented modes, scalar inflation conceals truncation through over-dispersion,
+whereas the structured model exposes under-representation. We therefore add sensor-selected representation
+enrichment: across 20 commissioning repetitions, predictive likelihood selects the 40-mode
+representation rather than the 30- or 34-mode alternatives every time. On independent trajectories, the
+enriched twin reduces field error by $54\%$ and interval width by $43\%$ relative to a
+fixed-ROM modal Kalman filter, while improving predictive density in 19 of 20 repetitions. At 8192 interface
+degrees of freedom, low-rank transport is $267$ times faster and uses $256$ times less storage than dense
+whitening, with relative Gaussian-information error below $10^{-9}$. Thus structured covariance transport
+and evidence-triggered enrichment maintain a calibrated field posterior across representation
+changes. Exact recursive claims apply to linear--Gaussian coefficient models; nonlinear extensions are
+reported separately.
 \end{abstract}
+
+\begin{keyword}
+Digital twin \sep Covariance transport \sep Sequential data assimilation \sep
+Uncertainty quantification \sep Computational mechanics
+\end{keyword}
+
+\end{frontmatter}
 
 \section{Introduction}\label{sec:intro}
 \input{sections/introduction}
 
-\section{Method}\label{sec:method}
+\section{Posterior-state formulation and covariance transport}\label{sec:method}
 \input{sections/method}
 
-\section{Discussion of properties}\label{sec:properties}
+\section{Algebraic properties and mechanics interpretation}\label{sec:properties}
 \input{sections/properties}
 
-\section{Numerical results}\label{sec:results}
+\section{Numerical evidence}\label{sec:results}
 \input{sections/results}
 
-\section{Limitations and scope}\label{sec:limitations}
+\section{Discussion and conclusion}\label{sec:limitations}\label{sec:conclusion}
 \input{sections/limitations}
 
-\section{Conclusion}\label{sec:conclusion}
-\input{sections/conclusion}
+\section*{Data and code availability}
+% TODO before submission: create the Zenodo archive from the tagged submission commit and paste its DOI
+% below, replacing the placeholder. CMAME reviewers increasingly expect an accessible archive at
+% submission rather than a promise at acceptance.
+The source code, configuration files, fixed random seeds and the scripts that regenerate every figure and
+table in this paper are available in a public
+\href{https://github.com/linghujiale/DigtalTwin}{repository}. An archived snapshot of the
+submission version, including the generated numerical data, is deposited at
+Zenodo (DOI: \texttt{10.5281/zenodo.XXXXXXX}). Each experiment is reproduced by a single documented
+command, and all reported quantities are read from the machine-written metrics files produced by those
+commands.
 
-\section*{Reproducibility and code availability}
-Every experiment is driven by a versioned YAML configuration and an explicit random seed; each run
-writes a JSON record stamping the configuration hash, seed and timestamp, and all figures are
-regenerated from those records. The 1D benchmark (\texttt{e1\_heat1d}), the 2D chip twin
-(\texttt{e2\_chip2d}), the composite generality study (\texttt{e3\_composite2d}), the baseline suite and
-the ablations each run by a single reproducible command. For reimplementation, the key engine settings
-are: E1 uses $M=12$ PDE-exact features over $5$ blocks with $2M{+}1=25$ interface nodes per block
-boundary and Tikhonov ridge $\lambda=10^{-6}$; E2 uses $K=8$ modes per dimension ($64$ homogeneous modes
-plus $2$ analytic source columns, $M=66$) with a $17\times17=289$-point interface grid and
-$\lambda=10^{-7}$. Both use a monitoring gate $|z|=3$ and a process-noise inflation
-$\sigq=5\times10^{-3}$ that is \emph{selected by maximising the prequential one-step-ahead predictive
-log-likelihood on the commissioning data} (Section~\ref{sec:uqabl}), not hand-tuned on the reported
-metrics. Source, configurations and the claims-to-evidence map (Table~\ref{tab:claims}) accompany the
-manuscript.
+\section*{CRediT (Contributor Roles Taxonomy) authorship contribution statement}
+Jiale Linghu: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data
+curation, Visualization, Writing--original draft. Yangshuai Wang: Conceptualization, Methodology,
+Supervision, Project administration, Writing--review and editing.
 
-\appendix
-\section{Claims-to-evidence map}\label{app:claims}
-\input{sections/claims_map}
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported
+in this paper.
 
-\bibliographystyle{plainnat}
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the
+public, commercial or not-for-profit sectors.
+
+\FloatBarrier
+
+% \section*{References}
+\bibliographystyle{elsarticle-num}
 \bibliography{refs}
 
 \end{document}

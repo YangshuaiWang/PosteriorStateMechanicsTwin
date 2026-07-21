@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or its generated data, please cite the associated manuscript and archived release."
+title: "Posterior-state mechanics digital twins: code and numerical data"
+type: software
+authors:
+  - family-names: Linghu
+    given-names: Jiale
+  - family-names: Wang
+    given-names: Yangshuai
+repository-code: "https://github.com/linghujiale/DigtalTwin"
+license: MIT
+version: 1.0.0
+date-released: 2026-07-21
+keywords:
+  - digital twin
+  - covariance transport
+  - computational mechanics
+  - uncertainty quantification
+

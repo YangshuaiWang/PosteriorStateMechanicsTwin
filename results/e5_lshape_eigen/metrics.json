@@ -1,0 +1,134 @@
+{
+  "timestamp": "2026-06-26T16:33:55",
+  "git_commit": "18abd54",
+  "seed": 20260618,
+  "config_hash": "999899d360f8",
+  "config": {
+    "name": "e5_lshape_eigen",
+    "seed": 20260618,
+    "domain": {
+      "n_side": 31,
+      "cut": 0.55
+    },
+    "problem": {
+      "kappa_true": 0.05,
+      "T": 0.5,
+      "n_truth_modes": 24,
+      "truth_coeffs": [
+        10.0,
+        -6.0,
+        4.0,
+        3.0,
+        -2.0,
+        1.5,
+        -1.0,
+        0.7
+      ]
+    },
+    "engine": {
+      "M": 24,
+      "lam": 1e-07,
+      "ic_sigma": 0.001
+    },
+    "sensors": {
+      "n_sensors": 18,
+      "times": [
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5
+      ],
+      "noise": 0.01
+    },
+    "calibration": {
+      "bounds": [
+        0.02,
+        0.1
+      ],
+      "n_grid": 41
+    },
+    "uq": {
+      "coverage_nominal": 0.95,
+      "query_times": [
+        0.15,
+        0.3,
+        0.5
+      ]
+    },
+    "output_dir": "results/e5_lshape_eigen"
+  },
+  "metrics": {
+    "name": "e5_lshape_eigen",
+    "domain": {
+      "type": "L-shaped finite-difference Dirichlet domain",
+      "n_side": 31,
+      "cut": 0.55,
+      "n_nodes": 765
+    },
+    "operator_basis": {
+      "M": 24,
+      "n_truth_modes": 24,
+      "first_eigenvalues": [
+        31.634949323707666,
+        54.798819135632876,
+        73.12346633418764,
+        111.7574291094521,
+        112.5733943147655,
+        142.1363981451563,
+        154.2734844200909,
+        184.15189000277368
+      ],
+      "condition_number": 1.0013077148989906
+    },
+    "calibration": {
+      "kappa_true": 0.05,
+      "kappa_hat": 0.050462631807890096,
+      "ci95": [
+        0.05008,
+        0.05088
+      ],
+      "truth_in_ci": false,
+      "loglik": 573.3508245696479
+    },
+    "field": {
+      "fixed_kappa": {
+        "coverage95": 0.026579520697167756,
+        "nlpd": 1105.6292273411393,
+        "rel_L2": {
+          "0.15": 0.0031416771212549664,
+          "0.3": 0.005497369232276588,
+          "0.5": 0.008308181030210558
+        },
+        "rel_L2_final": 0.008308181030210558
+      },
+      "kappa_marginalized": {
+        "coverage95": 1.0,
+        "nlpd": -5.334885898101041,
+        "rel_L2_pooled": 0.004995397951455931,
+        "rel_L2_final": 0.008325415822632234,
+        "n_kappa_support": 12,
+        "kappa_support": [
+          0.049600000000000005,
+          0.05136
+        ]
+      }
+    },
+    "innovation": {
+      "mean": 0.0712768577891233,
+      "std": 0.9983965904698081,
+      "n": 180
+    },
+    "sensors": {
+      "n_sensors": 18,
+      "n_observations": 180,
+      "noise": 0.01
+    },
+    "runtime_s": 7.067959547042847
+  }
+}

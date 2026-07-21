@@ -1,0 +1,26 @@
+name: cwru_bearing_external_sensor_stream
+seed: 20260629
+output_dir: results/realdata/cwru_bearing
+data_dir: data/external/cwru
+dataset:
+  normal_0hp:
+    label: Normal bearing, 0 hp
+    filename: 97.mat
+    urls:
+      - https://engineering.case.edu/sites/default/files/97.mat
+  inner_007_0hp:
+    label: Inner-race fault, 0.007 inch, 0 hp
+    filename: 105.mat
+    urls:
+      - https://engineering.case.edu/sites/default/files/105.mat
+signal:
+  channel_suffix: DE_time
+  sample_rate_hz: 12000
+  train_samples: 12000
+  test_samples: 8000
+  skip_samples: 1200
+ar_monitor:
+  order: 24
+  ridge: 1.0e-4
+  gate: 3.0
+  event_window_samples: 400

@@ -55,6 +55,7 @@ class EngineConfig:
     sigma_Q: float = 1e-3           # process / model-error inflation (mandatory)
     gate: Optional[float] = None    # |z| gate; None = assimilate all
     n_interface: int = 0            # interface nodes for propagation (0 -> 2*M+1 interior)
+    interface_covariance: object | None = None  # optional structured/dense replacement for sigma_Q^2 I
 
 
 @dataclass
@@ -108,8 +109,11 @@ class RecursiveTwin:
                 Phi_ic = feats.phi(ic.x, t_ic)             # at anchor -> sine block
                 asm.add(Phi_ic, ic.u0, ic.sigma, tag="ic")
             else:
+                covariance_spec = cfg.interface_covariance
+                if covariance_spec is None:
+                    covariance_spec = cfg.sigma_Q
                 A_ic, b_ic = propagate_block(post, feats_prev, feats,
-                                             X_iface, blk.t0, cfg.sigma_Q)
+                                             X_iface, blk.t0, covariance_spec)
                 asm.add(A_ic, b_ic, sigma=1.0, tag="propagated_ic")
 
             asm.add_tikhonov(cfg.lam)

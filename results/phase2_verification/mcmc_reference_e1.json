@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-06-30T16:41:25",
+  "experiment": "E1 kappa MH-MCMC reference with conditional Gaussian field posterior",
+  "seed": 20260616,
+  "mcmc": {
+    "n_steps": 12000,
+    "burn": 2000,
+    "thin": 5,
+    "proposal": 0.0008,
+    "acceptance_rate": 0.5870833333333333,
+    "kappa_mean": 0.05078809247329788,
+    "kappa_sd": 0.000553932435242109,
+    "kappa_ci95": [
+      0.049638499013958066,
+      0.051890600455388985
+    ],
+    "kappa_hat_profile": 0.05078990032449522,
+    "profile_ci95": [
+      0.0497525,
+      0.0518
+    ],
+    "kappa_true": 0.05
+  },
+  "field_scores": {
+    "fixed_kappa_gaussian": {
+      "coverage95": 0.9226804123711341,
+      "nlpd": -4.500899267852926,
+      "rel_L2": 0.003802572569988364
+    },
+    "mcmc_mixture": {
+      "coverage95": 1.0,
+      "nlpd": -4.608877787836354,
+      "rel_L2": 0.003715924008776753
+    },
+    "n_mixture_samples": 400
+  },
+  "runtime_s": 78.6544120311737
+}

@@ -1,0 +1,259 @@
+{
+  "timestamp": "2026-07-20T17:39:52",
+  "git_commit": "18abd54",
+  "seed": 20260627,
+  "config_hash": "f686b95cd515",
+  "config": {
+    "name": "e7_complex_mechanics",
+    "seed": 20260627,
+    "output_dir": "results/e7_complex_mechanics",
+    "mesh": {
+      "nx": 72,
+      "ny": 24,
+      "length": 4.0,
+      "height": 1.4,
+      "holes": [
+        {
+          "cx": 2.05,
+          "cy": 0.7,
+          "radius": 0.22
+        }
+      ]
+    },
+    "material": {
+      "young_true": 1.0,
+      "nu": 0.3,
+      "density": 1.0,
+      "thickness": 1.0
+    },
+    "problem": {
+      "modal_coeffs": [
+        0.038,
+        -0.027,
+        0.021,
+        0.015,
+        -0.012,
+        0.01,
+        0.008,
+        -0.006,
+        0.005,
+        -0.004,
+        0.0035,
+        -0.003
+      ]
+    },
+    "engine": {
+      "M": 40,
+      "truth_modes": 90,
+      "lam": 1e-08,
+      "ic_sigma": 0.00052
+    },
+    "sensors": {
+      "n_sensors": 40,
+      "components": [
+        "ux",
+        "uy"
+      ],
+      "commissioning_times": [
+        0.18,
+        0.32,
+        0.46,
+        0.6,
+        0.74,
+        0.88,
+        1.02,
+        1.16,
+        1.3,
+        1.44,
+        1.58,
+        1.72,
+        1.86,
+        2.0,
+        2.14,
+        2.28
+      ],
+      "noise": 0.0016
+    },
+    "calibration": {
+      "bounds": [
+        0.7,
+        1.3
+      ],
+      "n_grid": 37,
+      "n_fine": 301
+    },
+    "uq": {
+      "query_times": [
+        0.42,
+        0.84,
+        1.26,
+        1.68,
+        2.1
+      ],
+      "coverage_nominal": 0.95
+    },
+    "damage": {
+      "time": 2.8,
+      "center": [
+        2.45,
+        1.02
+      ],
+      "rx": 0.44,
+      "ry": 0.24,
+      "stiffness_ratio": 0.1
+    },
+    "monitoring": {
+      "times": [
+        2.34,
+        2.48,
+        2.62,
+        2.76,
+        2.9,
+        3.04,
+        3.18,
+        3.32,
+        3.46,
+        3.6,
+        3.74,
+        3.88,
+        4.02,
+        4.16,
+        4.3,
+        4.44,
+        4.58,
+        4.72,
+        4.86,
+        5.0,
+        5.14,
+        5.28,
+        5.42,
+        5.56,
+        5.7,
+        5.84
+      ],
+      "gate": 3.0,
+      "localization_window": 0.84
+    },
+    "figures": {
+      "deformation_scale": 2.2
+    }
+  },
+  "metrics": {
+    "name": "e7_complex_mechanics",
+    "mesh": {
+      "nodes": 1791,
+      "elements": 3359,
+      "free_dofs": 3532,
+      "modes": 40,
+      "truth_modes": 90,
+      "hole_count": 1,
+      "damaged_elements": 199
+    },
+    "calibration": {
+      "young_true": 1.0,
+      "young_hat": 0.9937705532194332,
+      "ci95": [
+        0.978,
+        1.008
+      ],
+      "truth_in_ci": true,
+      "loglik": 6381.818456953825
+    },
+    "field": {
+      "fixed_young": {
+        "coverage95": 0.7664779161947904,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.31693091732729334,
+            "0.80": 0.5645526613816535,
+            "0.90": 0.6815402038505096,
+            "0.95": 0.7664779161947904,
+            "0.99": 0.9172140430351076
+          },
+          "rms_z": 1.524358471481481,
+          "mad_z": 1.095334992005136,
+          "mean_halfwidth_95": 7.155787008879685e-05,
+          "median_sigma": 3.553726663782313e-05,
+          "dispersion_ratio": 1.524358471481481
+        },
+        "nlpd": -8.18534705924905,
+        "rel_L2": {
+          "0.42": 0.002275946176194748,
+          "0.84": 0.003618596303054271,
+          "1.26": 0.0035762233814455023,
+          "1.68": 0.004578085518937821,
+          "2.1": 0.004297010341621877
+        },
+        "rel_L2_final": 0.004297010341621877
+      },
+      "young_marginalized": {
+        "coverage95": 0.9075877689694224,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.4072480181200453,
+            "0.80": 0.7330690826727067,
+            "0.90": 0.8403737259343148,
+            "0.95": 0.9075877689694224,
+            "0.99": 0.9809739524348811
+          },
+          "rms_z": 1.1514907548166424,
+          "mad_z": 0.8239261241684935,
+          "mean_halfwidth_95": 9.842897644311979e-05,
+          "median_sigma": 4.609420454735533e-05,
+          "dispersion_ratio": 1.1514907548166424
+        },
+        "nlpd": -8.42412091235818,
+        "rel_L2_pooled": 0.003664455515048828,
+        "rel_L2_final": 0.004274560883895486,
+        "young_support": [
+          0.962,
+          1.026
+        ],
+        "n_young_support": 33
+      }
+    },
+    "innovation": {
+      "mean": 0.013971193523511755,
+      "std": 1.032073207480464,
+      "n": 1280
+    },
+    "monitoring": {
+      "damage_time": 2.8,
+      "stiffness_ratio": 0.1,
+      "detection_rate": 0.12840909090909092,
+      "event_time_detection_rate": 0.8636363636363636,
+      "first_detection_delay": 0.10000000000000009,
+      "false_alarm_rate": 0.003125,
+      "max_abs_z_pre": 3.2693569283139268,
+      "max_abs_z_post": 10.737710701146709,
+      "accepted_fraction_post": 0.8715909090909091,
+      "localization_distance": 0.6617914333342244,
+      "localization_distance_normalized": 0.15615934363098796,
+      "best_localization_score": 1.2758609214612462
+    },
+    "conditioning": {
+      "posterior_condition": 1.4268736809751374,
+      "first_eigenvalues": [
+        0.006637758219192863,
+        0.1416211949317467,
+        0.14545425849133994,
+        0.5383611754731997,
+        1.2412113465024963,
+        1.386300647769961,
+        2.291314746438448,
+        2.474756775237081
+      ]
+    },
+    "sensors": {
+      "n_nodes": 40,
+      "n_dofs": 80,
+      "components": [
+        "ux",
+        "uy"
+      ],
+      "n_commissioning_observations": 1280,
+      "noise": 0.0016
+    },
+    "runtime_s": 21.372230052947998
+  }
+}

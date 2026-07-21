@@ -1,0 +1,87 @@
+{
+  "timestamp": "2026-07-20T17:15:06",
+  "git_commit": "18abd54",
+  "seed": 20260629,
+  "config_hash": "5d808489cf89",
+  "config": {
+    "name": "cwru_bearing_external_sensor_stream",
+    "seed": 20260629,
+    "output_dir": "results/realdata/cwru_bearing",
+    "data_dir": "data/external/cwru",
+    "dataset": {
+      "normal_0hp": {
+        "label": "Normal bearing, 0 hp",
+        "filename": "97.mat",
+        "urls": [
+          "https://engineering.case.edu/sites/default/files/97.mat"
+        ]
+      },
+      "inner_007_0hp": {
+        "label": "Inner-race fault, 0.007 inch, 0 hp",
+        "filename": "105.mat",
+        "urls": [
+          "https://engineering.case.edu/sites/default/files/105.mat"
+        ]
+      }
+    },
+    "signal": {
+      "channel_suffix": "DE_time",
+      "sample_rate_hz": 12000,
+      "train_samples": 12000,
+      "test_samples": 8000,
+      "skip_samples": 1200
+    },
+    "ar_monitor": {
+      "order": 24,
+      "ridge": 0.0001,
+      "gate": 3.0,
+      "event_window_samples": 400
+    }
+  },
+  "metrics": {
+    "name": "cwru_bearing_external_sensor_stream",
+    "dataset": {
+      "normal_0hp": {
+        "label": "Normal bearing, 0 hp",
+        "file": "data/external/cwru/97.mat",
+        "source": "cached",
+        "channel": "X097_DE_time",
+        "n_samples": 243938,
+        "rpm": 1796.0
+      },
+      "inner_007_0hp": {
+        "label": "Inner-race fault, 0.007 inch, 0 hp",
+        "file": "data/external/cwru/105.mat",
+        "source": "cached",
+        "channel": "X105_DE_time",
+        "n_samples": 121265,
+        "rpm": 1797.0
+      }
+    },
+    "sample_rate_hz": 12000,
+    "monitor": {
+      "model": "AR(24) ridge",
+      "train_samples": 12000,
+      "test_samples_per_condition": 8000,
+      "gate": 3.0,
+      "innovation_sigma_train": 0.11415122335544123,
+      "normal_false_alarm_rate": 0.002382146439317954,
+      "fault_detection_rate": 0.946,
+      "normal_event_false_alarm_rate": 0.45,
+      "fault_event_detection_rate": 1.0,
+      "first_fault_alarm_delay_samples": 0,
+      "first_fault_alarm_delay_s": 0.0,
+      "normal_median_abs_z": 0.6814727182539987,
+      "fault_median_abs_z": 29.802675820259253,
+      "normal_p95_abs_z": 1.9938639283558446,
+      "fault_p95_abs_z": 121.82041772834856,
+      "max_abs_z_fault": 294.62736463472027,
+      "auc_abs_z": 0.9860160481444333
+    },
+    "runtime_s": 0.032273292541503906,
+    "figures": [
+      "/Users/yswang/Dropbox (Personal)/Digital Twin 2/Digital Twin/results/realdata/cwru_bearing/figures/cwru_bearing_innovation.png",
+      "/Users/yswang/Dropbox (Personal)/Digital Twin 2/Digital Twin/results/realdata/cwru_bearing/figures/cwru_bearing_innovation.pdf"
+    ]
+  }
+}

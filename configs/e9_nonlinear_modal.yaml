@@ -1,0 +1,42 @@
+name: e9_nonlinear_modal_mechanics
+seed: 20260630
+output_dir: results/e9_nonlinear_modal
+
+mesh:
+  nx: 32
+  ny: 8
+  length: 4.0
+  height: 1.0
+
+material:
+  young_true: 1.0
+  nu: 0.30
+  density: 1.0
+  thickness: 1.0
+
+problem:
+  modes: 6
+  modal_coeffs: [0.055, -0.034, 0.022, 0.016, -0.012, 0.009]
+  modal_velocities: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  damping_ratio: 0.015
+  cubic_stiffness: [2.0, 2.8, 3.6, 4.4, 5.2, 6.0]
+  coupling_stiffness: 1.10
+
+inference:
+  prior_sigma: 0.08
+  finite_difference_step: 2.0e-4
+  max_gn_iter: 5
+  damping: 0.85
+
+sensors:
+  n_sensors: 18
+  component: uy
+  commissioning_times: [0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 3.25, 3.50, 3.75]
+  noise: 1.2e-3
+
+uq:
+  query_times: [0.60, 1.20, 1.80, 2.40, 3.00, 3.60, 4.20]
+  coverage_nominal: 0.95
+
+figures:
+  trace_time_max: 4.8

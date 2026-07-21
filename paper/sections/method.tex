@@ -1,75 +1,846 @@
-\subsection{Time partition and field representation}
-Partition $[0,T]$ into blocks $I_n=[t_{n-1},t_n]$. On block $n$ the field is a random-feature expansion
-\begin{equation}
-  u_n(x,t)=\Phimat_n(x,t;\theta)\,c_n=\sum_{j=1}^{M}c_{n,j}\,\phi_{n,j}(x,t;\theta),
-\end{equation}
-with weights $c_n\in\R^M$ and features $\phi_{n,j}$ parameterised by the PDE parameter $\theta$.
+\noindent
+The recursive state of the digital twin is a probability distribution over the physical field. Sparse
+measurements update its coefficient distribution, and block-interface constraints transfer the resulting
+field mean and covariance to the representation used in the next time interval. This section defines the
+field representation, Gaussian update, structured covariance transfer, parameter calibration, monitoring
+statistics and computational implementation.
 
-\paragraph{PDE-exact features.} When constructible, we use features that satisfy the PDE and boundary
-conditions \emph{exactly}, removing PDE-collocation and BC rows from the assembly and dramatically
-improving conditioning. For the 1D heat equation $\partial_t u=\kp\,\partial_{xx}u$ with $u(0,t)=u(1,t)=0$,
+\subsection{Blockwise field representation and posterior state}
+Let $\Omega\subset\mathbb R^{d_x}$ be the spatial domain, let
+$\mathbf u:\Omega\times[0,T]\to\mathbb R^{d_u}$ denote the field, and let
+
+\[
+  0=t_0<t_1<\cdots<t_{N_b}=T
+\]
+partition the observation interval into $N_b$ blocks. We set
+$I_n=[t_{n-1},t_n)$ for $n<N_b$ and $I_{N_b}=[t_{N_b-1},T]$. On block $I_n$, the retained
+$M$-dimensional representation is
+
 \begin{equation}
-  \phi_j(x,t;\kp)=\sin(k_j\pi x)\,\exp\!\big\{-\kp(k_j\pi)^2(t-t_{n-1})\big\},
+  \mathbf u_n(\mathbf x,t)
+  =\sum_{j=1}^{M}c_{n,j}\boldsymbol\phi_{n,j}^{\theta}(\mathbf x,t)
+  =\boldsymbol\Phi_n^{\theta}(\mathbf x,t)\mathbf c_n,
+  \qquad (\mathbf x,t)\in\Omega\times I_n,
+  \label{eq:block-representation}
+\end{equation}
+where $\boldsymbol\phi_{n,j}^{\theta}:\Omega\times I_n\to\mathbb R^{d_u}$ is the $j$th basis field,
+$\boldsymbol\Phi_n^{\theta}=[\boldsymbol\phi_{n,1}^{\theta},\ldots,
+\boldsymbol\phi_{n,M}^{\theta}]\in\mathbb R^{d_u\times M}$ is its pointwise basis matrix,
+$\mathbf c_n=(c_{n,1},\ldots,c_{n,M})^\top\in\mathbb R^M$, and
+$\theta\in\Theta\subset\mathbb R^{d_\theta}$ is the physical parameter. Thermal examples have $d_u=1$;
+the mechanics examples use displacement components with $d_u=2$ or $3$.
+
+Each block begins with the Gaussian coefficient prior
+
+\begin{equation}
+  \mathbf c_n\sim
+  \mathcal N(\boldsymbol\mu_{0,n},\boldsymbol\Sigma_{0,n}),
+  \qquad
+  \boldsymbol\mu_{0,n}\in\mathbb R^M,
+  \quad
+  \boldsymbol\Sigma_{0,n}\in\mathbb R^{M\times M},
+  \quad
+  \boldsymbol\Sigma_{0,n}\succ0.
+  \label{eq:block-prior}
+\end{equation}
+
+A scalar observation indexed by $i$ and acquired at $t_i\in I_n$ is modelled as
+
+\begin{equation}
+  y_i=\ell_i\!\left(\mathbf u_n(\cdot,t_i)\right)+\varepsilon_i
+      =\mathbf a_i^\top\mathbf c_n+\varepsilon_i,
+  \qquad
+  \varepsilon_i\sim\mathcal N(0,\sigma_i^2),
+  \label{eq:observation-model}
+\end{equation}
+where $\ell_i$ is a linear functional from the field space to $\mathbb R$,
+$\mathbf a_i\in\mathbb R^M$ is defined by
+$\mathbf a_i^\top=\ell_i(\boldsymbol\Phi_n^\theta(\cdot,t_i))$, and $\sigma_i^2>0$ is the sensor-noise
+variance. The variables $\{\varepsilon_i\}$ are mutually independent and independent of the coefficient
+prior. A vector sensor contributes one scalar row for each measured component after whitening its
+measurement covariance.
+
+Let $\mathcal D_n$ collect the accepted Gaussian information assigned to block $n$. The conditional
+coefficient law is written
+
+\[
+  \mathbf c_n\mid\mathcal D_n,\theta,\boldsymbol\eta
+  \sim\mathcal N(\boldsymbol\mu_n,\boldsymbol\Sigma_n),
+\]
+where
+$\boldsymbol\eta=(d_\eta,c_\eta,\ell_\eta,r_\eta)$ comprises the independent discrepancy scale, correlated
+amplitude, spatial length scale and requested Nystr\"om dimension used in the interface covariance. The
+posterior state is
+
+\begin{equation}
+  \mathcal S_n=
+  \left(
+    \boldsymbol\Phi_n^\theta,
+    \boldsymbol\mu_n,
+    \boldsymbol\Sigma_n,
+    \theta,
+    \boldsymbol\eta
+  \right).
+  \label{eq:posterior-state}
+\end{equation}
+
+It determines the field distribution at every query location and the predictive distribution of each new
+sensor observation.
+
+\subsection{Physics-adapted and residual-feature representations}
+The representations used in the principal thermal and mechanics experiments incorporate the governing
+operator directly in their columns. Generic random features are included through a precisely scaled residual
+penalty.
+
+\paragraph{Heat-equation columns}
+For the one-dimensional heat equation on $\Omega=(0,1)$,
+
+\[
+  \partial_tu=\alpha\,\partial_{xx}u,
+  \qquad u(0,t)=u(1,t)=0,
+\]
+the thermal diffusivity is $\alpha>0$. Select wave numbers
+$\kappa_j\in\pi\mathbb N$, $j=1,\ldots,M$. The block-anchored column
+
+\begin{equation}
+  \phi_{n,j}^{\alpha}(x,t)
+  =\sin(\kappa_jx)\exp\{-\alpha\kappa_j^2(t-t_{n-1})\}
   \label{eq:exact1d}
 \end{equation}
-satisfies both exactly. For the 2D heat equation with localized Gaussian sources
-$\partial_t u=\kp\nabla^2 u+\sum_m q_m g_m(x,y)$ we combine homogeneous eigenmodes
-$\sin(k\pi x)\sin(l\pi y)\,e^{-\kp\lambda_{kl}(t-t_{n-1})}$, $\lambda_{kl}=(k\pi)^2+(l\pi)^2$, with one
-closed-form Duhamel particular-solution column per source,
-$\psi_m(x,y,t)=\sum_{kl}G^m_{kl}\,(1-e^{-\kp\lambda_{kl}(t-t_{n-1})})/(\kp\lambda_{kl})\,\sin(k\pi x)\sin(l\pi y)$,
-where $G^m_{kl}$ is the spatial projection of $g_m$. The source intensities $q_m$ thus enter as
-\emph{linear} weights and the posterior stays closed-form linear--Gaussian. When PDE-exact features are
-unavailable (e.g.\ variable-coefficient composites), we retain generic features with PDE-residual
-collocation rows, row-normalised by the per-feature operator scale $\lVert L_\theta\phi_j\rVert$ so PDE
-rows do not dominate sensor rows.
+satisfies the differential equation and both boundary conditions.
 
-\subsection{Closed-form posterior via QR (square-root information filter)}
-On each block we assemble a weighted least-squares system from whitened rows---initial condition,
-sensor observations, a Tikhonov/Gaussian prior $c_n\sim\N(0,\lambda^{-1}I)$, and PDE-residual rows only
-for non-exact features. Stacking the whitened rows into $A_n$ and right-hand side $b_n$ and taking the
-reduced QR factorisation $A_n=Q_nR_n$,
+For the two-dimensional heat equation on $\Omega=(0,1)^2$ with $N_s$ time-independent source amplitudes,
+
+\[
+  \partial_tu=\alpha\nabla^2u+
+  \sum_{m=1}^{N_s}\beta_m g_m(\mathbf x),
+\]
+
+$\beta_m\in\mathbb R$ is the amplitude and $g_m:\Omega\to\mathbb R$ is the spatial profile of source $m$.
+For $k,l\in\{1,\ldots,K\}$, set
+
+\[
+  \lambda_{kl}=(k\pi)^2+(l\pi)^2,
+  \qquad
+  G_{kl}^{(m)}=4\int_0^1\!\int_0^1
+  g_m(x,y)\sin(k\pi x)\sin(l\pi y)\,dx\,dy.
+\]
+
+The homogeneous columns are
+
+\[
+  \sin(k\pi x)\sin(l\pi y)
+  \exp\{-\alpha\lambda_{kl}(t-t_{n-1})\},
+\]
+and the unit-amplitude Duhamel response of source $m$ is
+
 \begin{equation}
-  \mu_n=R_n^{-1}Q_n^\top b_n,\qquad \Sigma_n=(R_n^\top R_n)^{-1},
+  \psi_{n,m}(x,y,t)
+  =\sum_{k=1}^{K}\sum_{l=1}^{K}G_{kl}^{(m)}
+  \frac{1-\exp\{-\alpha\lambda_{kl}(t-t_{n-1})\}}
+       {\alpha\lambda_{kl}}
+  \sin(k\pi x)\sin(l\pi y).
+  \label{eq:duhamel-source}
+\end{equation}
+
+Appending $\{\psi_{n,m}\}_{m=1}^{N_s}$ to the homogeneous columns makes the source amplitudes
+$\{\beta_m\}$ components of $\mathbf c_n$; in this representation $M=K^2+N_s$. The resulting inverse problem
+remains linear in all coefficient components.
+
+\paragraph{Operator-normalised residual features}
+Consider a linear equation $\mathcal L_\theta\mathbf u=\mathbf f$ and $N_{\mathrm R}$ residual points
+$\{(\mathbf x_r,t_r)\}_{r=1}^{N_{\mathrm R}}$. The raw residual design
+$\mathbf R_{\theta,n}\in\mathbb R^{N_{\mathrm R}\times M}$ and right-hand side
+$\mathbf f_{\mathrm R,n}\in\mathbb R^{N_{\mathrm R}}$ have entries
+
+\[
+  (\mathbf R_{\theta,n})_{r:}
+  =[\mathcal L_\theta\boldsymbol\Phi_n^\theta](\mathbf x_r,t_r),
+  \qquad
+  (\mathbf f_{\mathrm R,n})_r=\mathbf f(\mathbf x_r,t_r),
+\]
+with scalar residual components stacked when $\mathcal L_\theta\mathbf u$ is vector-valued. In the composite
+heat example, define the feature-wise operator scales
+
+\[
+  \rho_j=
+  \left[
+    \frac{1}{N_{\mathrm R}}
+    \sum_{r=1}^{N_{\mathrm R}}(\mathbf R_{\theta,n})_{rj}^2
+  \right]^{1/2},
+  \qquad
+  (\mathbf D_{\mathrm{op},n})_{jj}
+  =
+  \begin{cases}
+    \rho_j, & \rho_j\ge10^{-12},\\
+    1, & \rho_j<10^{-12}.
+  \end{cases}
+\]
+
+The operator-normalised design is
+$\widetilde{\mathbf R}_{\theta,n}=\mathbf R_{\theta,n}\mathbf D_{\mathrm{op},n}^{-1}$, and its contribution
+to the weighted least-squares objective is
+
+\begin{equation}
+  J_{\mathrm R}(\mathbf c_n)
+  =\tau_{\mathrm R}^{-2}
+  \left\|
+    \widetilde{\mathbf R}_{\theta,n}\mathbf c_n-\mathbf f_{\mathrm R,n}
+  \right\|_2^2,
+  \label{eq:residual-penalty}
+\end{equation}
+where $\tau_{\mathrm R}>0$ is the residual-penalty scale. The unnormalised residual comparison sets
+$\mathbf D_{\mathrm{op},n}=\mathbf I_M$. The reported composite and one-dimensional residual constructions
+use $\mathbf f_{\mathrm R,n}=\mathbf0$. Operator-adapted columns already satisfy their governing equation, so
+their block systems contain no residual rows.
+
+\paragraph{Finite-element modal columns}
+Let $N_h$ be the number of unconstrained finite-element displacement degrees of freedom. The mass matrix
+$\mathbf M_h\in\mathbb R^{N_h\times N_h}$ and reference stiffness matrix
+$\mathbf K_{0,h}\in\mathbb R^{N_h\times N_h}$ are symmetric positive definite after essential boundary
+conditions. The mechanics calibration parameter is the dimensionless modulus multiplier
+$\theta_E=E/E_0>0$, and
+
+\[
+  \mathbf M_h\ddot{\mathbf u}_h(t)
+  +\mathbf K_h(\theta_E)\mathbf u_h(t)=\mathbf0,
+  \qquad
+  \mathbf K_h(\theta_E)=\theta_E\mathbf K_{0,h}.
+\]
+
+Let $\delta_{jk}$ denote the Kronecker delta. The generalised eigenpairs
+$(\lambda_j,\mathbf v_j)$, ordered so that
+$0<\lambda_1\le\cdots\le\lambda_{N_h}$, solve
+
+\[
+  \mathbf K_{0,h}\mathbf v_j=\lambda_j\mathbf M_h\mathbf v_j,
+  \qquad
+  \mathbf v_j^\top\mathbf M_h\mathbf v_k=\delta_{jk},
+  \qquad j,k=1,\ldots,N_h.
+\]
+
+For a retained dimension $M<N_h$, the cosine columns are
+$\mathbf v_j\cos(\sqrt{\theta_E\lambda_j}\,t)$, $j=1,\ldots,M$. Initial-velocity uncertainty can be
+represented by the accompanying columns
+$\mathbf v_j\sin(\sqrt{\theta_E\lambda_j}\,t)/\sqrt{\theta_E\lambda_j}$.
+Thus $\mathbf c_n$ contains modal amplitudes, while
+$\boldsymbol\Phi_n^{\theta_E}\mathbf c_n$ is the finite-element displacement field.
+
+\subsection{QR posterior and sequential Gaussian update}
+Let $\mathbf S_{0,n}\in\mathbb R^{M\times M}$ be a nonsingular covariance factor satisfying
+$\boldsymbol\Sigma_{0,n}=\mathbf S_{0,n}\mathbf S_{0,n}^\top$. The prior contributes the whitened equations
+
+\[
+  \mathbf S_{0,n}^{-1}\mathbf c_n
+  =\mathbf S_{0,n}^{-1}\boldsymbol\mu_{0,n}.
+\]
+
+Initial-condition rows follow the same convention as any other data rows: a state estimate is supplied
+together with the standard deviation of its error, and the supplied estimate actually carries that error.
+In the finite-element studies the initial displacement estimate is drawn with a standard deviation equal to
+three per cent of the root-mean-square initial displacement. Declaring an uncertainty while supplying an
+exact state would make the posterior conservative by construction and would render the resulting coverage
+figures uninformative.
+
+A Gaussian Tikhonov prior with precision $\lambda_{\mathrm R}>0$ is obtained by taking
+$\boldsymbol\mu_{0,n}=\mathbf0$ and
+$\boldsymbol\Sigma_{0,n}=\lambda_{\mathrm R}^{-1}\mathbf I_M$. Sensor, initial-condition, interface and
+optional residual equations are whitened by their stated covariance factors. Stack all $N_n$ rows, including
+the prior equations, into
+
+\[
+  \mathbf A_n\in\mathbb R^{N_n\times M},
+  \quad
+  \mathbf b_n\in\mathbb R^{N_n},
+  \qquad
+  J_n(\mathbf c_n)=\|\mathbf A_n\mathbf c_n-\mathbf b_n\|_2^2.
+\]
+
+The prior makes $\mathbf A_n$ full column rank. Let
+
+\[
+  \mathbf A_n=\mathbf Q_n\mathbf R_n,
+  \qquad
+  \mathbf Q_n\in\mathbb R^{N_n\times M},
+  \quad
+  \mathbf Q_n^\top\mathbf Q_n=\mathbf I_M,
+  \quad
+  \mathbf R_n\in\mathbb R^{M\times M},
+\]
+be its reduced QR factorisation. The coefficient posterior is
+
+\begin{equation}
+  \boldsymbol\mu_n
+  =\mathbf R_n^{-1}\mathbf Q_n^\top\mathbf b_n,
+  \qquad
+  \boldsymbol\Sigma_n
+  =(\mathbf R_n^\top\mathbf R_n)^{-1}.
   \label{eq:qrpost}
 \end{equation}
-so that $u(x,t)\mid D_n\sim\N\big(\Phimat\mu_n,\ \Phimat\Sigma_n\Phimat^\top\big)$. Here $R_n$ is the
-upper-triangular square root of the information matrix $A_n^\top A_n$; carrying $R_n$ rather than forming
-the normal equations is what makes \eqref{eq:qrpost} a \emph{square-root information filter}, and is
-numerically far better conditioned.
 
-\subsection{Block-to-block covariance propagation}
-At interface nodes $X_m$ and interface time $t_n$ we evaluate the carried field
-$\bar u_m=\Phimat_m\mu_n$ and its predictive covariance
-$K_m=\Phimat_m\Sigma_n\Phimat_m^\top+\sigq^2 I$, take the Cholesky factor $K_m=L_mL_m^\top$, and feed the
-whitened initial-condition rows $L_m^{-1}\Phimat_{n+1}(X_m,t_n)\,c_{n+1}=L_m^{-1}\bar u_m$ into block
-$n+1$. The process-noise inflation $\sigq$ is \emph{mandatory}: it absorbs random-feature truncation,
-model error, unmodelled disturbance and numerical propagation error, and prevents covariance collapse /
-overconfidence. Section~\ref{sec:properties} shows it is the single knob that calibrates field-level UQ.
+Consequently,
 
-\subsection{Online rank-one update}
-For a sensor datum $y_i$ with feature row $a_i$ and current posterior $\N(\mu,\Sigma)$,
 \begin{equation}
-  \nu_i=y_i-a_i^\top\mu,\qquad s_i^2=a_i^\top\Sigma a_i+\sigma_i^2,\qquad z_i=\nu_i/s_i,
+  \mathbf u_n(\mathbf x,t)\mid\mathcal D_n,\theta,\boldsymbol\eta
+  \sim\mathcal N\!\left(
+    \boldsymbol\Phi_n^\theta(\mathbf x,t)\boldsymbol\mu_n,
+    \boldsymbol\Phi_n^\theta(\mathbf x,t)\boldsymbol\Sigma_n
+    \boldsymbol\Phi_n^\theta(\mathbf x,t)^\top
+  \right).
+  \label{eq:field-posterior}
+\end{equation}
+
+The triangular factor $\mathbf R_n$ is a square root of the coefficient precision. QR evaluates it directly
+from the whitened design and preserves the conditioning of the least-squares formulation.
+
+For streaming assimilation, suppose the current coefficient distribution is
+$\mathcal N(\boldsymbol\mu,\boldsymbol\Sigma)$ and observation $i$ has design vector $\mathbf a_i$. Define the
+innovation, its variance and its standardised value by
+
+\begin{equation}
+  \nu_i=y_i-\mathbf a_i^\top\boldsymbol\mu,
+  \qquad
+  s_i^2=\mathbf a_i^\top\boldsymbol\Sigma\mathbf a_i+\sigma_i^2,
+  \qquad
+  z_i=\nu_i/s_i.
   \label{eq:innov}
 \end{equation}
-and, if accepted, $\mu\leftarrow\mu+(\Sigma a_i/s_i^2)\nu_i$,
-$\Sigma\leftarrow\Sigma-(\Sigma a_i)(\Sigma a_i)^\top/s_i^2$, at $O(M^2)$ cost and no re-factorisation.
-Applying these updates sequentially from a prior posterior reproduces the batch QR solve including the
-same rows; we verify this by a regression test against a full re-solve.
 
-\subsection{Calibration, monitoring, decision}
-\paragraph{Calibrate.} For a candidate $\theta$ we rebuild the features, replay the recursion, and
-accumulate the one-step-ahead \emph{prequential} log-likelihood
+An accepted observation gives the Gaussian rank-one update
+
 \begin{equation}
-  \log p(y_{1:N}\mid\theta)=\sum_i\log\N\big(\nu_i(\theta);0,s_i^2(\theta)\big)
-  =-\tfrac12\sum_i\Big[\log s_i^2(\theta)+\nu_i^2(\theta)/s_i^2(\theta)\Big]+\text{const},
+  \boldsymbol\mu^+
+  =\boldsymbol\mu+\frac{\boldsymbol\Sigma\mathbf a_i}{s_i^2}\nu_i,
+  \qquad
+  \boldsymbol\Sigma^+
+  =\boldsymbol\Sigma-
+  \frac{(\boldsymbol\Sigma\mathbf a_i)(\boldsymbol\Sigma\mathbf a_i)^\top}{s_i^2}.
+  \label{eq:rankone-update}
 \end{equation}
-setting $\hat\theta=\arg\max_\theta\log p(y_{1:N}\mid\theta)$ (a 1D scan with parabolic refinement; a
-profile-likelihood drop of $1.92$ gives a $95\%$ interval). A dense \emph{commissioning} regime
-calibrates $\theta$; a sparse \emph{online} regime then assimilates.
-\paragraph{Monitor.} We gate on the same $z_i$: $|z_i|\le 3\Rightarrow$ assimilate;
-$|z_i|>3\Rightarrow$ alarm and reject/down-weight. A tabular CUSUM on the standardised innovations and
-per-sensor / spatial innovation statistics provide drift detection and fault isolation.
-\paragraph{Decide.} Decisions act at the data level (reject/down-weight/flag a sensor), the model level
-(recalibrate $\theta$, inflate $\sigq$), and the asset level via the closed-form exceedance probability
-$\mathbb P(u(x,t+\Delta t)>u_{\mathrm{crit}}\mid D_t)$ from the Gaussian predictive.
+
+For a fixed basis, parameter value, noise model and accepted row set, sequential application of
+\eqref{eq:rankone-update} yields the QR posterior in \eqref{eq:qrpost}.
+
+\subsection{Structured covariance transport between representations}
+At time $t_n$, let $\boldsymbol\Phi_{\mathrm I,n}\in\mathbb R^{m_{\mathrm I}\times M}$ be the matrix obtained
+by evaluating and stacking the selected scalar field components at the interface nodes. Thus
+$m_{\mathrm I}$ is the total number of interface degrees of freedom, including component stacking in vector
+mechanics. The field moments transferred from block $n$ are
+
+\[
+  \bar{\mathbf u}_{\mathrm I,n}
+  =\boldsymbol\Phi_{\mathrm I,n}\boldsymbol\mu_n,
+  \qquad
+  \mathbf C_{\mathrm I,n}
+  =\boldsymbol\Phi_{\mathrm I,n}\boldsymbol\Sigma_n
+   \boldsymbol\Phi_{\mathrm I,n}^\top
+   +\mathbf Q_{\boldsymbol\eta},
+\]
+where $\bar{\mathbf u}_{\mathrm I,n}\in\mathbb R^{m_{\mathrm I}}$ and
+$\mathbf C_{\mathrm I,n}\in\mathbb R^{m_{\mathrm I}\times m_{\mathrm I}}$. The structured interface
+model-error covariance is
+
+\begin{equation}
+  \mathbf Q_{\boldsymbol\eta}
+  =d_\eta^2\mathbf I_{m_{\mathrm I}}
+   +\mathbf U_{\boldsymbol\eta}\mathbf U_{\boldsymbol\eta}^\top,
+  \qquad
+  \boldsymbol\eta=(d_\eta,c_\eta,\ell_\eta,r_\eta),
+  \label{eq:structured-Q}
+\end{equation}
+where $d_\eta>0$ is the independent discrepancy standard deviation, $c_\eta\ge0$ is the correlated
+discrepancy amplitude, $\ell_\eta>0$ is the spatial length scale, and $r_\eta\in\mathbb N_0$ is the requested
+Nystr\"om landmark dimension. The scalar interface model is recovered with $c_\eta=0$ and
+$d_\eta=\sigma_{\mathrm I}$.
+
+The Nystr\"om construction uses the radial-basis kernel
+$k_\eta(\mathbf x,\mathbf x')=
+\exp[-\|\mathbf x-\mathbf x'\|_2^2/(2\ell_\eta^2)]$. Let
+$\widetilde r_\eta=0$ when $c_\eta r_\eta=0$, and otherwise let
+$\widetilde r_\eta=\min\{r_\eta,m_{\mathrm I}\}$. For $\widetilde r_\eta>0$, landmarks are selected
+deterministically by farthest-point sampling, beginning at the interface point nearest the centroid. Let
+$\mathbf C_{\mathrm{IL}}\in\mathbb R^{m_{\mathrm I}\times\widetilde r_\eta}$ be the interface-to-landmark
+kernel matrix and let
+$\mathbf K_{\mathrm{LL}}\in\mathbb R^{\widetilde r_\eta\times\widetilde r_\eta}$ be the landmark kernel
+matrix. With
+
+\[
+  \mathbf L_{\mathrm{LL}}\mathbf L_{\mathrm{LL}}^\top
+  =\mathbf K_{\mathrm{LL}}+10^{-10}\mathbf I_{\widetilde r_\eta},
+\]
+the implemented factor is
+
+\begin{equation}
+  \mathbf U_{\boldsymbol\eta}
+  =c_\eta\mathbf C_{\mathrm{IL}}\mathbf L_{\mathrm{LL}}^{-\top}
+  \in\mathbb R^{m_{\mathrm I}\times\widetilde r_\eta}.
+  \label{eq:nystrom-factor}
+\end{equation}
+
+\paragraph{Component-aware discrepancy}
+For a vector field the interface rows stack $d_u$ displacement components at each node, and a physical
+discrepancy need not have the same amplitude in each. Let $c(i)\in\{1,\ldots,d_u\}$ be the component index of
+interface row $i$ and let $\mathbf s=(s_1,\ldots,s_{d_u})$ be per-component amplitudes with unit peak,
+$\max_k s_k=1$. The component-aware factor rescales the correlated contribution of each row,
+\begin{equation}
+  \bigl(\mathbf U_{\boldsymbol\eta}^{\mathbf s}\bigr)_{i:}
+  =s_{c(i)}\,\bigl(\mathbf U_{\boldsymbol\eta}\bigr)_{i:},
+  \qquad
+  \mathbf Q_{\boldsymbol\eta}^{\mathbf s}
+  =d_\eta^2\mathbf I_{m_{\mathrm I}}
+   +\mathbf U_{\boldsymbol\eta}^{\mathbf s}(\mathbf U_{\boldsymbol\eta}^{\mathbf s})^\top,
+  \label{eq:component-factor}
+\end{equation}
+while the independent diagonal floor stays component-blind, since it models unstructured residual noise. The
+unit-peak normalisation removes the scale degeneracy between $\mathbf s$ and $c_\eta$, and
+$\mathbf s=(1,\ldots,1)$ recovers \eqref{eq:nystrom-factor} exactly, so the component-aware family contains
+the component-blind one. The pattern $\mathbf s$ is a discrete calibration parameter, selected from a finite
+set by the same prequential rule as $\boldsymbol\eta$; the three-dimensional mechanics study of
+Section~\ref{sec:e15} uses this construction, and the scalar and component-blind models are the special cases
+$c_\eta=0$ and $\mathbf s=(1,\ldots,1)$.
+
+Let $\boldsymbol\Phi_{\mathrm I,n+1}\in\mathbb R^{m_{\mathrm I}\times M}$ be the next-block basis evaluated
+at the same interface degrees of freedom and at time $t_n$. If
+$\mathbf C_{\mathrm I,n}=\mathbf L_{\mathrm I,n}\mathbf L_{\mathrm I,n}^\top$ is a Cholesky factorisation,
+the transferred Gaussian equations are
+
+\begin{equation}
+  \mathbf A_{\mathrm I,n+1}\mathbf c_{n+1}
+  =\mathbf b_{\mathrm I,n+1},
+  \qquad
+  \mathbf A_{\mathrm I,n+1}
+  =\mathbf L_{\mathrm I,n}^{-1}\boldsymbol\Phi_{\mathrm I,n+1},
+  \quad
+  \mathbf b_{\mathrm I,n+1}
+  =\mathbf L_{\mathrm I,n}^{-1}\bar{\mathbf u}_{\mathrm I,n}.
+  \label{eq:interface-rows}
+\end{equation}
+
+These equations place the transferred field mean and covariance directly in the QR system of block $n+1$.
+The covariance $\mathbf Q_{\boldsymbol\eta}$ represents interface model discrepancy and propagation error;
+its correlated factor distributes this uncertainty along spatial directions learned during commissioning.
+Error outside the retained basis is treated separately by the representation-selection rule
+\eqref{eq:representation-selection}.
+
+\paragraph{Choice of the interface set}
+The number of interface degrees of freedom $m_{\mathrm I}$ is a design parameter with two competing
+requirements. The transferred rows constrain $\mathbf c_{n+1}$ only through
+$\operatorname{range}(\boldsymbol\Phi_{\mathrm I,n+1}^\top)$, so $m_{\mathrm I}\ge M$ is necessary for the
+handoff to determine the new coefficients without relying on the Tikhonov prior, and
+$\boldsymbol\Phi_{\mathrm I,n+1}$ must have full column rank; interface sets that are too small or that lie
+in a nodal set of the retained modes leave part of the new representation unconstrained. Increasing
+$m_{\mathrm I}$ beyond this point adds resolution to the discrepancy model, because
+$\mathbf Q_{\boldsymbol\eta}$ is defined on the interface nodes, but it increases the handoff cost, which is
+linear in $m_{\mathrm I}$ for the low-rank action and cubic for dense whitening. The experiments reported
+here use $48$ interface points with $M=16$ in the thermal studies and $252$ interface rows with $M=30$ in
+the three-dimensional mechanics study, in the latter case obtained by stacking all three displacement
+components at a subsampled set of nodes.
+
+Repeating the mechanics study of Section~\ref{sec:e15} at
+$m_{\mathrm I}\in\{126,189,252,375\}$, that is at $m_{\mathrm I}/M\in\{4.2,6.3,8.4,12.5\}$, shows that the
+field error of structured transport is insensitive to this choice over the upper part of the range
+($0.0211$, $0.0210$, $0.0214$ relative $L^2$ at $m_{\mathrm I}/M\ge6.3$, against $0.0225$ at $4.2$), while
+calibration is not: held-out coverage is $0.910$, $0.966$ and $0.947$ at the three larger interfaces but
+falls to $0.851$ at $m_{\mathrm I}=126$, where the paired advantage over the calibrated scalar model also
+weakens from $30$ to $25$ of $30$ realisations in NLPD. A coarse interface therefore under-resolves the
+correlated discrepancy and yields over-confident field intervals even when the transported mean remains
+accurate. We accordingly recommend $m_{\mathrm I}\gtrsim6M$, which the low-rank action makes affordable
+because its cost is linear rather than cubic in $m_{\mathrm I}$, as quantified in
+Section~\ref{sec:scaling}.
+
+Dense formation of $\mathbf C_{\mathrm I,n}$ can be avoided. Let
+$\boldsymbol\Sigma_n=\mathbf S_n\mathbf S_n^\top$ and define
+
+\[
+  \mathbf W_n=
+  [\boldsymbol\Phi_{\mathrm I,n}\mathbf S_n,\mathbf U_{\boldsymbol\eta}]
+  \in\mathbb R^{m_{\mathrm I}\times(M+\widetilde r_\eta)}.
+\]
+
+Then
+$\mathbf C_{\mathrm I,n}=d_\eta^2\mathbf I_{m_{\mathrm I}}+
+\mathbf W_n\mathbf W_n^\top$. Let
+$s_1\ge\cdots\ge s_r>0$ be the positive singular values of $\mathbf W_n$, where
+$r=\operatorname{rank}(\mathbf W_n)$. If $r=0$, the inverse-square-root action is
+$d_\eta^{-1}\mathbf X$ for every matrix $\mathbf X$ with $m_{\mathrm I}$ rows. For $r\ge1$, let
+$\epsilon_{\mathrm{mach}}$ denote machine precision. Singular value
+$s_j$ is retained when
+
+\[
+  s_j>\epsilon_{\mathrm{mach}}
+  \max\{m_{\mathrm I},M+\widetilde r_\eta\}\,s_1,
+\]
+and $r_W$ is the number retained. Let
+$\mathbf P_n\in\mathbb R^{m_{\mathrm I}\times r_W}$ and
+$\mathbf V_n\in\mathbb R^{(M+\widetilde r_\eta)\times r_W}$ contain the associated left and right singular
+vectors. Define
+
+\[
+  \mathbf W_{n,r_W}
+  =\mathbf P_n\operatorname{diag}(s_1,\ldots,s_{r_W})\mathbf V_n^\top,
+  \qquad
+  \mathbf C_{\mathrm I,n}^{(r_W)}
+  =d_\eta^2\mathbf I_{m_{\mathrm I}}
+   +\mathbf W_{n,r_W}\mathbf W_{n,r_W}^\top.
+\]
+
+For any matrix $\mathbf X$ with $m_{\mathrm I}$ rows, the symmetric inverse-square-root action for the
+retained covariance is
+
+\begin{equation}
+  \bigl(\mathbf C_{\mathrm I,n}^{(r_W)}\bigr)^{-1/2}\mathbf X
+  =d_\eta^{-1}\mathbf X
+   +\mathbf P_n\operatorname{diag}\!\left(
+      (d_\eta^2+s_j^2)^{-1/2}-d_\eta^{-1}
+    \right)_{j=1}^{r_W}\mathbf P_n^\top\mathbf X.
+  \label{eq:lowrank-action}
+\end{equation}
+
+Applying \eqref{eq:lowrank-action} to
+$\mathbf X=[\boldsymbol\Phi_{\mathrm I,n+1},\bar{\mathbf u}_{\mathrm I,n}]$ produces the low-rank interface
+row pair. Retaining the full algebraic rank gives exactly the same Gaussian information matrix and
+information vector as the Cholesky-whitened pair in \eqref{eq:interface-rows}. Under numerical truncation,
+Proposition~\ref{prop:lowrank-whitening} bounds the resulting perturbation and
+\eqref{eq:information-error} measures it directly.
+
+For the scaling comparison, let
+$(\mathbf A_{\mathrm{LR}},\mathbf b_{\mathrm{LR}})$ and
+$(\mathbf A_{\mathrm D},\mathbf b_{\mathrm D})$ denote the low-rank and dense interface row pairs. Their
+relative Gaussian-information error is
+
+\begin{equation}
+  e_{\mathrm{info}}
+  =\max\left\{
+  \frac{\|\mathbf A_{\mathrm{LR}}^\top\mathbf A_{\mathrm{LR}}
+  -\mathbf A_{\mathrm D}^\top\mathbf A_{\mathrm D}\|_{\mathrm F}}
+  {\|\mathbf A_{\mathrm D}^\top\mathbf A_{\mathrm D}\|_{\mathrm F}},
+  \frac{\|\mathbf A_{\mathrm{LR}}^\top\mathbf b_{\mathrm{LR}}
+  -\mathbf A_{\mathrm D}^\top\mathbf b_{\mathrm D}\|_2}
+  {\|\mathbf A_{\mathrm D}^\top\mathbf b_{\mathrm D}\|_2}
+  \right\}.
+  \label{eq:information-error}
+\end{equation}
+
+Thus $e_{\mathrm{info}}$ tests both the coefficient precision contribution and the information-vector
+contribution of the interface rows.
+
+\subsection{Prequential calibration and parameter marginalisation}
+Write $\vartheta=(\theta,\boldsymbol\eta)$ for the physical and interface parameters being calibrated. For a
+commissioning sequence of $N$ scalar observations, let $\nu_i(\vartheta)$ and $s_i^2(\vartheta)$ be the
+pre-assimilation quantities from \eqref{eq:innov}. The one-step log predictive density is
+
+\[
+  L_i(\vartheta)
+  =-\frac12\left[
+    \log(2\pi)+\log s_i^2(\vartheta)
+    +\frac{\nu_i^2(\vartheta)}{s_i^2(\vartheta)}
+  \right],
+\]
+and the prequential log-likelihood is
+
+\begin{equation}
+  \mathcal L_N(\vartheta)=\sum_{i=1}^{N}L_i(\vartheta),
+  \qquad
+  \widehat\vartheta_N\in\operatorname*{arg\,max}_{\vartheta}\mathcal L_N(\vartheta).
+  \label{eq:prequential-likelihood}
+\end{equation}
+
+For each candidate, the parameter-dependent basis and interface covariance are rebuilt and the
+commissioning sequence is replayed in observation order. Commissioning uses every observation in the score.
+For scalar profile scans, the approximate $95\%$ likelihood-ratio interval contains the values whose
+log-likelihood is within $1.9207$ of its maximum.
+
+Representation error is treated by a nested enrichment test rather than folded into
+$\mathbf Q_{\boldsymbol\eta}$. Let $M_1<\cdots<M_J$ define prescribed subspaces
+$V_{M_1}\subset\cdots\subset V_{M_J}$ and let $\mathcal E$ be the finite covariance-candidate set. The
+commissioning selector is
+\begin{equation}
+  (\widehat j,\widehat{\boldsymbol\eta})
+  \in\operatorname*{arg\,max}_{1\le j\le J,\,\boldsymbol\eta\in\mathcal E}
+  \mathcal L_N(M_j,\boldsymbol\eta),
+  \label{eq:representation-selection}
+\end{equation}
+with ties resolved in favour of the smaller $M_j$. A larger representation is therefore retained only when
+its additional field directions improve sensor prediction. After selection, the commissioning innovations
+provide the residual scale
+\begin{equation}
+  \widehat\gamma
+  =\max\left\{1,
+    \left[N^{-1}\sum_{i=1}^{N}z_i^2(\widehat j,\widehat{\boldsymbol\eta})\right]^{1/2}
+  \right\},
+  \qquad
+  (d_\eta,c_\eta)\leftarrow
+  \widehat\gamma(d_\eta,c_\eta).
+  \label{eq:innovation-rescaling}
+\end{equation}
+This prevents the selected covariance from being sharper than its commissioning innovations support.
+Neither step uses a reference field. The online recursion fixes
+$(M_{\widehat j},\widehat{\boldsymbol\eta})$ until the next commissioning interval. The three-dimensional
+study uses $M_j\in\{30,34,40\}$ and repeats the complete selection on independent records.
+
+The linear mechanics experiments propagate scalar parameter uncertainty through an equally spaced
+$K_\theta$-point grid $\{\theta_k\}_{k=1}^{K_\theta}$ with a discrete uniform prior and the remaining
+calibrated quantities fixed. Let
+
+\[
+  \mathcal L_N^{\max}=\max_{1\le k\le K_\theta}\mathcal L_N(\theta_k),
+  \qquad
+  \mathcal K_8=
+  \{k:\mathcal L_N(\theta_k)>\mathcal L_N^{\max}-8\}.
+\]
+
+When $|\mathcal K_8|>60$, the ordered support is deterministically thinned to at most 60 points. The retained
+weights are
+
+\begin{equation}
+  w_k=
+  \frac{\exp\{\mathcal L_N(\theta_k)-\mathcal L_N^{\max}\}}
+       {\sum_{j\in\mathcal K_8}
+        \exp\{\mathcal L_N(\theta_j)-\mathcal L_N^{\max}\}},
+  \qquad k\in\mathcal K_8.
+  \label{eq:likelihood-weights}
+\end{equation}
+
+Let $d_q$ be the number of scalar components in a queried field vector. Suppose this vector has conditional mean
+$\mathbf m_k\in\mathbb R^{d_q}$ and covariance
+$\mathbf V_k\in\mathbb R^{d_q\times d_q}$ at $\theta_k$. Its likelihood-mixture moments are
+
+\begin{equation}
+  \bar{\mathbf m}=\sum_{k\in\mathcal K_8}w_k\mathbf m_k,
+  \qquad
+  \mathbf V_{\mathrm{mix}}
+  =\sum_{k\in\mathcal K_8}w_k
+   \left[
+    \mathbf V_k+
+    (\mathbf m_k-\bar{\mathbf m})(\mathbf m_k-\bar{\mathbf m})^\top
+   \right].
+  \label{eq:mixture-moments}
+\end{equation}
+
+The reported marginal coverage and negative log predictive density use the diagonal entries of
+$\mathbf V_{\mathrm{mix}}$. Equation~\eqref{eq:mixture-moments} includes the conditional coefficient
+uncertainty and the variation across parameter candidates.
+
+The one-dimensional heat validation also uses a random-walk Metropolis--Hastings posterior for $\alpha$.
+Let $\mathcal D_N^{\mathrm{com}}$ denote its commissioning observations. On the calibration interval
+$[\alpha_{\min},\alpha_{\max}]$, the target density is
+
+\begin{equation}
+  \pi(\alpha\mid\mathcal D_N^{\mathrm{com}})
+  \propto
+  \exp\{\mathcal L_N(\alpha)\}
+  \mathbf 1_{[\alpha_{\min},\alpha_{\max}]}(\alpha),
+  \label{eq:mcmc-target}
+\end{equation}
+
+The proposal is $\alpha'=\alpha+8\times10^{-4}\xi$ with $\xi\sim\mathcal N(0,1)$; proposals outside the interval are
+rejected. The run contains 12,000 steps, discards the first 2,000, and retains every fifth state. Four
+hundred evenly spaced retained states are used in the conditional-Gaussian field mixture. The observed
+acceptance rate is $0.5871$.
+
+\subsection{Innovation monitoring and field-risk probabilities}
+Let $z_*>0$ be the innovation threshold and define the acceptance rule
+
+\[
+  g_{z_*}(z)=\mathbf 1\{|z|\le z_*\}.
+\]
+
+The reported experiments use $z_*=3$. Innovation $z_i$ is evaluated before assimilation. A datum with
+$g_{z_*}(z_i)=1$ updates the posterior through \eqref{eq:rankone-update}; a threshold crossing is recorded as
+an alarm and the datum is excluded from that update. Parameter calibration is completed on the commissioning
+sequence before this monitoring rule is applied to the online sequence.
+
+Detection statistics use scalar readouts as their elementary observations. Let $F_i\in\{0,1\}$ indicate
+whether readout $i$ is affected by the prescribed fault, and define
+$\mathcal I_{\mathrm F}=\{i:F_i=1\}$ and $\mathcal I_0=\{i:F_i=0\}$. The readout-level detection and
+false-alarm rates are
+
+\begin{equation}
+  P_{\mathrm{det}}^{\mathrm{read}}
+  =\frac{\sum_{i\in\mathcal I_{\mathrm F}}
+          \mathbf 1\{|z_i|>z_*\}}
+         {|\mathcal I_{\mathrm F}|},
+  \qquad
+  P_{\mathrm{FA}}^{\mathrm{read}}
+  =\frac{\sum_{i\in\mathcal I_0}
+          \mathbf 1\{|z_i|>z_*\}}
+         {|\mathcal I_0|}.
+  \label{eq:readout-rates}
+\end{equation}
+
+For the local thermal-sensor faults, unaffected sensors remain in $\mathcal I_0$ after the fault onset. For
+the mechanics damage experiments, every post-damage readout belongs to $\mathcal I_{\mathrm F}$.
+
+For a persistent damage event beginning at $t_{\mathrm d}$, let
+$\mathcal T_+=\{t_i:t_i\ge t_{\mathrm d}\}$ be the distinct post-damage sampling times. The event-time
+detection rate is
+
+\begin{equation}
+  P_{\mathrm{det}}^{\mathrm{event}}
+  =\frac{1}{|\mathcal T_+|}
+   \sum_{t\in\mathcal T_+}
+   \mathbf 1\!\left\{\max_{i:t_i=t}|z_i|>z_*\right\}.
+  \label{eq:event-rate}
+\end{equation}
+
+For field decisions, let $\mathbf q=\mathbf H\mathbf c_n\in\mathbb R^{d_q}$ be a vector of linear queries,
+where $\mathbf H\in\mathbb R^{d_q\times M}$. Equation~\eqref{eq:qrpost} gives
+
+\[
+  \mathbf q\mid\mathcal D_n
+  \sim\mathcal N(
+    \mathbf H\boldsymbol\mu_n,
+    \mathbf H\boldsymbol\Sigma_n\mathbf H^\top).
+\]
+
+In particular, for the scalar query $Q=\mathbf r^\top\mathbf c_n$ and threshold $Q_{\mathrm{crit}}$,
+
+\begin{equation}
+  \mathbb P(Q>Q_{\mathrm{crit}}\mid\mathcal D_n)
+  =1-F_{\mathrm N}\!\left(
+    \frac{Q_{\mathrm{crit}}-\mathbf r^\top\boldsymbol\mu_n}
+         {(\mathbf r^\top\boldsymbol\Sigma_n\mathbf r)^{1/2}}
+  \right),
+  \label{eq:linear-risk}
+\end{equation}
+where $F_{\mathrm N}$ is the standard-normal cumulative distribution function. At a scalar field query
+$\mathbf x_j^{\mathrm q}$ and time $t$, let $u$ denote the selected scalar field component, let $m_j(t)$
+and $v_j(t)$ denote its marginal mean and variance, and let $\mathcal D_{\le t}$ contain the accepted
+observations through time $t$. The pointwise exceedance map is
+
+\begin{equation}
+  p_j(t)=
+  \mathbb P\{u(\mathbf x_j^{\mathrm q},t)>u_{\mathrm{crit}}\mid\mathcal D_{\le t}\}
+  =1-F_{\mathrm N}\!\left(
+    \frac{u_{\mathrm{crit}}-m_j(t)}{\sqrt{v_j(t)}}
+  \right),
+  \label{eq:pointwise-risk}
+\end{equation}
+
+The two-dimensional thermal study additionally evaluates the spatial event
+$\mathbb P\{\max_j u(\mathbf x_j^{\mathrm q},t)>u_{\mathrm{crit}}\mid\mathcal D_{\le t}\}$ from 2,000
+joint Gaussian field draws. This retains the cross-query covariance in the spatial-maximum probability.
+
+\subsection{Online recursion and computational cost}\label{sec:algorithm}
+Algorithm~\ref{alg:online-recursion} assembles the operations above for the selected representation and
+fixed calibrated parameters. The
+initial-condition rows are denoted by $(\mathbf A_{\mathrm{IC}},\mathbf b_{\mathrm{IC}})$, and the interface
+rows $(\mathbf A_{\mathrm I,n},\mathbf b_{\mathrm I,n})$ are defined by \eqref{eq:interface-rows}.
+
+\begin{algorithm}[!htbp]
+\caption{Blockwise Gaussian field recursion for selected $(M,\theta,\boldsymbol\eta)$}
+\label{alg:online-recursion}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Selected dimension $M$; blocks $\{I_n\}_{n=1}^{N_b}$; priors from \eqref{eq:block-prior};
+$(\mathbf A_{\mathrm{IC}},\mathbf b_{\mathrm{IC}})$; sensor stream; threshold $z_*$
+\ENSURE Posterior states $\{\mathcal S_n\}_{n=1}^{N_b}$ and innovations
+$\{(\nu_i,s_i^2,z_i)\}$
+\FOR{$n=1,\ldots,N_b$}
+  \IF{$n=1$}
+    \STATE Set the block-initialisation rows to
+    $(\mathbf A_{\mathrm{IC}},\mathbf b_{\mathrm{IC}})$
+  \ELSE
+    \STATE Set the block-initialisation rows to
+    $(\mathbf A_{\mathrm I,n},\mathbf b_{\mathrm I,n})$
+  \ENDIF
+  \STATE Stack the initialisation, prior and optional residual rows into
+  $(\mathbf A_n,\mathbf b_n)$
+  \STATE Compute $(\boldsymbol\mu,\boldsymbol\Sigma)$ by \eqref{eq:qrpost}
+  \FOR{each sensor observation $y_i$ with $t_i\in I_n$}
+    \STATE Compute $(\nu_i,s_i^2,z_i)$ from \eqref{eq:innov}
+    \IF{$|z_i|\le z_*$}
+      \STATE Update $(\boldsymbol\mu,\boldsymbol\Sigma)$ by \eqref{eq:rankone-update}
+    \ELSE
+      \STATE Record an alarm and retain $(\boldsymbol\mu,\boldsymbol\Sigma)$
+    \ENDIF
+  \ENDFOR
+  \STATE Set $(\boldsymbol\mu_n,\boldsymbol\Sigma_n)
+  \gets(\boldsymbol\mu,\boldsymbol\Sigma)$ and store $\mathcal S_n$
+  \IF{$n<N_b$}
+    \STATE Form $(\bar{\mathbf u}_{\mathrm I,n},\mathbf C_{\mathrm I,n})$ and compute
+    $(\mathbf A_{\mathrm I,n+1},\mathbf b_{\mathrm I,n+1})$
+  \ENDIF
+\ENDFOR
+\STATE \textbf{return} $\{\mathcal S_n\}$ and $\{(\nu_i,s_i^2,z_i)\}$
+\end{algorithmic}
+\end{algorithm}
+
+Let $N_n$ denote the number of rows in a block QR system and let $N_q$ denote the number of scalar field
+queries. QR initialisation and dense covariance recovery require
+$\mathcal O(N_nM^2+M^3)$ operations and $\mathcal O(M^2)$ coefficient storage. Each innovation and accepted
+rank-one update costs $\mathcal O(M^2)$. The posterior mean at $N_q$ queries costs
+$\mathcal O(N_qM)$, and their marginal variances cost $\mathcal O(N_qM^2)$.
+
+Dense interface assembly and whitening require
+
+\[
+  \mathcal O(m_{\mathrm I}M^2+m_{\mathrm I}^2M+m_{\mathrm I}^3)
+  \quad\text{operations},
+  \qquad
+  \mathcal O(m_{\mathrm I}^2)
+  \quad\text{storage}.
+\]
+
+Set $k_n=M+\widetilde r_\eta$, the column dimension of $\mathbf W_n$. The low-rank construction requires
+
+\[
+  \mathcal O(m_{\mathrm I}M^2+m_{\mathrm I}k_n^2+k_n^3)
+  \quad\text{operations},
+  \qquad
+  \mathcal O(m_{\mathrm I}k_n)
+  \quad\text{interface storage}.
+\]
+
+Its dependence on $m_{\mathrm I}$ is linear for fixed $M$ and $\widetilde r_\eta$. Evaluating
+$N_\vartheta$ calibration candidates requires $N_\vartheta$ independent commissioning replays; these
+replays are parallel across candidates.
+
+\FloatBarrier
+\subsection{Extensions beyond the recursive scope}\label{sec:nonlinear-extensions}
+The two constructions in this subsection lie outside the exact recursive formulation developed above, and we
+keep them separate rather than folding them into it. Neither inherits the batch--recursive equivalence of
+Section~\ref{sec:properties}, because neither is a linear--Gaussian coefficient update: the first replaces
+the exact conditional by a local linearisation, the second replaces the recursion altogether by a weighted
+mixture over deterministic equilibrium solves. They are included because a mechanics twin is expected to
+cover geometrically and materially nonlinear response, and the appendix reports what the propagated
+posterior does in those regimes. A local remainder bound is given in the Supplementary Material.
+The weakly nonlinear modal experiment uses a local Gaussian approximation. Let $N_y$ be the number of
+scalar nonlinear observations and let
+$\mathcal H:\mathbb R^M\to\mathbb R^{N_y}$ be its nonlinear observation map,
+$\bar{\mathbf c}\in\mathbb R^M$ the current Gauss--Newton iterate,
+$\mathbf J_{\mathcal H}(\bar{\mathbf c})\in\mathbb R^{N_y\times M}$ its Jacobian, and
+$\boldsymbol\Gamma\in\mathbb R^{N_y\times N_y}$ a positive-definite observation covariance. Let
+$\boldsymbol\Sigma\in\mathbb R^{M\times M}$ be the current positive-definite coefficient covariance.
+Linearisation at $\bar{\mathbf c}$ gives the local covariance
+
+\begin{equation}
+  \boldsymbol\Sigma_{\mathrm{GN}}
+  =\left[
+    \boldsymbol\Sigma^{-1}
+    +\mathbf J_{\mathcal H}(\bar{\mathbf c})^\top
+     \boldsymbol\Gamma^{-1}
+     \mathbf J_{\mathcal H}(\bar{\mathbf c})
+  \right]^{-1}.
+  \label{eq:gn-covariance}
+\end{equation}
+
+This covariance describes the Gaussian least-squares subproblem generated by the local linearisation.
+
+The finite-deformation continuum experiment evaluates a deterministic equilibrium solution
+$\mathbf u_k$ for each dimensionless modulus candidate $\theta_{E,k}$ and assigns the normalised likelihood
+weights from \eqref{eq:likelihood-weights}. Its field moments are
+
+\begin{equation}
+  \bar{\mathbf u}=\sum_k w_k\mathbf u_k,
+  \qquad
+  \boldsymbol\Sigma_{\mathrm{field}}
+  =\sum_k w_k
+   (\mathbf u_k-\bar{\mathbf u})(\mathbf u_k-\bar{\mathbf u})^\top
+   +\sigma_{\mathrm{floor}}^2\mathbf I,
+  \label{eq:continuum-mixture}
+\end{equation}
+where $\sigma_{\mathrm{floor}}$ is fixed before held-out evaluation as the larger of
+$4\times10^{-3}$ and the nonlinear commissioning sensor RMSE. Equation~\eqref{eq:continuum-mixture}
+combines material-scale uncertainty with the commissioning-calibrated discrepancy floor used in the
+reported continuum field intervals.

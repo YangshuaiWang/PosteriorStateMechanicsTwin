@@ -1,0 +1,247 @@
+{
+  "timestamp": "2026-07-20T17:57:12",
+  "git_commit": "18abd54",
+  "seed": 20260628,
+  "config_hash": "620591f26ff4",
+  "config": {
+    "name": "e8_elasticity3d",
+    "seed": 20260628,
+    "output_dir": "results/e8_elasticity3d",
+    "mesh": {
+      "nx": 10,
+      "ny": 4,
+      "nz": 4,
+      "length": 4.0,
+      "height": 1.2,
+      "width": 0.8
+    },
+    "material": {
+      "young_true": 1.0,
+      "nu": 0.3,
+      "density": 1.0
+    },
+    "problem": {
+      "modal_coeffs": [
+        0.03,
+        -0.022,
+        0.018,
+        0.014,
+        -0.011,
+        0.009,
+        0.007,
+        -0.006,
+        0.005,
+        -0.004,
+        0.0035,
+        -0.003,
+        0.0025,
+        -0.002
+      ]
+    },
+    "engine": {
+      "M": 28,
+      "truth_modes": 44,
+      "lam": 1e-08,
+      "ic_sigma": 0.00051
+    },
+    "sensors": {
+      "n_sensors": 42,
+      "components": [
+        "uy",
+        "uz"
+      ],
+      "commissioning_times": [
+        0.16,
+        0.3,
+        0.44,
+        0.58,
+        0.72,
+        0.86,
+        1.0,
+        1.14,
+        1.28,
+        1.42,
+        1.56,
+        1.7,
+        1.84,
+        1.98
+      ],
+      "noise": 0.0014
+    },
+    "calibration": {
+      "bounds": [
+        0.72,
+        1.28
+      ],
+      "n_grid": 31,
+      "n_fine": 241
+    },
+    "uq": {
+      "query_times": [
+        0.4,
+        0.8,
+        1.2,
+        1.6,
+        2.0
+      ],
+      "coverage_nominal": 0.95
+    },
+    "damage": {
+      "time": 2.36,
+      "center": [
+        2.7,
+        0.82,
+        0.52
+      ],
+      "rx": 0.7,
+      "ry": 0.36,
+      "rz": 0.28,
+      "stiffness_ratio": 0.05
+    },
+    "monitoring": {
+      "times": [
+        2.08,
+        2.22,
+        2.36,
+        2.5,
+        2.64,
+        2.78,
+        2.92,
+        3.06,
+        3.2,
+        3.34,
+        3.48,
+        3.62,
+        3.76,
+        3.9,
+        4.04,
+        4.18,
+        4.32,
+        4.46,
+        4.6
+      ],
+      "gate": 3.0,
+      "localization_window": 0.7
+    },
+    "figures": {
+      "surface_tol": 1e-12
+    }
+  },
+  "metrics": {
+    "name": "e8_elasticity3d",
+    "mesh": {
+      "nodes": 275,
+      "tetrahedra": 960,
+      "free_dofs": 750,
+      "modes": 28,
+      "truth_modes": 44,
+      "damaged_tetrahedra": 76
+    },
+    "calibration": {
+      "young_true": 1.0,
+      "young_hat": 0.9824947502388018,
+      "ci95": [
+        0.9533333333333334,
+        1.0116666666666667
+      ],
+      "truth_in_ci": true,
+      "loglik": 6062.715155087706
+    },
+    "field": {
+      "fixed_young": {
+        "coverage95": 0.8376,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.4013333333333333,
+            "0.80": 0.6706666666666666,
+            "0.90": 0.7701333333333333,
+            "0.95": 0.8376,
+            "0.99": 0.9173333333333333
+          },
+          "rms_z": 1.4006179876324085,
+          "mad_z": 0.866466271533157,
+          "mean_halfwidth_95": 0.00012778800085304297,
+          "median_sigma": 6.262744961876195e-05,
+          "dispersion_ratio": 1.4006179876324085
+        },
+        "nlpd": -7.77868505730236,
+        "rel_L2": {
+          "0.4": 0.004895046017052917,
+          "0.8": 0.004625323095699561,
+          "1.2": 0.006430803564064222,
+          "1.6": 0.006334976772675414,
+          "2.0": 0.007202662238049404
+        },
+        "rel_L2_final": 0.007202662238049404
+      },
+      "young_marginalized": {
+        "coverage95": 0.8864,
+        "reliability": {
+          "coverage_by_level": {
+            "0.50": 0.46,
+            "0.80": 0.7256,
+            "0.90": 0.8309333333333333,
+            "0.95": 0.8864,
+            "0.99": 0.9482666666666667
+          },
+          "rms_z": 1.2244306042369844,
+          "mad_z": 0.7457983201841616,
+          "mean_halfwidth_95": 0.0001476643030124015,
+          "median_sigma": 6.984839021597833e-05,
+          "dispersion_ratio": 1.2244306042369844
+        },
+        "nlpd": -7.877096727025588,
+        "rel_L2_pooled": 0.00588305791366781,
+        "rel_L2_final": 0.007181948993503857,
+        "young_support": [
+          0.9206666666666666,
+          1.0466666666666666
+        ],
+        "n_young_support": 55
+      }
+    },
+    "innovation": {
+      "mean": 0.02476546266474138,
+      "std": 0.9952462533430194,
+      "n": 1176
+    },
+    "monitoring": {
+      "damage_time": 2.36,
+      "stiffness_ratio": 0.05,
+      "detection_rate": 0.02100840336134454,
+      "event_time_detection_rate": 0.5294117647058824,
+      "first_detection_delay": 0.56,
+      "false_alarm_rate": 0.0,
+      "max_abs_z_pre": 2.7846355764953126,
+      "max_abs_z_post": 5.063082234967441,
+      "accepted_fraction_post": 0.9789915966386554,
+      "localization_distance": 0.5203844732503076,
+      "localization_distance_normalized": 0.12238413339234254,
+      "best_localization_score": 1.3825735031984303
+    },
+    "conditioning": {
+      "posterior_condition": 2.9003269403391614,
+      "first_eigenvalues": [
+        0.003650046786561849,
+        0.006862085399424368,
+        0.07386076920682554,
+        0.10243834652499563,
+        0.14851016306875675,
+        0.1604996955740502,
+        0.5769413778415698,
+        0.6793166703822796
+      ]
+    },
+    "sensors": {
+      "n_nodes": 42,
+      "n_dofs": 84,
+      "components": [
+        "uy",
+        "uz"
+      ],
+      "n_commissioning_observations": 1176,
+      "noise": 0.0014
+    },
+    "runtime_s": 13.880295991897583
+  }
+}

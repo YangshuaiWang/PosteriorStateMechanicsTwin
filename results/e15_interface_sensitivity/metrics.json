@@ -1,0 +1,217 @@
+{
+  "timestamp": "2026-07-20T16:56:20",
+  "git_commit": "18abd54",
+  "seed": 20260720,
+  "config_hash": "ccecac53248f",
+  "config": {
+    "name": "e15_mechanics_representation_handoff",
+    "seed": 20260720,
+    "output_dir": "results/e15_mechanics_handoff",
+    "mesh": {
+      "nx": 10,
+      "ny": 4,
+      "nz": 4,
+      "length": 4.0,
+      "height": 1.2,
+      "width": 0.8
+    },
+    "material": {
+      "young_true": 1.0,
+      "nu": 0.3,
+      "density": 1.0
+    },
+    "problem": {
+      "block_edges": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0
+      ],
+      "truth_modes": 40,
+      "modal_coeffs": [
+        0.03,
+        -0.022,
+        0.018,
+        0.014,
+        -0.011,
+        0.009,
+        0.007,
+        -0.006,
+        0.005,
+        -0.004,
+        0.0035,
+        -0.003,
+        0.0025,
+        -0.002
+      ],
+      "true_covariance": {
+        "diag_sigma": 0.00015,
+        "corr_sigma": 0.0009,
+        "length_scale": 1.6,
+        "nonstationary_strength": 0.8,
+        "local_sigma": 0.0006,
+        "local_centre": [
+          3.1,
+          0.9,
+          0.55
+        ],
+        "local_width": 0.6,
+        "component_scales": [
+          0.55,
+          1.0,
+          0.8
+        ]
+      }
+    },
+    "engine": {
+      "M": 30,
+      "low_modes": 24,
+      "mode_pool_max": 40,
+      "mode_stride": 3,
+      "rotation_seed": 9137,
+      "lam": 1e-08,
+      "ic_sigma": 0.0003,
+      "interface_stride": 3,
+      "interface_components": [
+        "ux",
+        "uy",
+        "uz"
+      ]
+    },
+    "data": {
+      "noise": 0.00012,
+      "commissioning_realisations": 4,
+      "test_realisations": 30,
+      "commissioning_sensor_count": 14,
+      "commissioning_sensor_seed": 771,
+      "commissioning_components": [
+        "uy",
+        "uz"
+      ],
+      "commissioning_offsets": [
+        0.05,
+        0.1,
+        0.15
+      ],
+      "online_sensor_count": 8,
+      "online_sensor_seed": 4402,
+      "online_components": [
+        "uy",
+        "uz"
+      ],
+      "online_offsets": [
+        0.07,
+        0.16
+      ],
+      "query_offsets": [
+        0.03,
+        0.1,
+        0.18
+      ],
+      "query_stride": 5
+    },
+    "calibration": {
+      "scalar_sigmas": [
+        0.0002,
+        0.0005,
+        0.001,
+        0.002,
+        0.004
+      ],
+      "diag_sigmas": [
+        0.0001,
+        0.0003,
+        0.0008
+      ],
+      "corr_sigmas": [
+        0.0005,
+        0.0012,
+        0.0025
+      ],
+      "length_scales": [
+        0.25,
+        0.55,
+        1.1
+      ],
+      "ranks": [
+        4,
+        8,
+        16
+      ],
+      "fixed_scalar": 0.0003
+    }
+  },
+  "metrics": {
+    "records": [
+      {
+        "interface_stride": 6,
+        "m_interface": 126,
+        "M": 30,
+        "m_over_M": 4.2,
+        "structured_relative_l2": 0.02246508403112613,
+        "structured_coverage_95": 0.8510518518518517,
+        "structured_nlpd": -6.343093552125834,
+        "scalar_relative_l2": 0.044952808578105644,
+        "scalar_coverage_95": 0.9737407407407409,
+        "nlpd_wins_vs_scalar": 25,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      },
+      {
+        "interface_stride": 4,
+        "m_interface": 189,
+        "M": 30,
+        "m_over_M": 6.3,
+        "structured_relative_l2": 0.020952843233814022,
+        "structured_coverage_95": 0.9658518518518519,
+        "structured_nlpd": -6.714696322972254,
+        "scalar_relative_l2": 0.03863443932438914,
+        "scalar_coverage_95": 0.9683481481481481,
+        "nlpd_wins_vs_scalar": 30,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      },
+      {
+        "interface_stride": 3,
+        "m_interface": 252,
+        "M": 30,
+        "m_over_M": 8.4,
+        "structured_relative_l2": 0.021442389310549204,
+        "structured_coverage_95": 0.9471333333333333,
+        "structured_nlpd": -6.713843246393344,
+        "scalar_relative_l2": 0.03670496558445601,
+        "scalar_coverage_95": 0.9568666666666666,
+        "nlpd_wins_vs_scalar": 30,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      },
+      {
+        "interface_stride": 2,
+        "m_interface": 375,
+        "M": 30,
+        "m_over_M": 12.5,
+        "structured_relative_l2": 0.021061939027685692,
+        "structured_coverage_95": 0.909740740740741,
+        "structured_nlpd": -6.697146314611088,
+        "scalar_relative_l2": 0.03739672569145393,
+        "scalar_coverage_95": 0.9233037037037036,
+        "nlpd_wins_vs_scalar": 30,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      }
+    ],
+    "strides": [
+      2,
+      3,
+      4,
+      6
+    ]
+  }
+}

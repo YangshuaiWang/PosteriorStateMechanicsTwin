@@ -246,8 +246,8 @@ def main():
     ax.semilogy(M_LIST, cond_pde_exact, "C0^-", lw=1.8, ms=6,
                 label="PDE-exact (no PDE rows)")
     ax.set_xlabel("M (number of features)")
-    ax.set_ylabel(r"cond$(R)$  of whitened design")
-    ax.set_title("H1: conditioning of PDE-exact vs generic-feature designs")
+    ax.set_ylabel(r"cond$(R)$ of whitened design")
+    ax.set_title("Conditioning of PDE-exact and generic-feature designs")
     ax.grid(True, which="both", ls=":", alpha=0.5)
     ax.legend(fontsize=8, loc="best")
     fig.tight_layout()

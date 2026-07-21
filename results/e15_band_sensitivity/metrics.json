@@ -1,0 +1,235 @@
+{
+  "timestamp": "2026-07-20T17:14:06",
+  "git_commit": "18abd54",
+  "seed": 20260720,
+  "config_hash": "ccecac53248f",
+  "config": {
+    "name": "e15_mechanics_representation_handoff",
+    "seed": 20260720,
+    "output_dir": "results/e15_mechanics_handoff",
+    "mesh": {
+      "nx": 10,
+      "ny": 4,
+      "nz": 4,
+      "length": 4.0,
+      "height": 1.2,
+      "width": 0.8
+    },
+    "material": {
+      "young_true": 1.0,
+      "nu": 0.3,
+      "density": 1.0
+    },
+    "problem": {
+      "block_edges": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0
+      ],
+      "truth_modes": 40,
+      "modal_coeffs": [
+        0.03,
+        -0.022,
+        0.018,
+        0.014,
+        -0.011,
+        0.009,
+        0.007,
+        -0.006,
+        0.005,
+        -0.004,
+        0.0035,
+        -0.003,
+        0.0025,
+        -0.002
+      ],
+      "true_covariance": {
+        "diag_sigma": 0.00015,
+        "corr_sigma": 0.0009,
+        "length_scale": 1.6,
+        "nonstationary_strength": 0.8,
+        "local_sigma": 0.0006,
+        "local_centre": [
+          3.1,
+          0.9,
+          0.55
+        ],
+        "local_width": 0.6,
+        "component_scales": [
+          0.55,
+          1.0,
+          0.8
+        ]
+      }
+    },
+    "engine": {
+      "M": 30,
+      "low_modes": 24,
+      "mode_pool_max": 40,
+      "mode_stride": 3,
+      "rotation_seed": 9137,
+      "lam": 1e-08,
+      "ic_sigma": 0.0003,
+      "interface_stride": 3,
+      "interface_components": [
+        "ux",
+        "uy",
+        "uz"
+      ]
+    },
+    "data": {
+      "noise": 0.00012,
+      "commissioning_realisations": 4,
+      "test_realisations": 30,
+      "commissioning_sensor_count": 14,
+      "commissioning_sensor_seed": 771,
+      "commissioning_components": [
+        "uy",
+        "uz"
+      ],
+      "commissioning_offsets": [
+        0.05,
+        0.1,
+        0.15
+      ],
+      "online_sensor_count": 8,
+      "online_sensor_seed": 4402,
+      "online_components": [
+        "uy",
+        "uz"
+      ],
+      "online_offsets": [
+        0.07,
+        0.16
+      ],
+      "query_offsets": [
+        0.03,
+        0.1,
+        0.18
+      ],
+      "query_stride": 5
+    },
+    "calibration": {
+      "scalar_sigmas": [
+        0.0002,
+        0.0005,
+        0.001,
+        0.002,
+        0.004
+      ],
+      "diag_sigmas": [
+        0.0001,
+        0.0003,
+        0.0008
+      ],
+      "corr_sigmas": [
+        0.0005,
+        0.0012,
+        0.0025
+      ],
+      "length_scales": [
+        0.25,
+        0.55,
+        1.1
+      ],
+      "ranks": [
+        4,
+        8,
+        16
+      ],
+      "fixed_scalar": 0.0003
+    }
+  },
+  "metrics": {
+    "records": [
+      {
+        "discrepancy_band": 24,
+        "twin_modes": 30,
+        "persistently_retained_modes": 24,
+        "reference_modes": 40,
+        "band_limited": true,
+        "structured": {
+          "relative_l2": 0.021442389310549204,
+          "coverage_95": 0.9471333333333333,
+          "nlpd": -6.713843246393344
+        },
+        "calibrated_scalar": {
+          "relative_l2": 0.03670496558445601,
+          "coverage_95": 0.9568666666666666,
+          "nlpd": -6.214748477818845
+        },
+        "dense_oracle": {
+          "relative_l2": 0.007957318975817921,
+          "coverage_95": 0.9842148148148148,
+          "nlpd": -7.462175632847638
+        },
+        "nlpd_wins_vs_scalar": 30,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      },
+      {
+        "discrepancy_band": 30,
+        "twin_modes": 30,
+        "persistently_retained_modes": 24,
+        "reference_modes": 40,
+        "band_limited": false,
+        "structured": {
+          "relative_l2": 0.026390166533230123,
+          "coverage_95": 0.8989333333333334,
+          "nlpd": -6.380108463985088
+        },
+        "calibrated_scalar": {
+          "relative_l2": 0.04141940987334983,
+          "coverage_95": 0.9959777777777777,
+          "nlpd": -5.9104280265754925
+        },
+        "dense_oracle": {
+          "relative_l2": 0.021671548897974808,
+          "coverage_95": 0.6802592592592593,
+          "nlpd": -4.863914749517865
+        },
+        "nlpd_wins_vs_scalar": 28,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      },
+      {
+        "discrepancy_band": 40,
+        "twin_modes": 30,
+        "persistently_retained_modes": 24,
+        "reference_modes": 40,
+        "band_limited": false,
+        "structured": {
+          "relative_l2": 0.0317827449146128,
+          "coverage_95": 0.8437925925925925,
+          "nlpd": -6.078023816479134
+        },
+        "calibrated_scalar": {
+          "relative_l2": 0.045227370382437494,
+          "coverage_95": 0.9937481481481482,
+          "nlpd": -5.883467611737601
+        },
+        "dense_oracle": {
+          "relative_l2": 0.024048164043451104,
+          "coverage_95": 0.6137703703703703,
+          "nlpd": -4.117468421336096
+        },
+        "nlpd_wins_vs_scalar": 21,
+        "l2_wins_vs_scalar": 30,
+        "n_realisations": 30
+      }
+    ],
+    "bands": [
+      24,
+      30,
+      40
+    ]
+  }
+}

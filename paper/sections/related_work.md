@@ -1,6 +1,6 @@
 # Related Work
 
-We organize prior art into six clusters. Each cluster closes with our delta â€” the precise respect in
+We organize prior art into six clusters. Each cluster closes with our delta â€?the precise respect in
 which our synthesis departs from it. Throughout we are explicit about what is prior art and what is ours.
 
 ## 1. Random-feature / ELM methods for PDEs
@@ -18,7 +18,7 @@ operator-learning maps trained by convex regression `nelsen2024operatorrf`.
 **Our delta.** This cluster is our backbone for the representation (N1) and the block recursion (N3), and
 we claim no novelty there. Every method is a deterministic point estimate: no posterior, no covariance,
 no calibration, no monitoring. Critically, the QR of `vanbeek2025localfilter` is rank-revealing for
-*conditioning*, not a square-root *information filter* producing a Gaussian posterior â€” the same tool used
+*conditioning*, not a square-root *information filter* producing a Gaussian posterior â€?the same tool used
 for an entirely different purpose. Our contribution is the Bayesian/UQ/twin layer bolted onto this
 representation.
 
@@ -32,8 +32,7 @@ online `novoa2025daresvoir`, and in a real-time thermoacoustic **digital twin** 
 a bias-closure term inside an EnKF `novoa2024thermoacoustictwin`.
 
 **Our delta.** This is our nearest neighbor in spirit (random features + sequential Bayesian updating),
-so the contrast is load-bearing. The entire line is **ensemble-based (EnKF)** and **physics-agnostic** â€”
-data-driven propagators or bias-closure terms with no PDE residual/collocation. We are **ensemble-free**
+so the contrast is load-bearing. The entire line is **ensemble-based (EnKF)** and **physics-agnostic** â€?data-driven propagators or bias-closure terms with no PDE residual/collocation. We are **ensemble-free**
 with a **closed-form** Gaussian posterior via QR (N2), **PDE-consistent** (RFM collocation, N1), with
 explicit block-to-block covariance propagation (N3), prequential calibration (N4), and a single reused
 innovation statistic (N5) at O(MÂ²)/update (N6).
@@ -41,11 +40,11 @@ innovation statistic (N5) at O(MÂ²)/update (N6).
 ## 3. Bayesian / randomized PINNs and Bayesian last layers
 
 Bayesian PINNs place a prior over all network weights and sample the posterior with HMC or VI for
-inverse-PDE UQ `yang2021bpinn`; randomized PINNs draw posterior samples by repeated non-convex
-optimization `zong2024rpinn`; ensemble-Kalman-inversion `pensoneault2024ekibpinn` and repulsive ensembles
+inverse-PDE UQ `yang2021bpinn`, randomized PINNs draw posterior samples by repeated non-convex
+optimization `zong2024rpinn`, ensemble-Kalman-inversion `pensoneault2024ekibpinn` and repulsive ensembles
 `pilar2025repinn` provide cheaper but still ensemble/sampling approximations. The closest closed-form
 relative places a Gaussian prior on the ELM output weights and enforces the PDE residual, giving a
-**closed-form physics-informed posterior** â€” but strictly offline/single-batch `liu2023bpielm`. The
+**closed-form physics-informed posterior** â€?but strictly offline/single-batch `liu2023bpielm`. The
 generic machinery comes from Bayesian last layers with evidence calibration `fiedler2023bll`,
 `harrison2024vbll`. An application-axis neighbor learns an amortized Bayesian inverse-map twin offline for
 online parameter UQ `chen2025dtinvmap`.
@@ -79,7 +78,7 @@ in a non-PDE twin without a closed-form RFM field posterior.
 ## 5. Square-root / information filters and function-space recursive estimation
 
 The square-root information filter (SRIF) propagates a triangular factor of the information matrix via
-orthogonal triangularization `kaminski1971discrete`, `bierman1977factorization`; the entire square-root
+orthogonal triangularization `kaminski1971discrete`, `bierman1977factorization`, the entire square-root
 Kalman filter can be written using QR alone `tracy2022qrsqkf`. Function-space analogues recast
 spatio-temporal GP regression as infinite-dimensional Kalman filtering `sarkka2013infinitedim`, give
 closed-form reduced-rank GP posteriors in a fixed eigenfunction basis `solin2020hilbertgp`, run an
@@ -107,8 +106,8 @@ estimation `tandeo2020innovationcov`, and the adaptive-KF maximum-likelihood/EM 
 
 **Our delta.** These are the statistical primitives we build on (N4, N5), and we claim no novelty for
 innovation-based calibration or monitoring in isolation. Existing calibration is iterative/offline (EM),
-ensemble (Desroziers), or non-convex black-box (BO) on generic state-space models; existing monitoring
+ensemble (Desroziers), or non-convex black-box (BO) on generic state-space models, existing monitoring
 treats calibration and gating as separate residual tests. Our contribution is a **single-pass prequential**
 calibration and a **single whitened innovation** reused for calibration, assimilation, and monitoring/gating
-â€” all on a closed-form PDE-consistent RFM information filter, with the gate-bias caveat of
+â€?all on a closed-form PDE-consistent RFM information filter, with the gate-bias caveat of
 `or2025gatedinnovationbias` respected.

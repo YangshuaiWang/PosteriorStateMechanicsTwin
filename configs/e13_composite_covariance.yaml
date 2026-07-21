@@ -1,0 +1,36 @@
+name: e13_composite_structured_covariance
+seed: 20260717
+output_dir: results/e13_composite_covariance
+
+truth:
+  grid: 41
+  time_steps: 320
+  kappa_matrix: 0.05
+  inclusion_contrast: 0.06
+  final_time: 0.5
+
+engine:
+  M: 80
+  sigma_pde: 0.01
+  lam: 1.0e-5
+  sigma_ic: 0.005
+  n_tcoll: 3
+  collocation_side: 11
+  interface_side: 7
+
+data:
+  noise: 0.01
+  commissioning_realisations: 2
+  online_realisations: 10
+  commissioning_sensors: 8
+  online_sensors: 8
+  times: [0.04, 0.10, 0.18, 0.28, 0.40, 0.49]
+  block_edges: [0.0, 0.08, 0.14, 0.22, 0.33, 0.44, 0.5]
+
+calibration:
+  scalar_sigmas: [0.02, 0.05, 0.08, 0.12]
+  diag_sigmas: [0.01, 0.03, 0.05]
+  corr_sigmas: [0.02, 0.05, 0.08]
+  length_scales: [0.12, 0.25, 0.45]
+  ranks: [6, 12]
+

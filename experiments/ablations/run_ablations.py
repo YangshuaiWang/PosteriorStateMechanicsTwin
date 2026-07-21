@@ -453,16 +453,16 @@ def _make_figure(figdir, ablations, ref):
 
     ax = axes[1, 0]
     ax.bar(x, l2, color=colors)
-    ax.set_title("Field L2 / RMSE (clean run; lower is better)")
-    ax.set_ylabel("L2")
+    ax.set_title(r"Field $L_2$ / RMSE (clean run; lower is better)")
+    ax.set_ylabel(r"$L_2$")
     ax.set_xticks(x); ax.set_xticklabels(names, rotation=35, ha="right", fontsize=8)
 
     ax = axes[1, 1]
     w = 0.4
     ax.bar(x - w / 2, fl2u, width=w, color="C3", label="ungated")
     ax.bar(x + w / 2, fl2g, width=w, color="C0", label="gated")
-    ax.set_title("Fault-run field L2: gated vs ungated")
-    ax.set_ylabel("L2 (fault run)")
+    ax.set_title(r"Fault-run field $L_2$: gated vs ungated")
+    ax.set_ylabel(r"$L_2$ (fault run)")
     ax.set_xticks(x); ax.set_xticklabels(names, rotation=35, ha="right", fontsize=8)
     ax.legend(fontsize=8)
 

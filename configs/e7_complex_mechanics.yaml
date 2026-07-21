@@ -1,0 +1,56 @@
+name: e7_complex_mechanics
+seed: 20260627
+output_dir: results/e7_complex_mechanics
+
+mesh:
+  nx: 72
+  ny: 24
+  length: 4.0
+  height: 1.4
+  holes:
+    - {cx: 2.05, cy: 0.70, radius: 0.22}
+
+material:
+  young_true: 1.0
+  nu: 0.30
+  density: 1.0
+  thickness: 1.0
+
+problem:
+  modal_coeffs: [0.038, -0.027, 0.021, 0.015, -0.012, 0.010, 0.008, -0.006, 0.005, -0.004, 0.0035, -0.003]
+
+engine:
+  M: 40
+  truth_modes: 90
+  lam: 1.0e-8
+  ic_sigma: 5.2e-4   # 3% of the initial-displacement RMS
+
+sensors:
+  n_sensors: 40
+  components: [ux, uy]
+  commissioning_times: [0.18, 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 1.44, 1.58, 1.72, 1.86, 2.00, 2.14, 2.28]
+  noise: 1.6e-3
+
+calibration:
+  bounds: [0.70, 1.30]
+  n_grid: 37
+  n_fine: 301
+
+uq:
+  query_times: [0.42, 0.84, 1.26, 1.68, 2.10]
+  coverage_nominal: 0.95
+
+damage:
+  time: 2.80
+  center: [2.45, 1.02]
+  rx: 0.44
+  ry: 0.24
+  stiffness_ratio: 0.10
+
+monitoring:
+  times: [2.34, 2.48, 2.62, 2.76, 2.90, 3.04, 3.18, 3.32, 3.46, 3.60, 3.74, 3.88, 4.02, 4.16, 4.30, 4.44, 4.58, 4.72, 4.86, 5.00, 5.14, 5.28, 5.42, 5.56, 5.70, 5.84]
+  gate: 3.0
+  localization_window: 0.84
+
+figures:
+  deformation_scale: 2.2

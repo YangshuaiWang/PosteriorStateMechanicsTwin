@@ -1,42 +1,160 @@
-Digital twins increasingly require \emph{online, field-level} uncertainty quantification (UQ): as sensor
-data stream in, the twin must update a continuous estimate of a governing PDE field, calibrate its own
-noise and model hyperparameters, and flag when the physical asset has departed from its modelled
-behaviour, fast enough for real-time decision-making. The necessary ingredients exist today but live in
-different communities. The random-feature method (RFM) and extreme-learning-machine solvers represent
-PDE solutions in a fixed random basis and solve a linear least-squares system
-\citep{chen2022rfm,dong2021locelm,chen2023rfmtime}, but produce point estimates with no posterior.
-Random-feature forecast models have been coupled to data assimilation \citep{gottwald2021rafda}, but
-through \emph{ensembles} (EnKF) on physics-agnostic features, because the combined state--parameter
-problem is nonlinear. Bayesian physics-informed ELMs give a closed-form weight posterior
-\citep{liu2023bpielm}, but offline and in a single batch, with no recursion across time. Digital-twin
-frameworks cast the twin as Bayesian state estimation \citep{kapteyn2021pgm}, but at the level of a
-discrete probabilistic graphical model rather than a continuous field. Square-root information filters
-are classical \citep{bierman1977factorization,kaminski1971discrete}, but are formulated in
-finite-dimensional state space, not in a PDE random-feature function space.
+Mechanics digital twins increasingly use sparse sensor streams to infer full-field engineering
+information \citep{kapteyn2021pgm,kapteyn2022library,torzoni2024civilframework,zhang2025unknowninputsdt}. In thermal, structural and
+multiphysics settings, the quantity that matters for prediction, monitoring and decision is a spatially
+distributed field governed by a partial differential equation (PDE) or represented in a finite-element
+discretization \citep{mottershead1993modelupdating,friswell1995femu,beck1998updating}. Sensors may be few,
+noisy and local, while decisions about hot spots, stiffness loss and model updates depend on regions away
+from the sensors. We ask:
+\emph{can a propagated PDE/FEM field posterior be made the recursive state of an online mechanics twin?}
+This question is more specific than field reconstruction. A sparse measurement should update the field
+mean together with the uncertainty used to judge the next datum and detect departures from the model. When
+these operations are handled as separate modules, a twin can produce an accurate-looking field with an
+unreliable uncertainty state, or flag an anomaly without knowing how that anomaly changes the field
+posterior. Our design choice is to keep these operations tied to one predictive object: the one-step
+innovation induced by the current field posterior.
 
-\paragraph{Contribution.} We show that, for a PDE-consistent random-feature representation, these pieces
-combine into a single closed-form engine. Concretely, our contribution is the synthesis and its
-computational form:
-\begin{enumerate}
-  \item a PDE-consistent random-feature representation yielding a \textbf{closed-form Gaussian posterior
-  via QR}---a function-space \emph{square-root information filter}---so mean \emph{and} covariance of the
-  field are available in closed form (Section~\ref{sec:method});
-  \item \textbf{block-to-block covariance propagation} with a mandatory process-noise inflation $\sigq$,
-  carrying the full posterior (not just the state) across a space--time block partition;
-  \item \textbf{prequential-likelihood calibration} of the PDE parameter from the one-step-ahead
-  predictive density of the innovations;
-  \item a \textbf{single innovation statistic} $z_i$ reused for calibration, assimilation (rank-one
-  update, $O(M^2)$) and monitoring (gating), giving online field-level UQ and anomaly detection without
-  ensembles and without non-convex training.
+Current practice at the block interface is to introduce a single inflation term. A scalar process-noise
+variance, or an equivalent covariance-inflation factor, is added to the propagated covariance and tuned
+until an innovation-consistency or coverage diagnostic is satisfied; likelihood-based and innovation-based
+rules for tuning exactly this quantity are well established
+\citep{solonen2014modelerror,tandeo2020innovationcov,chen2023kfautotune,grewal2015adaptivekf}. This is
+adequate while the representation is fixed, because the inflation then stands for one thing: the
+discrepancy between the model and the process. It becomes under-determined as soon as the retained subspace
+or the coefficient coordinates also change between blocks, because a single scalar must then absorb two
+errors of different origin. One is the model discrepancy at the interface. The other is the representation
+error incurred by dropping, cycling or rotating modes. A scalar has one degree of freedom and cannot
+separate them.
+
+The consequence is not only a loss of sharpness. An inflation large enough to cover the combined error will
+satisfy a marginal coverage check, and a marginal coverage check is precisely the diagnostic that cannot
+reveal which of the two errors it is covering. Uncertainty is then attributed to the wrong source, which
+matters as soon as it is acted on: a discrepancy that is in fact modal truncation will not shrink when
+sensors are added, and will not be distributed where the sensors are. A finding reported below is that this
+conflation is visible experimentally, and that a sharper, structured interface covariance is what exposes
+it, because it no longer carries the spare dispersion that a scalar inflation uses to absorb representation
+error by accident.
+
+Relevant methods come from computational mechanics, randomized PDE approximation, Bayesian surrogate
+modelling and digital-twin filtering. The unresolved numerical interface is the block handoff: a field
+posterior must be transferred to a new representation without discarding measurement-conditioned
+covariance, while model discrepancy must be added without making the interface factorisation dense. This
+handoff also determines the predictive variance that normalises the next sensor innovation. A scalar or
+mean-only transfer can therefore affect both off-sensor uncertainty and anomaly detection.
+In computational mechanics, finite-element modelling and finite-element model updating remain the
+mainstream route for structural and thermal fields, from classical modal-response updating of mass,
+stiffness, material or damage parameters \citep{mottershead1993modelupdating,friswell1995femu} to Bayesian
+updating in ill-conditioned structural problems \citep{beck1998updating}. Recent
+digital twin and structural-health-monitoring studies further combine reduced-order models (ROMs) or
+finite-element discretizations with Bayesian state estimation, model-form uncertainty, unknown-input
+identification or learnable mappings
+\citep{kapteyn2022library,ghahari2022bridgedt,torzoni2024civilframework,zhang2025unknowninputsdt,torzoni2024learnableshm}. Data-driven solid-mechanics
+work also treats constitutive-law discovery and calibration as inverse problems, including reduced and
+all-at-once formulations and Bayesian uncertainty over discovered hyperelastic laws
+\citep{fuhg2024datadrivenconstitutive,romer2025calibrationdiscovery,joshi2022bayesianeuclid}.
+These mechanics-side approaches establish broader diagnostic, updating and decision workflows. The
+narrower numerical requirement studied here is how a measurement-conditioned field covariance is handed
+to a prescribed new PDE/FEM representation and augmented by a spatial discrepancy model before the next
+sensor datum arrives.
+A related line of random-feature and extreme-learning-machine (ELM) PDE solvers
+shows that PDE-constrained fields can be approximated efficiently with fixed
+features and linear coefficient solves
+\citep{chen2022rfm,dong2021locelm,chen2023rfmtime}. This representation is
+attractive for online twins. Existing RFM and ELM solvers, however, are typically deterministic
+approximators; recursive field posteriors and predictive innovations are outside their usual role.
+
+Bayesian neural and randomized PDE surrogates attack the UQ side from a different direction. Bayesian
+physics-informed neural networks (PINNs) sample or approximate weight posteriors for inverse-PDE problems \citep{yang2021bpinn}, while
+randomized or ensemble PINNs trade full sampling for repeated non-convex optimization or ensemble dynamics
+\citep{zong2024rpinn,pensoneault2024ekibpinn,pilar2025repinn}. The closest closed-form relative places a
+Gaussian prior on ELM output weights and enforces the PDE residual in one offline batch \citep{liu2023bpielm}.
+Bayesian last layers and amortized inverse-map twins provide related posterior or parameter-UQ mechanisms
+after a representation has been trained \citep{koselm2015,fiedler2023bll,harrison2024vbll,chen2025dtinvmap}.
+For online mechanics twins, these approaches motivate an inference layer that carries
+field-level covariance between sensor updates, calibrates physical parameters from predictive evidence and
+uses the same innovation to screen anomalous data, without online neural-network retraining or ensemble
+sampling.
+
+The digital twin literature already frames a twin as Bayesian state estimation, including probabilistic
+graphical models, component-ROM libraries, probabilistic model-form learning and online conjugate learning
+of transition dynamics
+\citep{kapteyn2021pgm,kapteyn2022library,torzoni2024civilframework,zhang2025unknowninputsdt,varetti2025adaptivedt}. Closed-form or ensemble-free PDE twins
+exploit linear autonomous structure, operator compression or neural Galerkin moment closure
+\citep{henneking2025tsunamitwin,berman2026filteredng}. Structural-health-monitoring approaches fuse ROMs
+with Kalman filtering and Bayesian model updating \citep{torzoni2024learnableshm}, while related non-PDE
+twins reuse predictive likelihoods for monitoring and control \citep{ruah2023bayesiandt}. Their usual
+state variable is a ROM, a filter state or an architecture-specific latent representation. The gap
+addressed here is a continuous field posterior over the corresponding
+expansion coefficients, induced by operator-adapted feature bases or FEM modal bases, computed by
+orthogonal--triangular (QR) factorisation, propagated as covariance across blocks and coupled to parameter
+estimation and monitoring through one innovation statistic.
+
+Two recent digital twin formulations are close enough to this work to be worth separating explicitly.
+Torzoni et al.~\citep{torzoni2024civilframework} couple reduced-order models with Bayesian state estimation and learnable
+mappings across an offline--online split for civil structures; the recursive state is a reduced-order state
+together with structural-health parameters, and the diagnostic and decision layers are considerably broader
+than ours. What that formulation does not address, because it does not arise there, is the handoff when the
+retained subspace itself changes between blocks. Zhang et al.~\citep{zhang2025unknowninputsdt} learn model-form
+uncertainty from real observations of systems with unknown inputs. That work is stronger than the present
+one on data, since it uses real measurements and every discrepancy used here is synthetic, and it addresses
+a different layer of the problem: what the model gets wrong, rather than how an already conditioned field
+posterior is carried to a new representation. The object studied here is deliberately narrower than either.
+It is the field posterior, including its interface covariance, taken as the transported state, and the
+numerical step at which the representation changes. The claim is depth on that one step rather than breadth
+of framework, and the evidence below is organised accordingly.
+Square-root information filters and QR-based Kalman updates provide stable triangular information forms
+\citep{kaminski1971discrete,bierman1977factorization,tracy2022qrsqkf}, and function-space Gaussian
+filtering provides related reduced-rank field posteriors
+\citep{sarkka2013infinitedim,solin2020hilbertgp,viset2022localbasis,menzen2025tnsqkf}. Innovation-based
+calibration and monitoring are likewise established. In particular, filter likelihood has been used to
+estimate parametric model-error covariances in an extended Kalman filter
+\citep{solonen2014modelerror}, and thresholded innovations have supported online quality control in a
+deployed stormwater twin \citep{kim2025stormwaterdt}; broader precedents include prequential log-loss,
+sequential change tests, whiteness tests and covariance tuning
+\citep{dawid1984prequential,page1954cusum,bernal2007whitenessshm,chen2023kfautotune,tandeo2020innovationcov,grewal2015adaptivekf}.
+Recent work also cautions that gating can bias consistency diagnostics \citep{or2025gatedinnovationbias}.
+
+Taken together, these strands provide Bayesian recursion, likelihood-based covariance tuning,
+QR-based square-root updates and innovation-based monitoring. The narrower question addressed here is
+how a conditioned PDE/FEM field posterior can be mapped to interface values, augmented with a
+sensor-calibrated spatial discrepancy, and used to initialise a different prescribed representation
+without dense whitening. Accordingly, the contribution is not the underlying filtering components, but the
+covariance-transport layer that propagates mechanics-field uncertainty across blockwise changes in
+coordinates or retained subspaces, and what that layer reveals once it is sharp enough to be informative.
+We state the findings first and the machinery that supports them second.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+  \item \emph{The structure of the interface discrepancy matters in mechanics, and not in one dimension.}
+  On a three-dimensional finite-element cantilever the transported quantity is a vector displacement field
+  whose discrepancy differs between components, and no scalar inflation can represent it. Selected from
+  commissioning sensor innovations alone, a structured interface covariance reaches the same near-nominal
+  coverage as a calibrated scalar model with $48\%$ narrower intervals and $42\%$ lower field error,
+  improving both in all 30 held-out realisations. In the one-dimensional thermal counterpart a scalar
+  inflation is nearly sufficient and the margin is small. Making the kernel component-aware, with
+  per-component amplitudes selected from the same innovations, recovers the generating component scaling
+  without any reference field and closes a third of the remaining gap to the dense generating covariance,
+  which turns the component-blindness of the isotropic kernel from a limitation into a modelling choice with
+  a measurable payoff.
+  \item \emph{Representation error is exposed and then removed by sensor-selected enrichment.} When
+  discrepancy reaches modes absent from the twin, scalar inflation preserves coverage only by widening its
+  intervals, whereas structured transport becomes under-dispersed. We therefore rank nested modal spaces by
+  commissioning predictive likelihood. Across 20 complete repetitions the sensors select all 40 reference
+  modes rather than 30 or 34 every time. Relative to a fixed-ROM modal Kalman filter, enrichment preserves
+  coverage while reducing field error by $54\%$ and interval width by $43\%$.
+  \item \emph{The formulation and its computational form.} We formulate a posterior-state mechanics twin
+  that propagates the mean and covariance of operator-adapted or FEM modal fields, and place the discrepancy
+  on the interface degrees of freedom \emph{before} projection onto the new representation; restricting it
+  to the range of the next basis changes the transferred Gaussian information by about a quarter. The
+  handoff is implemented by a low-rank inverse-square-root action whose cost is linear rather than cubic in
+  the interface size. The underlying diagonal-plus-low-rank identity is classical square-root filtering
+  algebra \citep{kaminski1971discrete,bierman1977factorization}; what is specific here is where
+  $\mathbf Q_{\boldsymbol\eta}$ is placed, the resulting information equivalence to dense whitening, and the
+  cost that follows. The analysis records batch--recursive equivalence, positive-definite covariance
+  propagation and a truncation bound.
 \end{enumerate}
+These claims are exact for linear--Gaussian coefficient problems with prescribed blockwise bases, physical
+parameters and accepted data rows. Nonlinear cases use local approximations or profile-likelihood weighting,
+with basis and geometry limits reported in the Supplementary Material.
 
-\paragraph{What we do \emph{not} claim.} To stay honest and survive review, we do not claim to be the
-first RFM for PDEs, the first block/space--time time-marching RFM (that backbone is
-\citealt{chen2023rfmtime}), the first Bayesian-updating digital twin, or a complete industrial platform;
-nor do we prove convergence-rate theorems. Closed-form recursive Bayesian updating of random-feature
-weights is itself prior art \citep{koselm2015,liu2023bpielm}, and QR already appears inside RFM for
-conditioning \citep{vanbeek2025localfilter}. Our novelty is the \emph{combination}: a PDE-consistent
-function-space square-root information filter with block covariance propagation, prequential calibration,
-and one reused innovation statistic, packaged as a digital-twin loop. The differentiation ledger
-accompanying this manuscript records, for each novelty token, its nearest prior work and the precise
-delta.
+The paper is organised as follows. Section~\ref{sec:method} develops the recursive Bayesian formulation and its online extensions;
+Section~\ref{sec:properties} establishes the main properties; Section~\ref{sec:results} presents the
+numerical evidence, with additional basis, geometry and nonlinear studies in the Supplementary Material; and
+Section~\ref{sec:limitations} gives the implications and conclusions.

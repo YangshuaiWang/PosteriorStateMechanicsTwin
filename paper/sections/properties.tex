@@ -1,33 +1,378 @@
-\paragraph{Conditioning.} PDE-exact features built from the operator's eigenfunctions
-(Eq.~\ref{eq:exact1d}) are mutually near-orthogonal under the sensor/initial-condition inner product, so
-the whitened design $A_n$ is well-conditioned: empirically the block-0 condition number is $\approx 1.00$
-on the 1D benchmark. This removes PDE-collocation and BC rows entirely and is the cleanest realisation of
-the random-feature idea. When the operator admits no closed-form eigenbasis we fall back to generic
-features with operator-scale-normalised PDE-residual rows; the conditioning study quantifies the price of
-this fallback.
+This section proves the algebraic claims used in the preceding construction.
 
-\paragraph{Square-root information-filter interpretation.} The factor $R_n$ in \eqref{eq:qrpost} is a
-square root of the posterior information matrix $\Sigma_n^{-1}=R_n^\top R_n$. Updating $R_n$ by QR rather
-than forming $A_n^\top A_n$ halves the effective condition number and guarantees a positive-definite
-$\Sigma_n$ by construction. Block propagation transports this information square root across the
-space--time partition of unity, giving a function-space analogue of the classical square-root information
-filter. The rank-one update \eqref{eq:innov} is the recursive-least-squares form of the same posterior,
-which is why it agrees with the batch QR solve.
+\subsection{Gaussian coefficient update}
+The first result identifies the common posterior computed by batch QR and sequential conditioning.
 
-\paragraph{Innovation consistency does not imply field-UQ calibration.} A subtle and practically important
-point: the standardised innovation $z_i$ in \eqref{eq:innov} includes the measurement noise through
-$s_i^2=a_i^\top\Sigma a_i+\sigma_i^2$, so innovation \emph{whiteness} ($\mathrm{std}(z)\approx 1$) can hold
-even while the \emph{field} predictive variance $\Phimat\Sigma\Phimat^\top$---which contains no
-measurement-noise floor---collapses and becomes overconfident. On the 1D benchmark with an
-under-inflated $\sigq=10^{-3}$ the innovations are already calibrated ($\mathrm{std}(z)\approx 1.1$) yet
-the $95\%$ field credible bands cover only $36\%$ of the truth. Inflating $\sigq$ to the value that
-minimises the field negative log predictive density (NLPD), here $\sigq=5\times10^{-3}$, restores
-$92.3\%$ coverage while keeping the innovations white. Field-UQ calibration must therefore be tuned on a
-proper scoring rule (NLPD / coverage), not on innovation whiteness alone; this is exactly what $\sigq$
-controls.
+\begin{proposition}[Batch--sequential equivalence]\label{prop:batchseq}
+Let
+$\mathbf c\sim\mathcal N(\boldsymbol\mu_0,\boldsymbol\Sigma_0)$ in $\mathbb R^M$, where
+$\boldsymbol\Sigma_0\succ0$, and let
 
-\paragraph{Identifiability.} Recovering $u$ alone is state estimation; recovering $\theta$ (e.g.\ $\kp$)
-is a parameter-identification inverse problem; recovering $u,\theta$ jointly under sparse noisy sensing is
-ill-posed, with a known initial-condition-spectrum-versus-$\kp$-decay confounding. Empirically $\theta$ is
-identifiable in the commissioning regime---the profile-likelihood interval narrows with sensor
-density---which is why we calibrate in commissioning and assimilate online.
+\[
+  y_i=\mathbf a_i^\top\mathbf c+\varepsilon_i,
+  \qquad
+  \varepsilon_i\sim\mathcal N(0,\sigma_i^2),
+  \qquad i=1,\ldots,N_a,
+\]
+be $N_a$ accepted scalar observations with independent errors and $\sigma_i^2>0$. Define
+$\widetilde{\mathbf a}_i=\mathbf a_i/\sigma_i$,
+$\widetilde y_i=y_i/\sigma_i$, and assemble
+
+\[
+  \mathbf A=
+  \begin{bmatrix}
+    \widetilde{\mathbf a}_1^\top\\[-2pt]
+    \vdots\\[-2pt]
+    \widetilde{\mathbf a}_{N_a}^\top
+  \end{bmatrix}
+  \in\mathbb R^{N_a\times M},
+  \qquad
+  \mathbf b=(\widetilde y_1,\ldots,\widetilde y_{N_a})^\top
+  \in\mathbb R^{N_a}.
+\]
+
+Let $\boldsymbol\Sigma_0=\mathbf S_0\mathbf S_0^\top$ with nonsingular
+$\mathbf S_0\in\mathbb R^{M\times M}$, and let
+
+\[
+  \bar{\mathbf A}=
+  \begin{bmatrix}
+    \mathbf S_0^{-1}\\
+    \mathbf A
+  \end{bmatrix},
+  \qquad
+  \bar{\mathbf b}=
+  \begin{bmatrix}
+    \mathbf S_0^{-1}\boldsymbol\mu_0\\
+    \mathbf b
+  \end{bmatrix},
+  \qquad
+  \bar{\mathbf A}\in\mathbb R^{(M+N_a)\times M},
+  \quad
+  \bar{\mathbf b}\in\mathbb R^{M+N_a}.
+\]
+
+If $\bar{\mathbf A}=\mathbf Q\mathbf R$ is a reduced QR factorisation, with
+$\mathbf Q\in\mathbb R^{(M+N_a)\times M}$,
+$\mathbf Q^\top\mathbf Q=\mathbf I_M$ and $\mathbf R\in\mathbb R^{M\times M}$, then the batch posterior is
+
+\[
+  \boldsymbol\mu_{N_a}=\mathbf R^{-1}\mathbf Q^\top\bar{\mathbf b},
+  \qquad
+  \boldsymbol\Sigma_{N_a}=(\mathbf R^\top\mathbf R)^{-1}.
+\]
+
+Sequential application of \eqref{eq:rankone-update}, beginning from
+$(\boldsymbol\mu_0,\boldsymbol\Sigma_0)$ and processing the same $N_a$ observations in any order, yields
+$(\boldsymbol\mu_{N_a},\boldsymbol\Sigma_{N_a})$.
+\end{proposition}
+
+\begin{proof}
+Set
+$\boldsymbol\Lambda_0=\boldsymbol\Sigma_0^{-1}$ and
+$\boldsymbol\xi_0=\boldsymbol\Lambda_0\boldsymbol\mu_0$. Gaussian conditioning gives
+
+\[
+  \boldsymbol\Lambda_{N_a}
+  =\boldsymbol\Lambda_0+\mathbf A^\top\mathbf A,
+  \qquad
+  \boldsymbol\xi_{N_a}
+  =\boldsymbol\xi_0+\mathbf A^\top\mathbf b,
+\]
+and hence
+$\boldsymbol\Sigma_{N_a}=\boldsymbol\Lambda_{N_a}^{-1}$ and
+$\boldsymbol\mu_{N_a}=\boldsymbol\Sigma_{N_a}\boldsymbol\xi_{N_a}$. The square-root prior satisfies
+
+\[
+  \bar{\mathbf A}^\top\bar{\mathbf A}
+  =\mathbf S_0^{-\top}\mathbf S_0^{-1}+\mathbf A^\top\mathbf A
+  =\boldsymbol\Lambda_{N_a},
+\]
+so $\mathbf R^\top\mathbf R=\boldsymbol\Lambda_{N_a}$. Moreover,
+$\bar{\mathbf A}^\top\bar{\mathbf b}=\boldsymbol\xi_{N_a}$, which gives the stated QR mean.
+Each sequential observation adds
+$\mathbf a_i\mathbf a_i^\top/\sigma_i^2$ to the precision and
+$\mathbf a_i y_i/\sigma_i^2$ to the information vector. These additions commute, and the Woodbury identity
+gives the covariance and mean formulas in \eqref{eq:rankone-update} after each addition.
+\end{proof}
+
+\begin{corollary}[Positive-definite rank-one update]\label{cor:rankone-pd}
+Let $\boldsymbol\Sigma\in\mathbb R^{M\times M}$ satisfy $\boldsymbol\Sigma\succ0$, let
+$\mathbf a_i\in\mathbb R^M$, and let $\sigma_i^2>0$. The covariance after
+assimilating observation $i$ satisfies
+
+\[
+  \boldsymbol\Sigma^+
+  =\boldsymbol\Sigma-
+   \frac{(\boldsymbol\Sigma\mathbf a_i)
+         (\boldsymbol\Sigma\mathbf a_i)^\top}
+        {\mathbf a_i^\top\boldsymbol\Sigma\mathbf a_i+\sigma_i^2}
+  =\left(
+    \boldsymbol\Sigma^{-1}
+    +\frac{\mathbf a_i\mathbf a_i^\top}{\sigma_i^2}
+   \right)^{-1}
+  \succ0.
+\]
+\end{corollary}
+
+\begin{proof}
+The equality is the Woodbury identity. The updated precision is the sum of the positive-definite matrix
+$\boldsymbol\Sigma^{-1}$ and the positive-semidefinite matrix
+$\mathbf a_i\mathbf a_i^\top/\sigma_i^2$, so its inverse is positive definite.
+\end{proof}
+
+\subsection{Structured interface covariance and low-rank whitening}
+The diagonal discrepancy component controls positive definiteness, while the low-rank component assigns
+additional uncertainty to correlated interface directions.
+
+The inverse-square-root identity in Proposition~\ref{prop:lowrank-whitening} is classical: it is the
+eigendecomposition of a diagonal-plus-low-rank matrix, and its use to avoid dense factorisation is standard
+in square-root and information filtering \citep{kaminski1971discrete,bierman1977factorization}. We state
+and prove it here because the specific object being whitened, the interface covariance
+$\mathbf C_{\mathrm I,n}$ carrying both the pushed-forward posterior and the discrepancy, is what makes the
+handoff of Section~\ref{sec:method} implementable at interface sizes where a dense factorisation is not,
+and because the truncation bound \eqref{eq:inverse-truncation-bound} is what licenses the numerical-rank
+threshold used in the implementation. The proposition is a statement about the cost and accuracy of the
+handoff, not a claim of new matrix algebra.
+
+\begin{lemma}[Positive-definite structured interface covariance]\label{lem:prop_pd}
+Fix a block $n$. Let
+$\boldsymbol\Sigma_n\succeq0$ in $\mathbb R^{M\times M}$,
+$\boldsymbol\Phi_{\mathrm I,n}\in\mathbb R^{m_{\mathrm I}\times M}$,
+$\mathbf U_{\boldsymbol\eta}\in\mathbb R^{m_{\mathrm I}\times\widetilde r_\eta}$ and $d_\eta>0$.
+Define
+
+\[
+  \mathbf B_n
+  =\boldsymbol\Phi_{\mathrm I,n}\boldsymbol\Sigma_n
+   \boldsymbol\Phi_{\mathrm I,n}^\top,
+  \qquad
+  \mathbf C_{\mathrm I,n}
+  =\mathbf B_n+d_\eta^2\mathbf I_{m_{\mathrm I}}
+   +\mathbf U_{\boldsymbol\eta}\mathbf U_{\boldsymbol\eta}^\top.
+\]
+
+Then $\mathbf C_{\mathrm I,n}\succ0$ and
+
+\begin{equation}
+  \kappa_2(\mathbf C_{\mathrm I,n})
+  \le
+  1+
+  \frac{
+    \lambda_{\max}(\mathbf B_n)
+    +\|\mathbf U_{\boldsymbol\eta}\|_2^2
+  }{d_\eta^2},
+  \label{eq:interface-condition-bound}
+\end{equation}
+where $\kappa_2$ is the spectral condition number and $\|\cdot\|_2$ denotes the spectral norm for matrices
+and the Euclidean norm for vectors. Hence the interface covariance has a Cholesky factor and
+defines valid Gaussian rows for block $n+1$. The scalar model follows by setting
+$\widetilde r_\eta=0$ and $d_\eta=\sigma_{\mathrm I}$.
+\end{lemma}
+
+\begin{proof}
+Both $\mathbf B_n$ and
+$\mathbf U_{\boldsymbol\eta}\mathbf U_{\boldsymbol\eta}^\top$ are positive semidefinite. Therefore
+
+\[
+  \lambda_{\min}(\mathbf C_{\mathrm I,n})\ge d_\eta^2,
+  \qquad
+  \lambda_{\max}(\mathbf C_{\mathrm I,n})
+  \le d_\eta^2+\lambda_{\max}(\mathbf B_n)
+      +\|\mathbf U_{\boldsymbol\eta}\|_2^2.
+\]
+
+Taking the ratio gives \eqref{eq:interface-condition-bound}.
+\end{proof}
+
+\begin{proposition}[Low-rank whitening and truncation bound]\label{prop:lowrank-whitening}
+Let
+
+\[
+  \mathbf C=d^2\mathbf I_m+\mathbf W\mathbf W^\top,
+  \qquad d>0,
+  \qquad \mathbf0\ne\mathbf W\in\mathbb R^{m\times k},
+\]
+and let $r=\operatorname{rank}(\mathbf W)$. Write the compact singular-value decomposition as
+
+\[
+  \mathbf W=\mathbf P\operatorname{diag}(s_1,\ldots,s_r)\mathbf V^\top,
+  \qquad
+  s_1\ge\cdots\ge s_r>0,
+\]
+where $\mathbf P\in\mathbb R^{m\times r}$ and $\mathbf V\in\mathbb R^{k\times r}$ have orthonormal columns.
+Let $\mathbf C^{-1/2}$ denote the symmetric positive-definite inverse square root of $\mathbf C$. For every
+$\mathbf X\in\mathbb R^{m\times p}$,
+
+\begin{equation}
+  \mathbf C^{-1/2}\mathbf X
+  =d^{-1}\mathbf X
+   +\mathbf P
+    \operatorname{diag}\!\left(
+      (d^2+s_j^2)^{-1/2}-d^{-1}
+    \right)_{j=1}^{r}
+    \mathbf P^\top\mathbf X.
+  \label{eq:lowrank-whitener}
+\end{equation}
+
+Let $\mathbf H\in\mathbb R^{m\times M}$ and $\mathbf g\in\mathbb R^m$ be an unwhitened design and
+right-hand side. Symmetric whitening by $\mathbf C^{-1/2}$ and Cholesky whitening by
+$\mathbf L^{-1}$, where $\mathbf L\in\mathbb R^{m\times m}$ is the nonsingular lower-triangular factor in
+$\mathbf C=\mathbf L\mathbf L^\top$, give identical information quantities:
+
+\[
+  \mathbf H^\top\mathbf C^{-1}\mathbf H,
+  \qquad
+  \mathbf H^\top\mathbf C^{-1}\mathbf g.
+\]
+
+For $1\le r_W<r$, let $\mathbf P_{r_W}$ and $\mathbf V_{r_W}$ contain the first $r_W$ columns of
+$\mathbf P$ and $\mathbf V$, respectively, and define
+
+\[
+  \mathbf W_{r_W}
+  =\mathbf P_{r_W}\operatorname{diag}(s_1,\ldots,s_{r_W})\mathbf V_{r_W}^\top,
+  \qquad
+  \mathbf C_{r_W}=d^2\mathbf I_m+\mathbf W_{r_W}\mathbf W_{r_W}^\top.
+\]
+
+For $r_W=0$, define $\mathbf W_0=\mathbf0$ and $\mathbf C_0=d^2\mathbf I_m$. Then, for
+$0\le r_W<r$,
+
+\begin{equation}
+  \|\mathbf C^{-1}-\mathbf C_{r_W}^{-1}\|_2
+  \le \frac{s_{r_W+1}^2}{d^4}.
+  \label{eq:inverse-truncation-bound}
+\end{equation}
+
+Consequently,
+
+\begin{align}
+  \|\mathbf H^\top(\mathbf C^{-1}-\mathbf C_{r_W}^{-1})\mathbf H\|_2
+  &\le \|\mathbf H\|_2^2\frac{s_{r_W+1}^2}{d^4},
+  \label{eq:information-matrix-truncation-bound}\\
+  \|\mathbf H^\top(\mathbf C^{-1}-\mathbf C_{r_W}^{-1})\mathbf g\|_2
+  &\le \|\mathbf H\|_2\|\mathbf g\|_2\frac{s_{r_W+1}^2}{d^4}.
+  \label{eq:information-vector-truncation-bound}
+\end{align}
+
+For $r_W=r$, set $s_{r+1}=0$ and $\mathbf C_{r_W}=\mathbf C$.
+\end{proposition}
+
+\begin{proof}
+On $\operatorname{range}(\mathbf P)$, the eigenvalues of $\mathbf C$ are $d^2+s_j^2$; on its orthogonal
+complement, the eigenvalue is $d^2$. Applying the reciprocal square root to these eigenspaces gives
+\eqref{eq:lowrank-whitener}. Both whiteners satisfy
+
+\[
+  (\mathbf C^{-1/2})^\top\mathbf C^{-1/2}
+  =(\mathbf L^{-1})^\top\mathbf L^{-1}
+  =\mathbf C^{-1},
+\]
+which proves equality of the information matrix and vector. For the truncated factor,
+
+\[
+  \|\mathbf C-\mathbf C_{r_W}\|_2=s_{r_W+1}^2.
+\]
+
+The resolvent identity gives
+
+\[
+  \mathbf C^{-1}-\mathbf C_{r_W}^{-1}
+  =\mathbf C^{-1}(\mathbf C_{r_W}-\mathbf C)\mathbf C_{r_W}^{-1}.
+\]
+
+Since both covariance matrices have smallest eigenvalue at least $d^2$, their inverse norms are at most
+$d^{-2}$. Taking spectral norms proves \eqref{eq:inverse-truncation-bound}; submultiplicativity gives
+\eqref{eq:information-matrix-truncation-bound} and \eqref{eq:information-vector-truncation-bound}.
+\end{proof}
+
+The implementation uses the numerical rank $r_W$ defined by the machine-precision threshold in Methods.
+Equation~\eqref{eq:inverse-truncation-bound} controls the information perturbation introduced by discarded
+singular directions, while $e_{\mathrm{info}}$ in \eqref{eq:information-error} measures the realised matrix
+and vector errors.
+
+\subsection{Field push-forward and finite-element interpretation}
+The coefficient posterior induces Gaussian laws for all linear field quantities, and we record this without
+a separate proof because it is immediate: affine images of Gaussian vectors are Gaussian. For
+$\mathbf c_n\mid\mathcal D_n\sim\mathcal N(\boldsymbol\mu_n,\boldsymbol\Sigma_n)$ with
+$\boldsymbol\Sigma_n\succ0$ and any $\mathbf H\in\mathbb R^{d_q\times M}$, the linear query vector
+$\mathbf q=\mathbf H\mathbf c_n$ satisfies
+$\mathbf q\mid\mathcal D_n\sim\mathcal N(\mathbf H\boldsymbol\mu_n,
+\mathbf H\boldsymbol\Sigma_n\mathbf H^\top)$, which is the law used for the field bands and exceedance maps
+of Section~\ref{sec:results}. Standardising a scalar query $Q=\mathbf r^\top\mathbf c_n$ by its mean and its
+positive variance $\mathbf r^\top\boldsymbol\Sigma_n\mathbf r$ gives the threshold probability
+\eqref{eq:linear-risk}. The Gaussian field law also supplies joint samples and quadrature nodes for
+nonlinear field functionals, which is how the spatial-maximum probability of Section~\ref{sec:e2} is
+evaluated.
+
+\begin{proposition}[Finite-element modal projection]\label{prop:modal}
+Let
+$\mathbf M_h,\mathbf K_{0,h}\in\mathbb R^{N_h\times N_h}$ be symmetric positive-definite mass and reference
+stiffness matrices, and let $\theta_E>0$. Suppose
+
+\[
+  \mathbf K_{0,h}\mathbf v_j
+  =\lambda_j\mathbf M_h\mathbf v_j,
+  \qquad
+  \mathbf v_j^\top\mathbf M_h\mathbf v_k=\delta_{jk},
+  \qquad j,k=1,\ldots,N_h,
+\]
+where $0<\lambda_1\le\cdots\le\lambda_{N_h}$ and $\delta_{jk}$ is the Kronecker delta. For
+$\mathbf w\in\mathbb R^{N_h}$, define
+$\|\mathbf w\|_{\mathbf M_h}=(\mathbf w^\top\mathbf M_h\mathbf w)^{1/2}$. Let
+$M<M_{\mathrm{ref}}\le N_h$, fix coefficients
+$c_1^\star,\ldots,c_{M_{\mathrm{ref}}}^\star\in\mathbb R$, and consider the reference response
+
+\[
+  \mathbf u_h(t)
+  =\sum_{j=1}^{M_{\mathrm{ref}}}
+   c_j^\star\mathbf v_j
+  \cos(\sqrt{\theta_E\lambda_j}\,t).
+\]
+
+This function solves
+$\mathbf M_h\ddot{\mathbf u}_h+\theta_E\mathbf K_{0,h}\mathbf u_h=\mathbf0$ with
+$\mathbf u_h(0)=\sum_{j=1}^{M_{\mathrm{ref}}}c_j^\star\mathbf v_j$ and
+$\dot{\mathbf u}_h(0)=\mathbf0$.
+Its $\mathbf M_h$-orthogonal projection onto the first $M$ modes is
+
+\[
+  \mathbf u_M^\star(t)
+  =\sum_{j=1}^{M}
+   c_j^\star\mathbf v_j
+   \cos(\sqrt{\theta_E\lambda_j}\,t),
+\]
+and the projection error is
+
+\begin{equation}
+  \|\mathbf u_h(t)-\mathbf u_M^\star(t)\|_{\mathbf M_h}^2
+  =\sum_{j=M+1}^{M_{\mathrm{ref}}}
+   \left[
+    c_j^\star\cos(\sqrt{\theta_E\lambda_j}\,t)
+   \right]^2.
+  \label{eq:modal-tail}
+\end{equation}
+
+For fixed $\theta_E$, the QR posterior in \eqref{eq:qrpost} therefore solves the Gaussian inverse problem on
+this $M$-dimensional modal subspace.
+\end{proposition}
+
+\begin{proof}
+The generalised eigenvectors are orthonormal in the $\mathbf M_h$ inner product. The first $M$ terms form the
+orthogonal projection, and Parseval's identity in this basis gives \eqref{eq:modal-tail}. For fixed
+$\theta_E$, every sensor observation is linear in the retained modal amplitudes, so
+Proposition~\ref{prop:batchseq} applies.
+\end{proof}
+
+For $M_a<M_b\le M_{\mathrm{ref}}$, subtracting \eqref{eq:modal-tail} at the two retained dimensions gives
+\begin{equation}
+  \|\mathbf u_h(t)-\mathbf u_{M_a}^\star(t)\|_{\mathbf M_h}^2
+  -\|\mathbf u_h(t)-\mathbf u_{M_b}^\star(t)\|_{\mathbf M_h}^2
+  =\sum_{j=M_a+1}^{M_b}
+   \left[c_j^\star\cos(\sqrt{\theta_E\lambda_j}\,t)\right]^2\ge0.
+  \label{eq:enrichment-tail-reduction}
+\end{equation}
+Thus each enrichment step decreases the unresolved modal energy, and $M_b=M_{\mathrm{ref}}$ removes this
+term in the stated reference model. Rule~\eqref{eq:representation-selection} determines whether the decrease
+is supported by commissioning sensors without observing $c_j^\star$ or a reference field.
