@@ -215,7 +215,8 @@ candidate in every block. The same selector then retains $M=30$ in all 20 repeti
 worsens mean NLPD from $-6.967$ to $-6.554$. The rule therefore responds to omitted modal content rather
 than automatically choosing the largest candidate.
 
-The direct baseline is a fixed-coordinate 30-mode modal Kalman/RLS filter. Its scalar process variance is
+Figure~\ref{fig:adaptive-enrichment} summarises these selections and the held-out comparison. The direct
+baseline is a fixed-coordinate 30-mode modal Kalman/RLS filter. Its scalar process variance is
 reselected from the same commissioning observations in every repetition. On the independent trajectories it
 attains coverage $0.958\pm0.035$, relative field error $0.0377\pm0.0108$ and NLPD
 $-6.150\pm0.177$. Sensor-selected enrichment attains $0.960\pm0.075$, $0.0175\pm0.0030$ and
@@ -493,7 +494,7 @@ with the reference value $E=1.0$ inside the interval. After forming the likeliho
 profiled $E$ grid, the final-time relative displacement error is
 $7.18\times10^{-3}$ and the field coverage of nominal $95\%$ intervals is $0.886$, as shown in
 Fig.~\ref{fig:e8field}. The coverage is below nominal, and the reason is instructive: the online twin keeps
-$28$ of the $44$ reference modes, and nothing in this single-block study budgets for the resulting modal
+$28$ of the $44$ reference modes, and this single-block study does not account for the resulting modal
 truncation. The sensor-level innovation standard deviation is $0.995$, so the predictive variance is correct
 where it is tested against data; the deficit appears only at the unobserved degrees of freedom, which the
 sensors do not constrain. This is the first FEM mechanics payoff in the sequence: partial sensor components

@@ -64,30 +64,30 @@ Xi'an 710126, Shaanxi, China}
 \address[inst2]{Department of Mathematics, National University of Singapore,
 10 Lower Kent Ridge Road, Singapore 119076, Singapore}
 
-\cortext[cor1]{Corresponding author}
+\cortext[cor1]{Corresponding author. Tel.: +65 6516 1955}
 
 \begin{abstract}
 Mechanics digital twins must propagate field uncertainty when their reduced representation changes, yet a
 single covariance inflation cannot distinguish interface model discrepancy from error in the retained
 subspace. We formulate a posterior-state twin that transfers a Gaussian partial-differential-equation or
 finite-element field posterior between blockwise representations. A low-rank spatial covariance with a
-positive diagonal floor is selected solely from commissioning sensor innovations by prequential likelihood,
-applied on the interface before projection, and transported by an information-equivalent inverse-square-root
+diagonal floor is selected from commissioning sensor innovations by prequential likelihood,
+applied before interface projection, and transported by an information-equivalent inverse-square-root
 action. On a three-dimensional finite-element cantilever, structured transport achieves near-nominal
 coverage with $48\%$ narrower intervals and $42\%$ lower field error than a sensor-calibrated scalar model,
-improving both negative log predictive density and field error in all 30 held-out realisations. A
-component-aware kernel also recovers the generating displacement-component scaling without reference fields.
+improving negative log predictive density and field error in all 30 held-out realisations. A
+component-aware kernel recovers the generating displacement-component scaling without reference fields.
 When discrepancy reaches unrepresented modes, scalar inflation conceals truncation through over-dispersion,
 whereas the structured model exposes under-representation. We therefore add sensor-selected
 enrichment: across 20 commissioning repetitions, predictive likelihood selects the 40-mode
-representation rather than the 30- or 34-mode alternatives every time. On independent trajectories, the
-enriched twin reduces field error by $54\%$ and interval width by $43\%$ relative to a
-fixed-ROM modal Kalman filter, while improving predictive density in 19 of 20 repetitions. A matched
+representation rather than the 30- or 34-mode alternatives throughout. On independent trajectories, the
+enriched twin reduces field error by $54\%$ and interval width by $43\%$ against a
+fixed 30-mode modal Kalman filter, while improving predictive density in 19 of 20 repetitions. A matched
 control retains 30 modes in all 20 repetitions. At 8192 interface unknowns,
 low-rank transport is $267$ times faster with $256$-fold lower storage and Gaussian-information error below
 $10^{-9}$. Thus structured covariance transport
 and evidence-triggered enrichment maintain a calibrated field posterior across representation
-changes. The recursion is exact for linear--Gaussian models; nonlinear extensions are separate.
+changes. Recursion is exact for linear--Gaussian models; nonlinear extensions are separate.
 \end{abstract}
 
 \begin{keyword}
@@ -131,6 +131,11 @@ in this paper.
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the
 public, commercial or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the authors used OpenAI Codex to assist with code review, numerical
+verification, manuscript organisation and language editing. The authors reviewed, tested and edited all
+resulting material and take full responsibility for the content of the article.
 
 \FloatBarrier
 

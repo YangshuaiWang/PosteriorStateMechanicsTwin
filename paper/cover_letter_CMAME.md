@@ -77,13 +77,15 @@ The code, evaluation settings, generated numerical data and submission PDFs are 
 https://github.com/YangshuaiWang/PosteriorStateMechanicsTwin.
 
 This manuscript is original, has not been published elsewhere, and is not under consideration by another
-journal. The authors declare no competing financial interests.
+journal. The authors declare no competing financial interests or personal relationships that could have
+influenced the work.
 
 Corresponding author:
 Yangshuai Wang
 Department of Mathematics, National University of Singapore
 Level 4, Block S17, 10 Lower Kent Ridge Road, Singapore 119076, Singapore
 Email: yswang@nus.edu.sg
+Phone: +65 6516 1955
 
 Sincerely,
 
