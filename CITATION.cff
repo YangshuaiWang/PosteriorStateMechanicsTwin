@@ -7,7 +7,7 @@ authors:
     given-names: Jiale
   - family-names: Wang
     given-names: Yangshuai
-repository-code: "https://github.com/linghujiale/DigtalTwin"
+repository-code: "https://github.com/YangshuaiWang/PosteriorStateMechanicsTwin"
 license: MIT
 version: 1.0.0
 date-released: 2026-07-21
@@ -16,4 +16,3 @@ keywords:
   - covariance transport
   - computational mechanics
   - uncertainty quantification
-
