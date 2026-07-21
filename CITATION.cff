@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software or its generated data, please cite the associated manuscript and archived release."
+message: "If you use this software or its generated data, please cite the associated manuscript and public source release."
 title: "Posterior-state mechanics digital twins: code and numerical data"
 type: software
 authors:

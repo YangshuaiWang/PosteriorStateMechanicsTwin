@@ -62,7 +62,7 @@ in `configs/cwru_bearing.yaml`; third-party raw files are not redistributed in t
 
 All manuscript claims are backed by JSON metrics in `results/`. Those small, analysis-ready records and the
 rendered publication figures are versioned with the code. `DATA_MANIFEST.md` identifies the main and
-supplementary outputs. `SHA256SUMS` verifies the tagged release contents.
+supplementary outputs. `SHA256SUMS` verifies the public release contents.
 
 ## Citation and license
 
