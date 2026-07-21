@@ -3,7 +3,7 @@
     d_t u = kappa d_xx u,  x in [0,1],  u(0,t)=u(1,t)=0,
     u(x,0) = sum_k b_k sin(k pi x)   =>   u(x,t) = sum_k b_k sin(k pi x) exp(-kappa (k pi)^2 t).
 
-This provides the controlled benchmark of HANDOFF Phase 3 (E1): commissioning
+This provides the controlled benchmark of the E1 study: commissioning
 calibration of kappa, sparse online assimilation, fault injection, gated-vs-ungated.
 """
 from __future__ import annotations

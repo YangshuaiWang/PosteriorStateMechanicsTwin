@@ -1,4 +1,4 @@
-"""Innovation gating + detection metrics (HANDOFF §2.1 Monitor).
+"""Innovation gating + detection metrics.
 
 The same standardized innovation z_i that drives calibration and assimilation drives
 monitoring:  |z_i| <= thr -> assimilate;  |z_i| > thr -> alarm + reject/downweight.

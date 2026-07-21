@@ -1,7 +1,7 @@
 """Ordinary Random-Feature Method (RFM) baseline — deterministic collocation solver.
 
 This is an *honest* non-Bayesian baseline for the 1D heat reconstruction problem
-of experiment E1 (HANDOFF Phase 6). It is the "plain" random-feature collocation
+of experiment E1 (E1 comparison). It is the "plain" random-feature collocation
 solver that the literature calls the Random Feature Method (Chen, Chi, E, Yang 2022):
 a single **global** least-squares fit of generic random features over the whole
 space-time slab, with **no** recursive Bayesian filter, **no** block propagation,
@@ -23,7 +23,7 @@ least-squares system carries four kinds of rows:
   * Sensor data rows           u(sx_i, st_i) = sy_i
 
 All rows are weighted so the PDE block does not numerically dominate the data
-rows (HANDOFF §2.1). We then solve one Tikhonov-regularised normal-equations /
+rows. We then solve one Tikhonov-regularised normal-equations /
 lstsq problem for the weight vector c. kappa is either fixed at the calibrated
 value or estimated by a cheap 1-D scan that minimises the **sensor data misfit**
 of the refit field (a deterministic, non-Bayesian point estimate).

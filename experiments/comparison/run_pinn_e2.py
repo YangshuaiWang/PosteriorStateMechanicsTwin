@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Inverse-PINN baseline on the E2 2D-chip case (red-team R3, "ideally E2").
+"""Inverse-PINN baseline on the E2 2D-chip case (E2 comparison).
 
 Apples-to-apples with our recursive twin: SAME problem, SAME seed, SAME sparse sensor
 stream (12 sensors x 10 times, noise 0.01), SAME 30x30 query grid at t in {0.15,0.3,0.5}.

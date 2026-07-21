@@ -7,7 +7,7 @@ Analytic solution (anchor t=0, sources switched on at t=0 with constant intensit
     A_{kl}(t) = b_{kl} e^{-kappa lam_{kl} t} + sum_m q_m G^m_{kl} (1 - e^{-kappa lam_{kl} t})/(kappa lam_{kl}),
 where b_{kl} are IC mode coefficients and G^m_{kl} the spatial projection of g_m onto the sine basis.
 
-This is the flagship E2 truth (HANDOFF Phase 4). Supports fault injection (drifting sensor)
+This is the flagship E2 truth (the E2 study). Supports fault injection (drifting sensor)
 and *unmodeled* extra sources (an unknown hot spot the engine's basis does not contain).
 """
 from __future__ import annotations

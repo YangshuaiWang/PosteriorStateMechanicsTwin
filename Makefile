@@ -1,5 +1,4 @@
-# One reproducible command per task (HANDOFF §6.1). Designed to run on the HPC (base conda env).
-# Locally: `source _tools/dze_env.sh && dze_up ... && dze_py 'make <target>' && dze_down results paper`.
+# One reproducible command per task. Override PY when a different interpreter is required.
 PY ?= python3
 
 .PHONY: all test e1 e1_sweep e1_multiseed e2 e2_multiseed multiseed e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e12_scaling e13 e14 e15 e15_sensitivity e15_band e15_band_figure e15_enrichment e15_enrichment_control convergence_m mcmc_reference e2_enkf mechanics_baseline mechanics_robustness nonlinear_mechanics_robustness cwru_bearing baselines pinn_e2 ablations conditioning paper supplement clean
@@ -20,7 +19,7 @@ e2:
 e2_multiseed:
 	$(PY) experiments/e2_chip2d/multiseed_e2.py
 
-# multi-seed robustness (red-team R6): mean +/- std over >=10 seeds for E1 and E2
+# Multi-seed robustness: mean +/- standard deviation over at least 10 seeds for E1 and E2.
 multiseed: e1_multiseed e2_multiseed
 e3:
 	$(PY) experiments/e3_composite2d/run_e3.py
@@ -82,7 +81,7 @@ baselines:
 	-$(PY) experiments/comparison/run_pinn.py
 	-$(PY) experiments/comparison/our_e1_row.py
 
-# E2 inverse-PINN baseline (red-team R3 "ideally E2"); heavy -> submit via experiments/comparison/pinn_e2.slurm
+# E2 inverse-PINN baseline; the CPU run is intentionally much heavier than the closed-form methods.
 pinn_e2:
 	$(PY) experiments/comparison/run_pinn_e2.py
 

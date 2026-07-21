@@ -1,6 +1,6 @@
-"""Inverse-PINN baseline for the 2D heat equation with sources (E2 comparison, red-team R3).
+"""Inverse-PINN baseline for the 2D heat equation with sources (E2 comparison).
 
-An HONEST physics-informed neural network baseline that *simultaneously*
+A physics-informed neural network baseline that *simultaneously*
     - reconstructs the field u(x,y,t), and
     - infers the unknown diffusivity kappa AND the source intensities q_m (all TRAINABLE),
 from the SAME E2 sparse sensor data our recursive-twin method consumes (run_e2.py).

@@ -6,7 +6,7 @@ finite-difference, method-of-lines discretization of the 1D heat equation
     d_t u = kappa d_xx u,   x in [0,1],   u(0,t)=u(1,t)=0,
 
 so it can be compared apples-to-apples against our recursive-functional digital
-twin on the SAME E1 sensor stream (HANDOFF Phase 6, fairness clause).
+twin on the SAME E1 sensor stream (same-stream comparison).
 
 Design choices (all standard, none tuned to flatter or sandbag):
   * State = field on the interior FD grid (Nx interior nodes).  Optionally the

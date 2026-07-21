@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run the inverse-PINN baseline on the E1 1D-heat case (HANDOFF Phase 6).
+"""Run the inverse-PINN baseline on the E1 1D-heat case (E1 comparison).
 
 Apples-to-apples with our recursive-twin method: SAME problem, SAME seed, SAME
 online sensor data (x=[0.25,0.5,0.75], t=0.05..0.5 step .05, noise=0.01), SAME

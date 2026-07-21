@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Ordinary-RFM baseline runner (HANDOFF Phase 6 fair comparison).
+"""Ordinary-RFM baseline runner (E1 comparison).
 
 Reconstructs the 1D heat field on the SAME E1 data as our method, using the
 deterministic global random-feature collocation solver in

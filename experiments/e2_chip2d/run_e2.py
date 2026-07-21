@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Experiment E2 — 2D chip thermal twin (HANDOFF Phase 4, FLAGSHIP).
+"""Experiment E2 — 2D chip thermal twin (flagship study).
 
 Five tasks on  d_t u = kappa (u_xx+u_yy) + sum_m q_m g_m  on [0,1]^2 with sparse sensors:
   T1 full-field reconstruction from sparse sensors (+ field/uncertainty snapshots, coverage)

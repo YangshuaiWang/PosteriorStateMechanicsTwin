@@ -1,4 +1,4 @@
-"""PDE-exact random features for the 2D heat equation with sources (HANDOFF Phase 4).
+"""PDE-exact random features for the 2D heat equation with sources (the E2 study).
 
     d_t u = kappa (u_xx + u_yy) + Q(x,y,t),   (x,y) in [0,1]^2,  u=0 on the boundary,
     Q(x,y,t) = sum_m q_m g_m(x,y) h_m(t)      (g_m a spatial Gaussian bump).

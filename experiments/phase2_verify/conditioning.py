@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Phase-2 H1 CONDITIONING STUDY (HANDOFF §2.1).
+"""Conditioning study for PDE-exact and generic feature banks.
 
 Hypothesis H1: a PDE-*exact* random-feature bank (whose modes satisfy the heat
 equation and Dirichlet BCs analytically) yields a *well-conditioned* whitened
@@ -46,7 +46,7 @@ from rfmdt.assimilation import WLSAssembler
 
 
 # ----------------------------------------------------------------------------
-# E1 commissioning configuration (SAME data as our method -- HANDOFF Phase 6).
+# E1 commissioning configuration, using the same data as the proposed method.
 # ----------------------------------------------------------------------------
 SEED = 20260616
 KAPPA_TRUE = 0.05

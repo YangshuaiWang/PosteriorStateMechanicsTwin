@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Experiment E3 — GENERALITY: 2D composite material, spatially-VARIABLE diffusivity.
 
-HANDOFF Phase 5 (GENERALITY). Show the closed-form recursive Bayesian random-feature
+Generality study. Show the closed-form recursive Bayesian random-feature
 assimilation engine generalizes BEYOND the PDE-exact heat case, to a 2D composite with
 spatially variable diffusivity (no closed-form eigenbasis), using GENERIC random features
 + PDE-residual collocation rows ("row-scaled PDE rows" path).
@@ -463,7 +463,7 @@ def main():
     #   field calibration for the generic-feature posterior. sigma_pde: PDE-residual
     #   collocation tolerance (>> sensor noise so PDE rows regularize but do not dominate
     #   the 16 sensors). lam: Tikhonov ridge. sigma_Q: process-noise inflation (the
-    #   charter knob restoring field-UQ; pushed to 5e-2 here). n_tcoll: residual times.
+    #   model-error setting restoring field-UQ; pushed to 5e-2 here). n_tcoll: residual times.
     #   NOTE: even the best setting only reaches ~0.5 coverage -> the generic basis is
     #   structurally overconfident (representation error is spatially correlated, not
     #   Gaussian noise the diagonal posterior std can absorb). Documented as SCOPE BOUNDARY.
@@ -523,7 +523,7 @@ def main():
     truth_in_ci = bool(ci_lo <= dkappa_true <= ci_hi)
 
     # =================== IDENTIFIABILITY DIAGNOSTIC: dense data ================
-    # The deciding test (HANDOFF: "theta unidentifiable even with dense data" => SCOPE
+    # The deciding test (scope test: "theta unidentifiable even with dense data" => SCOPE
     # BOUNDARY). Flood the domain with sensors at many times and recompute the
     # prequential curve: if it peaks near dkappa_true the signal exists and sparsity is
     # the limit; if it still collapses to the boundary the operator/feature path itself
@@ -621,7 +621,7 @@ def main():
                      dense_grid=dk_grid_d.tolist(), dense_loglik=ll_dense.tolist()),
     )
 
-    # verdict (HANDOFF Directive II honesty): SUCCESS requires accurate field AND
+    # verdict (scientific integrity): SUCCESS requires accurate field AND
     # theta identified with truth-in-CI. The field MEAN is accurate but theta is
     # anti-identified (monotone evidence) even with dense data -> SCOPE BOUNDARY.
     field_ok = relL2_mean < 0.10

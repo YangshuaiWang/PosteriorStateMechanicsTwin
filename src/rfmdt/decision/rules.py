@@ -1,4 +1,4 @@
-"""Decision rules: data-, model-, and asset-level actions (HANDOFF §2.1 Decide)."""
+"""Decision rules: data-, model-, and asset-level actions."""
 from __future__ import annotations
 from typing import Optional
 

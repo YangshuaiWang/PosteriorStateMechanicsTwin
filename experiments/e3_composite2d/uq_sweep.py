@@ -2,7 +2,7 @@
 """Field-UQ calibration sweep for E3 (dkappa fixed at 0, since the prequential evidence
 is monotone and identifies dk_hat=0). We vary the Tikhonov ridge `lam` and the process-
 noise inflation `sigma_Q` and report field rel_L2 / 95% coverage / NLPD, to pick an
-HONESTLY-calibrated setting for the field-reconstruction deliverable (Task 1) and to
+calibrated setting for the field-reconstruction study and to
 document how the generic-feature posterior UQ behaves (manuscript Limitations)."""
 import os, sys
 import numpy as np

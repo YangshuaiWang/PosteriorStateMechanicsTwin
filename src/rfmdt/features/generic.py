@@ -7,8 +7,7 @@ Feature:  phi_j(x,t) = tanh(w_j*x + v_j*t + b_j)
 Random parameters (w_j, v_j, b_j) drawn once and frozen. Because these do NOT
 satisfy the PDE, assembly must include PDE-residual collocation rows. We expose the
 spatial/temporal derivatives needed to form the heat residual  L[u] = d_t u - kappa d_xx u
-and a per-feature operator scale  ||L phi_j||  for row/operator-scale compensation
-(HANDOFF §2.1: "PDE rows do not dominate sensor rows").
+and a per-feature operator scale  ||L phi_j||  for row/operator-scale compensation.
 """
 from __future__ import annotations
 from dataclasses import dataclass, field

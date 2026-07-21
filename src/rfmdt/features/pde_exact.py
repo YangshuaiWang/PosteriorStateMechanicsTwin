@@ -1,4 +1,4 @@
-"""PDE-exact random features for the 1D heat equation (HANDOFF §2.1).
+"""PDE-exact random features for the 1D heat equation.
 
 For  d_t u = kappa * d_xx u  on x in [0,1] with homogeneous Dirichlet BCs
 u(0,t)=u(1,t)=0, the separable eigenmodes

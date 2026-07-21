@@ -1,4 +1,4 @@
-"""Deterministic seeding (HANDOFF §6.2: deterministic by default)."""
+"""Deterministic seeding."""
 from __future__ import annotations
 import numpy as np
 

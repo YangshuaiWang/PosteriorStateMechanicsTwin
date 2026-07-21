@@ -1,4 +1,4 @@
-"""Block-to-block posterior propagation (HANDOFF §2.1).
+"""Block-to-block posterior propagation.
 
 At the interface time t_n between block n and block n+1, evaluate the current
 posterior field at interface nodes X_m:

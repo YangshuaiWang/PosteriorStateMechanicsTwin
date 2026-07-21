@@ -1,4 +1,4 @@
-# Experiment E1 — 1D heat benchmark (HANDOFF Phase 3). Versioned config + seed.
+# Experiment E1 — 1D heat benchmark. Versioned configuration and seed.
 name: e1_heat1d
 seed: 20260616
 
@@ -28,7 +28,7 @@ online:               # sparse regime to assimilate + monitor
   times: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
   noise: 0.01
 
-fault:                # injected drifting sensor (HANDOFF §2.3 reference)
+fault:                # injected drifting sensor
   x: 0.75
   t_start: 0.40
   bias: 0.30

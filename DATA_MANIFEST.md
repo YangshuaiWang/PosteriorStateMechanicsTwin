@@ -17,7 +17,7 @@ are rendered views regenerated from those records.
 | `results/e3_composite2d/`–`results/e7_complex_mechanics/` | basis, geometry, composite and FEM cases | Supplementary Tables S1–S4 and Fig. S2 |
 | `results/e9_nonlinear_modal/`–`results/e11_nonlinear_continuum/` | nonlinear boundary studies | Supplementary Fig. S3 and Tables S5–S6 |
 | `results/phase2_verification/` | convergence, reference and repeated-realisation checks | Supplementary Table S7 |
-| `paper/main.pdf` | verified 31-page manuscript | Submission artifact |
+| `paper/main.pdf` | verified 32-page manuscript | Submission artifact |
 | `paper/supplement.pdf` | verified 8-page Supplementary Material | Submission artifact |
 
 Every JSON record includes the generating configuration or its hash, the fixed seed and the code commit when

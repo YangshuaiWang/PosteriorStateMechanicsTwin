@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""Experiment E1 — 1D heat benchmark (HANDOFF Phase 3).
+"""Experiment E1 — 1D heat benchmark (E1 study).
 
 Demonstrates Calibrate -> Assimilate -> Monitor -> Decide on the controlled 1D case,
 the cheapest place to falsify the idea. Probes H1 (conditioning), H2 (UQ calibration),
 H4 (innovation triple-use), H5 (identifiability commissioning vs sparse).
 
-Outputs: figures F1-F4 + F8 (reliability) + F9 (innovation hist) and a metrics JSON
-that fully regenerates every figure (HANDOFF §6.2).
+Outputs: figures F1--F4, F8 (reliability), F9 (innovation histogram), and a
+metrics JSON that records the values used to regenerate every figure.
 
 Run:  python experiments/e1_heat1d/run_e1.py --config configs/e1_heat1d.yaml
 """

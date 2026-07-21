@@ -1,4 +1,4 @@
-"""Regression test (HANDOFF §6.3, mandatory): sequential rank-1 updates applied from a
+"""Regression test: sequential rank-1 updates applied from a
 prior posterior must reproduce the batch QR solve that includes the same sensor rows."""
 import numpy as np
 from rfmdt.assimilation import WLSAssembler, rank1_update

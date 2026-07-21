@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Phase-7 ABLATION SUITE on E1 (1D heat) using OUR engine (rfmdt.engine.RecursiveTwin).
+"""Ablation suite on E1 using ``rfmdt.engine.RecursiveTwin``.
 
 Re-runs the E1 clean+fault scenario toggling ONE component at a time and records, for
 each ablation, the 95% credible-band coverage, NLPD, field L2 (clean run), and the
@@ -21,7 +21,7 @@ A6  mean_only_hand: mean-only block handoff -- propagated covariance ~ identity 
                     (sigma_Q huge so the carried covariance is uninformative; only the mean
                     is propagated across the block interface).
 
-Everything uses the SAME E1 data as the verified method (HANDOFF Phase 6 fairness):
+Every variant uses the same E1 data as the proposed method:
   Heat1DProblem(kappa_true=0.05, ic_coeffs={1:1,2:-0.5,3:0.4,4:0.2,5:0.15}, T=0.5)
   seed=20260616; online sensors x=[0.25,0.5,0.75], times 0.05..0.5 step .05, noise=0.01;
   blocks edges 0..0.5 step .1; fault sensor x=0.75 t_start=0.40 bias=0.30.
@@ -104,7 +104,7 @@ class _GenericFeatAdapter:
     NOTE: generic tanh features do NOT satisfy the heat PDE, so they need both
     PDE-residual rows and (implicitly via IC/propagation rows) BC information. We add
     interior collocation residual rows L[u] = d_t u - kappa d_xx u = 0, operator-scale
-    compensated so PDE rows do not dominate sensor rows (HANDOFF 2.1).
+    compensated so PDE rows do not dominate sensor rows.
     """
     def __init__(self, base: RandomTanhFeatures, kappa: float, t0: float,
                  x_coll: np.ndarray, t_coll: np.ndarray, resid_sigma: float):
@@ -409,7 +409,7 @@ def main():
 
     # honest stdout summary
     print("=" * 86)
-    print("PHASE-7 ABLATION SUITE on E1  (compare each to 'full'; ref E1 cov=0.923 nlpd=-4.50)")
+    print("E1 ABLATION SUITE  (compare each to 'full'; ref E1 cov=0.923 nlpd=-4.50)")
     print(f"  kappa_hat (calibrated) = {kappa_hat:.5f}   kappa_true = {KAPPA_TRUE}")
     print("-" * 86)
     hdr = f"{'ablation':<18}{'cov95':>8}{'nlpd':>10}{'L2':>10}{'fL2_ung':>10}{'fL2_gat':>10}{'gateOK':>8}"
@@ -466,7 +466,7 @@ def _make_figure(figdir, ablations, ref):
     ax.set_xticks(x); ax.set_xticklabels(names, rotation=35, ha="right", fontsize=8)
     ax.legend(fontsize=8)
 
-    fig.suptitle("Phase-7 ablation suite on E1 (green = full method)", fontsize=13)
+    fig.suptitle("E1 ablation suite (green = full method)", fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(figdir, "ablation.png"), dpi=150)
     plt.close(fig)

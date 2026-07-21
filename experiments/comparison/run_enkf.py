@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""HONEST EnKF baseline on the E1 1D-heat benchmark (HANDOFF Phase 6, fairness).
+"""EnKF baseline on the E1 one-dimensional heat benchmark.
 
 Apples-to-apples vs our recursive-functional digital twin:
   * SAME problem: Heat1DProblem(kappa_true=0.05, ic_coeffs={1:1,2:-.5,3:.4,4:.2,5:.15}, T=.5)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Multi-seed robustness for E1 (red-team R6): mean +/- std of headline metrics over seeds.
+"""Multi-seed robustness for E1 (repeated-run protocol): mean +/- std of headline metrics over seeds.
 
 Re-runs the E1 calibrate/assimilate/monitor pipeline over N seeds (re-drawing sensor noise and the
 fault realisation) and reports mean +/- std for kappa_hat, 95% coverage, NLPD, detection rate, and the

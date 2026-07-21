@@ -1,4 +1,4 @@
-"""Structured JSON metrics logging (HANDOFF §6.2 reproducibility stamping)."""
+"""Structured JSON metrics logging."""
 from __future__ import annotations
 import json
 import subprocess

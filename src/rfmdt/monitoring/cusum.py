@@ -1,4 +1,4 @@
-"""CUSUM on standardized innovations for slow-drift fault detection (HANDOFF §2.1)."""
+"""CUSUM on standardized innovations for slow-drift fault detection."""
 from __future__ import annotations
 import numpy as np
 

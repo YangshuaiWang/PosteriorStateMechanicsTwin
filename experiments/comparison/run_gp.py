@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""GP-regression baseline on E1 (1D heat) -- HANDOFF Phase 6 head-to-head.
+"""GP-regression baseline on E1 (1D heat) head-to-head.
 
 Apples-to-apples with our method: SAME E1 data, SAME query grid / times, SAME
 metric definitions (L2 = RMSE over space; Linf = max abs error; 95% coverage
@@ -124,7 +124,7 @@ def main():
 
     # (kernel, mean, sigma_f_floor). The two "+sine" entries use a fair signal-std
     # floor so their UQ does not degenerate; the "+sine(degenerate)" entries set the
-    # floor ~0 and are kept as an HONEST ablation showing the type-II MLE pathology.
+    # floor ~0 and are kept as a transparent ablation showing the type-II MLE pathology.
     variants = [
         ("rbf", "zero", 1e-4),
         ("matern52", "zero", 1e-4),

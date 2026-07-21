@@ -1,4 +1,4 @@
-"""Prequential / marginal-likelihood calibration (HANDOFF §2.1).
+"""Prequential / marginal-likelihood calibration.
 
 For a candidate theta (e.g. kappa) we rebuild the PDE-consistent features, replay the
 recursive filter, and accumulate the one-step-ahead predictive log-likelihood of the

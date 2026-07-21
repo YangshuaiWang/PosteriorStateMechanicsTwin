@@ -1,4 +1,4 @@
-"""Online rank-1 Kalman / recursive-least-squares update (HANDOFF §2.1).
+"""Online rank-1 Kalman / recursive-least-squares update.
 
 For a sensor datum y_i with feature row a_i and current posterior N(mu, Sigma):
 
@@ -12,7 +12,7 @@ If accepted:
 
 Cost O(M^2), no re-factorisation. Applying these updates sequentially from a prior
 posterior reproduces the batch QR solve that includes the same rows — verified by a
-regression test (HANDOFF §6.3).
+regression test.
 """
 from __future__ import annotations
 from dataclasses import dataclass

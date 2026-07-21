@@ -1,4 +1,4 @@
-"""Baseline methods for head-to-head comparison (HANDOFF Phase 6).
+"""Baseline methods for head-to-head comparison (E1 comparison).
 
 Each baseline is an independent module; import the specific one you need, e.g.
     from rfmdt.baselines.ordinary_rfm import OrdinaryRFM

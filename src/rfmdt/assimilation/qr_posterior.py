@@ -1,5 +1,5 @@
 """Closed-form Gaussian posterior via QR — the function-space square-root
-information filter (HANDOFF §2.1).
+information filter.
 
 We assemble a weighted least-squares system from whitened rows (initial condition,
 sensor observations, Tikhonov / Gaussian prior; PDE-residual rows only for

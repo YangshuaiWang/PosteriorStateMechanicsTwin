@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """H2 / H3 diagnostic: sweep the process-noise inflation sigma_Q on E1.
 
-The charter (HANDOFF §2.1) names sigma_Q as the knob that prevents covariance collapse /
-overconfidence. H2 is only 'falsified' if NO admissible sigma_Q calibrates the posterior.
+The representation-error scale sigma_Q prevents covariance collapse and
+overconfidence. Calibration fails if no admissible sigma_Q calibrates the posterior.
 This script measures 95% field coverage, NLPD, innovation std, and gated-vs-ungated field
-error across a sigma_Q grid, so we can pick a calibrated value before judging H2/H4.
+error across a sigma_Q grid, so a calibrated value can be selected before evaluation.
 """
 from __future__ import annotations
 import os, sys, json

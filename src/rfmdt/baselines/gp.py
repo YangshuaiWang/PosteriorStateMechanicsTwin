@@ -1,6 +1,6 @@
 """Gaussian-process regression baseline for 1D-heat field reconstruction + UQ.
 
-HANDOFF Phase 6 baseline. This is a physics-agnostic (or optionally
+This is a physics-agnostic (or optionally
 physics-informed-mean) GP over the (x, t) input space with a closed-form
 posterior. It is implemented from scratch on top of numpy/scipy so it does
 *not* require scikit-learn (sklearn may be present but is not imported here).

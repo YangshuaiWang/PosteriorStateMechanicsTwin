@@ -1,4 +1,4 @@
-"""Config loading + content hashing (HANDOFF §6.2: versioned config + seed per run)."""
+"""Config loading + content hashing."""
 from __future__ import annotations
 import hashlib
 import json

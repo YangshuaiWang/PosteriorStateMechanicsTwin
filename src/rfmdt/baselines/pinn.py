@@ -1,6 +1,6 @@
-"""Inverse-PINN baseline for the 1D heat equation (HANDOFF Phase 6 comparison).
+"""Inverse-PINN baseline for the 1D heat equation (E1 comparison).
 
-An HONEST physics-informed neural network baseline that *simultaneously*
+A physics-informed neural network baseline that *simultaneously*
     - reconstructs the field u(x,t), and
     - infers the unknown diffusivity kappa (a TRAINABLE scalar),
 from the SAME E1 sensor data our recursive-twin method consumes.

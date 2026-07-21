@@ -1,4 +1,4 @@
-"""Asset-level risk from the Gaussian predictive (HANDOFF §2.1 Decide).
+"""Asset-level risk from the Gaussian predictive.
 
 P(u(x, t) > u_crit | D) = 1 - Phi((u_crit - mean)/std) for the closed-form Gaussian
 predictive at a query point. Drives alarm/derate/maintain decisions.
