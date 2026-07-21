@@ -1,0 +1,27 @@
+name: e15_adaptive_representation_enrichment_control
+seed: 20260721
+output_dir: results/e15_adaptive_enrichment_control
+base_config: configs/e15_mechanics_handoff.yaml
+
+# Matched negative control for the representation selector. The generating
+# discrepancy is confined to the 24 modes retained by every candidate in every
+# block; all sensor layouts,
+# candidate covariances and selection rules match the 40-mode experiment.
+selection:
+  representation_dimensions: [30, 34, 40]
+  truth_discrepancy_modes: 24
+  repetitions: 20
+  commissioning_trajectories_per_repetition: 3
+  spatial_candidates:
+    - {diag_sigma: 8.0e-4, corr_sigma: 2.5e-3, length_scale: 1.10, rank: 8}
+    - {diag_sigma: 8.0e-4, corr_sigma: 1.2e-3, length_scale: 0.55, rank: 8}
+    - {diag_sigma: 3.0e-4, corr_sigma: 2.5e-3, length_scale: 1.10, rank: 8}
+  component_scale_patterns:
+    - [1.0, 1.0, 1.0]
+    - [0.5, 1.0, 0.75]
+    - [0.75, 1.0, 0.5]
+    - [1.0, 0.6, 0.6]
+    - [0.4, 1.0, 1.0]
+    - [1.0, 0.7, 0.4]
+    - [0.6, 1.0, 0.85]
+  fixed_rom_scalar_sigmas: [2.0e-4, 5.0e-4, 1.0e-3, 2.0e-3, 4.0e-3]

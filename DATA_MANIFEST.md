@@ -9,6 +9,7 @@ are rendered views regenerated from those records.
 | `results/e14_representation_handoff/` | basis-change handoff stress test | Main Fig. 2 |
 | `results/e15_mechanics_handoff/` | 30 repeated 3D mechanics handoffs | Main Fig. 3 |
 | `results/e15_adaptive_enrichment/` | 20 complete commissioning/holdout repetitions, direct baseline, selections | Main Fig. 4 |
+| `results/e15_adaptive_enrichment_control/` | 20 matched common-subspace selection controls | Main Fig. 4(d) |
 | `results/e1_heat1d/` | calibration, field bands and innovation gating | Main Figs. 6–8 |
 | `results/e2_chip2d/` | chip field UQ, calibration, detection and risk | Main Figs. 9–12 |
 | `results/e8_elasticity3d/` | 3D field calibration, reconstruction, mesh and monitoring | Main Figs. 13–16 |
@@ -22,4 +23,3 @@ are rendered views regenerated from those records.
 Every JSON record includes the generating configuration or its hash, the fixed seed and the code commit when
 available. No personally identifying or sensitive data are present. Raw third-party CWRU files are excluded;
 their source URLs and automated retrieval logic remain in the release.
-

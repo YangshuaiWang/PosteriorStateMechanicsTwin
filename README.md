@@ -17,13 +17,15 @@ It compares against a fixed-coordinate 30-mode modal Kalman/RLS filter recalibra
 ```bash
 python3 -m pip install -r requirements.txt
 make test
-make e15_enrichment
+make e15_enrichment  # matched control followed by the 40-mode discrepancy case
 ```
 
 The final machine-written record is
 `results/e15_adaptive_enrichment/metrics.json`; Figure 4 is regenerated as PDF and PNG in the adjacent
-`figures/` directory. With the archived seed, the selector chooses 40 modes in 20/20 repetitions, lowers
-held-out relative field error from 0.0377 to 0.0175, and improves field NLPD in 19/20 repetitions.
+`figures/` directory. With the fixed seed, the selector chooses 40 modes in 20/20 repetitions, lowers
+held-out relative field error from 0.0377 to 0.0175, and improves field NLPD in 19/20 repetitions. A matched
+common-subspace control chooses the smallest 30-mode candidate in 20/20 repetitions, ruling out a systematic
+preference for the largest representation.
 
 ## Repository layout
 
@@ -38,7 +40,7 @@ paper/           main manuscript, Supplementary Material and submission files
 
 ## Reproduce the article
 
-Python 3.10 or newer is recommended (the archived release was verified with Python 3.12). The core
+Python 3.10 or newer is recommended (the release was verified with Python 3.12). The core
 dependencies are NumPy, SciPy, Matplotlib, PyYAML and pytest.
 
 ```bash
@@ -66,4 +68,3 @@ supplementary outputs. `SHA256SUMS` verifies the tagged release contents.
 
 Citation metadata are supplied in `CITATION.cff`. Code and original repository content are released under
 the MIT License; third-party data remain subject to their source terms.
-

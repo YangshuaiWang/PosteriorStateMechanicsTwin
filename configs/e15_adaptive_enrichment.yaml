@@ -11,10 +11,12 @@ base_config: configs/e15_mechanics_handoff.yaml
 
 selection:
   representation_dimensions: [30, 34, 40]
+  control_metrics_path: results/e15_adaptive_enrichment_control/metrics.json
   repetitions: 20
   commissioning_trajectories_per_repetition: 3
   # Compact spatial grid centred on the best candidates from the separate E15
-  # study.  Every outer repetition reselects the representation, spatial bundle
+# study.  Every outer repetition uses three commissioning trajectories and
+# reselects the representation, spatial bundle
   # and component pattern from its own commissioning sensors.
   spatial_candidates:
     - {diag_sigma: 8.0e-4, corr_sigma: 2.5e-3, length_scale: 1.10, rank: 8}

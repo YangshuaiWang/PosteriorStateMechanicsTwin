@@ -561,7 +561,9 @@ commissioning selector is
   \label{eq:representation-selection}
 \end{equation}
 with ties resolved in favour of the smaller $M_j$. A larger representation is therefore retained only when
-its additional field directions improve sensor prediction. After selection, the commissioning innovations
+its additional field directions improve sensor prediction. The predictive variance in
+$\mathcal L_N$ supplies an implicit complexity control; no dimension-dependent tuning or reference-field
+penalty is added. After selection, the commissioning innovations
 provide the residual scale
 \begin{equation}
   \widehat\gamma
@@ -576,7 +578,10 @@ provide the residual scale
 This prevents the selected covariance from being sharper than its commissioning innovations support.
 Neither step uses a reference field. The online recursion fixes
 $(M_{\widehat j},\widehat{\boldsymbol\eta})$ until the next commissioning interval. The three-dimensional
-study uses $M_j\in\{30,34,40\}$ and repeats the complete selection on independent records.
+study uses $M_j\in\{30,34,40\}$ and repeats the complete selection on independent records. All dimensions
+receive the same sensor records, covariance candidates and coefficient-prior rule. A matched control confines
+discrepancy to the 24 modes common to every blockwise candidate and tests whether the selector avoids
+unnecessary enrichment.
 
 The linear mechanics experiments propagate scalar parameter uncertainty through an equally spaced
 $K_\theta$-point grid $\{\theta_k\}_{k=1}^{K_\theta}$ with a discrete uniform prior and the remaining

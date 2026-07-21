@@ -205,18 +205,23 @@ Material.
 
 Rule~\eqref{eq:representation-selection} closes this gap by allowing the sensors to choose a richer
 representation. We repeat the complete commissioning and evaluation procedure 20 times with new process and
-sensor noise. Each commissioning record contains three independent trajectories and ranks the nested
+sensor noise. Each repetition contains three independent commissioning trajectories and ranks the nested
 $M\in\{30,34,40\}$ modal spaces jointly with three spatial covariance bundles and seven component-amplitude
 patterns. The discrepancy spans all 40 reference modes, and neither selection nor residual rescaling uses a
 reference field. Predictive evidence selects $M=40$ in all 20 repetitions. It selects component patterns
 $(0.50,1.00,0.75)$ or $(0.60,1.00,0.85)$, both bracketing the generating scaling
-$(0.55,1.00,0.80)$.
+$(0.55,1.00,0.80)$. In the matched control, discrepancy is confined to the 24 modes shared by every
+candidate in every block. The same selector then retains $M=30$ in all 20 repetitions; forcing $M=40$
+worsens mean NLPD from $-6.967$ to $-6.554$. The rule therefore responds to omitted modal content rather
+than automatically choosing the largest candidate.
 
 The direct baseline is a fixed-coordinate 30-mode modal Kalman/RLS filter. Its scalar process variance is
 reselected from the same commissioning observations in every repetition. On the independent trajectories it
-attains coverage $0.958$, relative field error $0.0377$ and NLPD $-6.150$. Sensor-selected enrichment attains
-coverage $0.960$, field error $0.0175$ and NLPD $-6.652$, reducing field error by $54\%$ and mean interval
-width by $43\%$. It improves field error in all 20 repetitions and NLPD in 19. The fixed 30-mode structured
+attains coverage $0.958\pm0.035$, relative field error $0.0377\pm0.0108$ and NLPD
+$-6.150\pm0.177$. Sensor-selected enrichment attains $0.960\pm0.075$, $0.0175\pm0.0030$ and
+$-6.652\pm0.173$, respectively, reducing field error by $54\%$ and mean interval width by $43\%$. It improves
+field error in all 20 repetitions and NLPD in 19; one-sided exact paired sign tests give
+$p=9.54\times10^{-7}$ and $p=2.00\times10^{-5}$, respectively. The fixed 30-mode structured
 model remains under-dispersed, with coverage $0.881$, confirming that covariance structure alone cannot repair
 a missing subspace.
 
@@ -224,9 +229,11 @@ a missing subspace.
   \includegraphics[width=0.98\textwidth]{F18_adaptive_representation_enrichment.pdf}
   \caption{Sensor-selected representation enrichment on the three-dimensional cantilever. Bars show
   mean$\,\pm\,$standard deviation over 20 complete commissioning and held-out repetitions for (a) relative
-  field error, (b) $95\%$ coverage and (c) NLPD. Panel (d) shows the selected modal dimension. Enrichment
-  preserves the calibration of the fixed-ROM Kalman baseline while halving its field error and narrowing its
-  intervals.}\label{fig:adaptive-enrichment}
+  field error, (b) $95\%$ coverage and (c) NLPD for the fixed-coordinate 30-mode Kalman/RLS baseline, fixed
+  30-mode structured transport and sensor-selected enrichment. Panel (d) contrasts selection frequencies for
+  the 24-mode common-subspace control and the 40-mode discrepancy. Enrichment preserves near-nominal mean
+  coverage while halving field error and narrowing intervals, and the control rules out an automatic
+  preference for the largest candidate.}\label{fig:adaptive-enrichment}
 \end{figure}
 
 The resulting separation is operational: $\mathbf Q_{\boldsymbol\eta}$ describes interface discrepancy,
@@ -491,7 +498,7 @@ truncation. The sensor-level innovation standard deviation is $0.995$, so the pr
 where it is tested against data; the deficit appears only at the unobserved degrees of freedom, which the
 sensors do not constrain. This is the first FEM mechanics payoff in the sequence: partial sensor components
 update a distribution over unmeasured displacement degrees of freedom, with material uncertainty carried
-into field coverage, and it also shows why a representation-error budget is needed alongside the
+into field coverage, and it also shows why representation error must be treated alongside the
 measurement model.
 
 For local stiffness-loss monitoring, the reference response switches at $t=2.36$ to a damaged FEM operator

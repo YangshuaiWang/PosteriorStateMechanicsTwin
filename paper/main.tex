@@ -78,16 +78,16 @@ coverage with $48\%$ narrower intervals and $42\%$ lower field error than a sens
 improving both negative log predictive density and field error in all 30 held-out realisations. A
 component-aware kernel also recovers the generating displacement-component scaling without reference fields.
 When discrepancy reaches unrepresented modes, scalar inflation conceals truncation through over-dispersion,
-whereas the structured model exposes under-representation. We therefore add sensor-selected representation
+whereas the structured model exposes under-representation. We therefore add sensor-selected
 enrichment: across 20 commissioning repetitions, predictive likelihood selects the 40-mode
 representation rather than the 30- or 34-mode alternatives every time. On independent trajectories, the
 enriched twin reduces field error by $54\%$ and interval width by $43\%$ relative to a
-fixed-ROM modal Kalman filter, while improving predictive density in 19 of 20 repetitions. At 8192 interface
-degrees of freedom, low-rank transport is $267$ times faster and uses $256$ times less storage than dense
-whitening, with relative Gaussian-information error below $10^{-9}$. Thus structured covariance transport
+fixed-ROM modal Kalman filter, while improving predictive density in 19 of 20 repetitions. A matched
+control retains 30 modes in all 20 repetitions. At 8192 interface unknowns,
+low-rank transport is $267$ times faster with $256$-fold lower storage and Gaussian-information error below
+$10^{-9}$. Thus structured covariance transport
 and evidence-triggered enrichment maintain a calibrated field posterior across representation
-changes. Exact recursive claims apply to linear--Gaussian coefficient models; nonlinear extensions are
-reported separately.
+changes. The recursion is exact for linear--Gaussian models; nonlinear extensions are separate.
 \end{abstract}
 
 \begin{keyword}
@@ -113,16 +113,10 @@ Uncertainty quantification \sep Computational mechanics
 \input{sections/limitations}
 
 \section*{Data and code availability}
-% TODO before submission: create the Zenodo archive from the tagged submission commit and paste its DOI
-% below, replacing the placeholder. CMAME reviewers increasingly expect an accessible archive at
-% submission rather than a promise at acceptance.
-The source code, configuration files, fixed random seeds and the scripts that regenerate every figure and
-table in this paper are available in a public
-\href{https://github.com/YangshuaiWang/PosteriorStateMechanicsTwin}{repository}. An archived snapshot of the
-submission version, including the generated numerical data, is deposited at
-Zenodo (DOI: \texttt{10.5281/zenodo.XXXXXXX}). Each experiment is reproduced by a single documented
-command, and all reported quantities are read from the machine-written metrics files produced by those
-commands.
+The source code, evaluation settings, generated numerical data, figure sources and submission PDFs are
+publicly available at
+\href{https://github.com/YangshuaiWang/PosteriorStateMechanicsTwin}{PosteriorStateMechanicsTwin}.
+Machine-readable metric records accompany every reported numerical study.
 
 \section*{CRediT (Contributor Roles Taxonomy) authorship contribution statement}
 Jiale Linghu: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data

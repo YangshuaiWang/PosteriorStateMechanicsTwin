@@ -15,7 +15,7 @@ innovation induced by the current field posterior.
 
 Current practice at the block interface is to introduce a single inflation term. A scalar process-noise
 variance, or an equivalent covariance-inflation factor, is added to the propagated covariance and tuned
-until an innovation-consistency or coverage diagnostic is satisfied; likelihood-based and innovation-based
+until an innovation-consistency or coverage criterion is satisfied; likelihood-based and innovation-based
 rules for tuning exactly this quantity are well established
 \citep{solonen2014modelerror,tandeo2020innovationcov,chen2023kfautotune,grewal2015adaptivekf}. This is
 adequate while the representation is fixed, because the inflation then stands for one thing: the
@@ -26,8 +26,8 @@ error incurred by dropping, cycling or rotating modes. A scalar has one degree o
 separate them.
 
 The consequence is not only a loss of sharpness. An inflation large enough to cover the combined error will
-satisfy a marginal coverage check, and a marginal coverage check is precisely the diagnostic that cannot
-reveal which of the two errors it is covering. Uncertainty is then attributed to the wrong source, which
+satisfy a marginal coverage check, but that check cannot reveal which of the two errors it is covering.
+Uncertainty is then attributed to the wrong source, which
 matters as soon as it is acted on: a discrepancy that is in fact modal truncation will not shrink when
 sensors are added, and will not be distributed where the sensors are. A finding reported below is that this
 conflation is visible experimentally, and that a sharper, structured interface covariance is what exposes
@@ -51,7 +51,7 @@ identification or learnable mappings
 work also treats constitutive-law discovery and calibration as inverse problems, including reduced and
 all-at-once formulations and Bayesian uncertainty over discovered hyperelastic laws
 \citep{fuhg2024datadrivenconstitutive,romer2025calibrationdiscovery,joshi2022bayesianeuclid}.
-These mechanics-side approaches establish broader diagnostic, updating and decision workflows. The
+These mechanics-side approaches establish broader monitoring, updating and decision architectures. The
 narrower numerical requirement studied here is how a measurement-conditioned field covariance is handed
 to a prescribed new PDE/FEM representation and augmented by a spatial discrepancy model before the next
 sensor datum arrives.
@@ -88,19 +88,14 @@ expansion coefficients, induced by operator-adapted feature bases or FEM modal b
 orthogonal--triangular (QR) factorisation, propagated as covariance across blocks and coupled to parameter
 estimation and monitoring through one innovation statistic.
 
-Two recent digital twin formulations are close enough to this work to be worth separating explicitly.
-Torzoni et al.~\citep{torzoni2024civilframework} couple reduced-order models with Bayesian state estimation and learnable
-mappings across an offline--online split for civil structures; the recursive state is a reduced-order state
-together with structural-health parameters, and the diagnostic and decision layers are considerably broader
-than ours. What that formulation does not address, because it does not arise there, is the handoff when the
-retained subspace itself changes between blocks. Zhang et al.~\citep{zhang2025unknowninputsdt} learn model-form
-uncertainty from real observations of systems with unknown inputs. That work is stronger than the present
-one on data, since it uses real measurements and every discrepancy used here is synthetic, and it addresses
-a different layer of the problem: what the model gets wrong, rather than how an already conditioned field
-posterior is carried to a new representation. The object studied here is deliberately narrower than either.
-It is the field posterior, including its interface covariance, taken as the transported state, and the
-numerical step at which the representation changes. The claim is depth on that one step rather than breadth
-of framework, and the evidence below is organised accordingly.
+Two recent formulations clarify the distinct numerical object studied here. Torzoni et
+al.~\citep{torzoni2024civilframework} couple reduced-order models, Bayesian state estimation and learnable
+mappings across an offline--online split for civil structures. Zhang et
+al.~\citep{zhang2025unknowninputsdt} learn model-form uncertainty from observations of systems with unknown
+inputs. These studies estimate reduced states, structural-health parameters or model-form error. Here the
+transported object is instead the conditioned field posterior, including its interface covariance, at the
+step where the retained subspace changes. This distinction isolates a numerical operation that controls both
+the next update and off-sensor field uncertainty.
 Square-root information filters and QR-based Kalman updates provide stable triangular information forms
 \citep{kaminski1971discrete,bierman1977factorization,tracy2022qrsqkf}, and function-space Gaussian
 filtering provides related reduced-rank field posteriors
@@ -111,10 +106,10 @@ estimate parametric model-error covariances in an extended Kalman filter
 deployed stormwater twin \citep{kim2025stormwaterdt}; broader precedents include prequential log-loss,
 sequential change tests, whiteness tests and covariance tuning
 \citep{dawid1984prequential,page1954cusum,bernal2007whitenessshm,chen2023kfautotune,tandeo2020innovationcov,grewal2015adaptivekf}.
-Recent work also cautions that gating can bias consistency diagnostics \citep{or2025gatedinnovationbias}.
+Recent work also cautions that gating can bias consistency checks \citep{or2025gatedinnovationbias}.
 
 Taken together, these strands provide Bayesian recursion, likelihood-based covariance tuning,
-QR-based square-root updates and innovation-based monitoring. The narrower question addressed here is
+QR-based square-root updates and innovation-based monitoring. The question addressed here is
 how a conditioned PDE/FEM field posterior can be mapped to interface values, augmented with a
 sensor-calibrated spatial discrepancy, and used to initialise a different prescribed representation
 without dense whitening. Accordingly, the contribution is not the underlying filtering components, but the
@@ -122,7 +117,7 @@ covariance-transport layer that propagates mechanics-field uncertainty across bl
 coordinates or retained subspaces, and what that layer reveals once it is sharp enough to be informative.
 We state the findings first and the machinery that supports them second.
 \begin{enumerate}[label=(\roman*),leftmargin=*]
-  \item \emph{The structure of the interface discrepancy matters in mechanics, and not in one dimension.}
+  \item \emph{Component structure matters for vector-valued mechanics fields.}
   On a three-dimensional finite-element cantilever the transported quantity is a vector displacement field
   whose discrepancy differs between components, and no scalar inflation can represent it. Selected from
   commissioning sensor innovations alone, a structured interface covariance reaches the same near-nominal
@@ -138,8 +133,9 @@ We state the findings first and the machinery that supports them second.
   intervals, whereas structured transport becomes under-dispersed. We therefore rank nested modal spaces by
   commissioning predictive likelihood. Across 20 complete repetitions the sensors select all 40 reference
   modes rather than 30 or 34 every time. Relative to a fixed-ROM modal Kalman filter, enrichment preserves
-  coverage while reducing field error by $54\%$ and interval width by $43\%$.
-  \item \emph{The formulation and its computational form.} We formulate a posterior-state mechanics twin
+  mean coverage while reducing field error by $54\%$ and interval width by $43\%$. In a matched control whose
+  discrepancy lies in the common 24-mode subspace, the same rule retains $M=30$ in all 20 repetitions.
+  \item \emph{Interface-first transport has an information-equivalent low-rank form.} We formulate a posterior-state mechanics twin
   that propagates the mean and covariance of operator-adapted or FEM modal fields, and place the discrepancy
   on the interface degrees of freedom \emph{before} projection onto the new representation; restricting it
   to the range of the next basis changes the transferred Gaussian information by about a quarter. The

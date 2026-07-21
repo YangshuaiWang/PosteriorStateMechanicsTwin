@@ -2,7 +2,7 @@
 # Locally: `source _tools/dze_env.sh && dze_up ... && dze_py 'make <target>' && dze_down results paper`.
 PY ?= python
 
-.PHONY: all test e1 e1_sweep e1_multiseed e2 e2_multiseed multiseed e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e12_scaling e13 e14 e15 e15_sensitivity e15_band e15_band_figure e15_enrichment convergence_m mcmc_reference e2_enkf mechanics_baseline mechanics_robustness nonlinear_mechanics_robustness cwru_bearing baselines pinn_e2 ablations conditioning paper supplement clean
+.PHONY: all test e1 e1_sweep e1_multiseed e2 e2_multiseed multiseed e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e12_scaling e13 e14 e15 e15_sensitivity e15_band e15_band_figure e15_enrichment e15_enrichment_control convergence_m mcmc_reference e2_enkf mechanics_baseline mechanics_robustness nonlinear_mechanics_robustness cwru_bearing baselines pinn_e2 ablations conditioning paper supplement clean
 all: test e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 baselines e2_enkf mechanics_baseline mechanics_robustness nonlinear_mechanics_robustness cwru_bearing ablations conditioning convergence_m mcmc_reference paper
 
 test:
@@ -56,8 +56,10 @@ e15_band:
 	$(PY) experiments/e12_structured_covariance/run_e15_band_sensitivity.py
 e15_band_figure:
 	$(PY) experiments/e12_structured_covariance/plot_band_thesis_figure.py
-e15_enrichment:
+e15_enrichment: e15_enrichment_control
 	$(PY) experiments/e12_structured_covariance/run_e15_adaptive_enrichment.py --config configs/e15_adaptive_enrichment.yaml
+e15_enrichment_control:
+	$(PY) experiments/e12_structured_covariance/run_e15_adaptive_enrichment.py --config configs/e15_adaptive_enrichment_control.yaml
 convergence_m:
 	$(PY) experiments/phase2_verify/convergence_m.py
 mcmc_reference:

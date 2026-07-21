@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
+import math
 import os
 import sys
 from collections import Counter
@@ -95,6 +97,14 @@ def _aggregate(records):
     }
 
 
+def _one_sided_sign_pvalue(wins, trials):
+    """Exact null probability of at least ``wins`` successes in paired trials."""
+    return float(
+        sum(math.comb(int(trials), k) for k in range(int(wins), int(trials) + 1))
+        / (2 ** int(trials))
+    )
+
+
 def _dispersion_rescaled(covariance, innovation_rms):
     """Apply a sensor-only residual scale after structural model selection."""
     scale = max(1.0, float(innovation_rms))
@@ -107,7 +117,13 @@ def _dispersion_rescaled(covariance, innovation_rms):
     ), scale
 
 
-def _plot(figdir, summary, selection_counts, repetitions):
+def _plot(
+    figdir,
+    summary,
+    selection_counts,
+    repetitions,
+    control_selection_counts=None,
+):
     setup_jcp_style(font_scale=1.12)
     methods = ["fixed_rom_kalman", "fixed_30_component", "adaptive_enriched"]
     labels = ["Kalman", "structured", "enriched"]
@@ -140,14 +156,40 @@ def _plot(figdir, summary, selection_counts, repetitions):
 
     dims = sorted(int(key) for key in selection_counts)
     freq = [selection_counts[str(dim)] / repetitions for dim in dims]
-    axes[3].bar(
-        np.arange(len(dims)),
-        freq,
-        color=OKABE_ITO["purple"],
-        edgecolor="0.2",
-        linewidth=0.5,
-    )
-    axes[3].set_xticks(np.arange(len(dims)), [str(dim) for dim in dims])
+    xpos = np.arange(len(dims))
+    if control_selection_counts is None:
+        axes[3].bar(
+            xpos,
+            freq,
+            color=OKABE_ITO["purple"],
+            edgecolor="0.2",
+            linewidth=0.5,
+        )
+    else:
+        width = 0.36
+        control_freq = [
+            control_selection_counts[str(dim)] / repetitions for dim in dims
+        ]
+        axes[3].bar(
+            xpos - width / 2,
+            control_freq,
+            width=width,
+            color=OKABE_ITO["gray"],
+            edgecolor="0.2",
+            linewidth=0.5,
+            label="24-mode control",
+        )
+        axes[3].bar(
+            xpos + width / 2,
+            freq,
+            width=width,
+            color=OKABE_ITO["purple"],
+            edgecolor="0.2",
+            linewidth=0.5,
+            label="40-mode discrepancy",
+        )
+        axes[3].legend(frameon=False, fontsize=6.2, loc="upper center")
+    axes[3].set_xticks(xpos, [str(dim) for dim in dims])
     axes[3].set_xlabel("retained dimension $M$")
     axes[3].set_ylabel("selection frequency")
     axes[3].set_ylim(0.0, 1.08)
@@ -179,7 +221,11 @@ def main():
     # representation candidates.  The discrepancy spans the complete 40-mode
     # reference space, so the lower rungs genuinely incur representation error.
     truth_cfg = load_config(_ROOT / cfg["base_config"])
-    truth_cfg["engine"]["discrepancy_band"] = int(truth_cfg["problem"]["truth_modes"])
+    n_truth = int(truth_cfg["problem"]["truth_modes"])
+    truth_discrepancy_modes = int(
+        selection_cfg.get("truth_discrepancy_modes", n_truth)
+    )
+    truth_cfg["engine"]["discrepancy_band"] = truth_discrepancy_modes
     basis = e15.build_basis(truth_cfg)
     coords_all, comps_all, _ = e15.free_dof_table(basis)
     iface_rows = e15.select_rows(
@@ -210,8 +256,7 @@ def main():
     query_times = e15.block_times(edges, truth_cfg["data"]["query_offsets"])
     noise = float(truth_cfg["data"]["noise"])
 
-    n_truth = int(truth_cfg["problem"]["truth_modes"])
-    psi_truth = basis.modes[iface_rows][:, :n_truth]
+    psi_truth = basis.modes[iface_rows][:, :truth_discrepancy_modes]
     _, chol_modal, _ = e15.band_limited_truth_covariance(
         truth_cfg, iface_points, iface_comps, psi_truth
     )
@@ -429,17 +474,39 @@ def main():
         ),
         "n_repetitions": int(repetitions),
     }
+    paired["adaptive_l2_sign_test_pvalue_vs_fixed_rom"] = _one_sided_sign_pvalue(
+        paired["adaptive_l2_wins_vs_fixed_rom"], repetitions
+    )
+    paired["adaptive_nlpd_sign_test_pvalue_vs_fixed_rom"] = _one_sided_sign_pvalue(
+        paired["adaptive_nlpd_wins_vs_fixed_rom"], repetitions
+    )
+
+    control_selection_counts = None
+    control_metrics_path = selection_cfg.get("control_metrics_path")
+    if control_metrics_path:
+        control_record = json.loads((_ROOT / control_metrics_path).read_text())
+        control_selection_counts = control_record["metrics"]["selection_counts"]
 
     out = _ROOT / cfg["output_dir"]
-    _plot(out / "figures", summary, selection_counts, repetitions)
+    _plot(
+        out / "figures",
+        summary,
+        selection_counts,
+        repetitions,
+        control_selection_counts=control_selection_counts,
+    )
     metrics = {
         "selection_uses_reference_field": False,
         "complete_selection_repeated": True,
-        "truth_discrepancy_spans_all_reference_modes": True,
+        "truth_discrepancy_modes": int(truth_discrepancy_modes),
+        "truth_discrepancy_spans_all_reference_modes": bool(
+            truth_discrepancy_modes == n_truth
+        ),
         "representation_dimensions": dimensions,
         "repetitions": int(repetitions),
         "commissioning_trajectories_per_repetition": int(n_commissioning),
         "selection_counts": selection_counts,
+        "matched_control_selection_counts": control_selection_counts,
         "component_pattern_counts": {
             ",".join(f"{value:g}" for value in pattern): int(count)
             for pattern, count in sorted(pattern_counts.items())
