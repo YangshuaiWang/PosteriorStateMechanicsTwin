@@ -33,27 +33,27 @@ Run `make test` first (20 unit tests, < 1 s). All commands are run from the repo
 | §4.3 reliability table (E6, E7, E8) | `make e6 e7 e8` | `field.young_marginalized.reliability` in each metrics file |
 | §4.9 component ablations | `make ablations` | `results/ablations/ablation_table.json` |
 
-## Appendix
+## Supplementary Material
 
 | Manuscript item | Command | Metrics path |
 |---|---|---|
-| A.1 mode-count convergence | `make convergence_m` | `results/phase2_verification/convergence_m.json` |
-| A.1 mixed Neumann–Dirichlet variant | `make e4` | `results/e4_mixedbc1d/metrics.json` |
-| A.1 L-shaped numerical eigenbasis (negative result) | `make e5` | `results/e5_lshape_eigen/metrics.json` |
-| A.2 composite generic residual features (negative result) | `make e3` | `results/e3_composite2d/metrics.json` |
-| A.3 plane-stress cantilever | `make e6` | `results/e6_elasticity_fem/metrics.json` |
-| A.3 perforated plate | `make e7` | `results/e7_complex_mechanics/metrics.json` |
-| A.3 oracle-material modal KF comparison | `make mechanics_baseline` | `results/comparison/mechanics_modal_kf.json` |
-| A.4 finite-deformation continuum | `make e11` | `results/e11_nonlinear_continuum/metrics.json` |
-| A.5 weakly nonlinear modal | `make e9` | `results/e9_nonlinear_modal/metrics.json` |
-| A.5 finite-deformation lattice | `make e10` | `results/e10_nonlinear_field/metrics.json` |
-| A.5 repeated-realisation mechanics table | `make mechanics_robustness` | `results/phase2_verification/mechanics_robustness.json` |
-| A.5 repeated-realisation nonlinear table | `make nonlinear_mechanics_robustness` | `results/phase2_verification/nonlinear_mechanics_robustness.json` |
+| S1.1 mode-count convergence | `make convergence_m` | `results/phase2_verification/convergence_m.json` |
+| S1.1 mixed Neumann–Dirichlet variant | `make e4` | `results/e4_mixedbc1d/metrics.json` |
+| S1.1 L-shaped numerical eigenbasis (negative result) | `make e5` | `results/e5_lshape_eigen/metrics.json` |
+| S1.3 composite generic residual features (negative result) | `make e3` | `results/e3_composite2d/metrics.json` |
+| S1.4 plane-stress cantilever | `make e6` | `results/e6_elasticity_fem/metrics.json` |
+| S1.4 perforated plate | `make e7` | `results/e7_complex_mechanics/metrics.json` |
+| S1.4 oracle-material modal KF comparison | `make mechanics_baseline` | `results/comparison/mechanics_modal_kf.json` |
+| S1.5 finite-deformation continuum | `make e11` | `results/e11_nonlinear_continuum/metrics.json` |
+| S1.6 weakly nonlinear modal | `make e9` | `results/e9_nonlinear_modal/metrics.json` |
+| S1.6 finite-deformation lattice | `make e10` | `results/e10_nonlinear_field/metrics.json` |
+| S1.6 repeated-realisation mechanics table | `make mechanics_robustness` | `results/phase2_verification/mechanics_robustness.json` |
+| S1.6 repeated-realisation nonlinear table | `make nonlinear_mechanics_robustness` | `results/phase2_verification/nonlinear_mechanics_robustness.json` |
 
-Appendix A.1–A.3 stay inside the exact recursive formulation. The two subsections labelled *beyond the
-recursive scope* (A.4, A.5) replace the linear–Gaussian coefficient update by a local linearisation or a
+Sections S1.1–S1.4 stay inside the exact recursive formulation. The two subsections labelled *beyond the
+recursive scope* (S1.5, S1.6) replace the linear–Gaussian coefficient update by a local linearisation or a
 likelihood-weighted mixture over deterministic nonlinear solves, and are not evidence for the recursive or
-covariance-transport claims. Appendix B holds the two supporting theoretical results that no reported
+covariance-transport claims. Section S2 holds the two supporting theoretical results that no reported
 number depends on.
 
 ## Determinism and conventions

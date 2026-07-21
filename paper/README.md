@@ -82,7 +82,7 @@ The most important evidence is:
 - Engineering effect: sparse sensors produce full-field posterior maps, hot-spot and stiffness-loss
   alarms, gating decisions and exceedance-risk maps.
 - Scope effect: heat and chip studies establish operation, 3D FEM establishes mechanics relevance, and
-  nonlinear continuum profiling remains a separate appendix extension.
+  nonlinear continuum profiling remains a separate supplementary extension.
 
 The strongest ablation message is:
 
